@@ -4,7 +4,7 @@ A local-first CLI for practicing ITPEC exam questions (Fundamental IT Engineer /
 Passport) — study standalone from the terminal, or hand it to any MCP-compatible AI
 assistant (Claude Code, Codex CLI, or any other) to run a practice session through chat.
 
-![itpec-sensei practice session](docs/screenshot.png)
+![itpec-sensei practice session](.github/screenshot.png)
 
 ## Features
 
