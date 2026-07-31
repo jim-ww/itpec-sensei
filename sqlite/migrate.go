@@ -16,6 +16,12 @@ var migrations = []string{
 	`ALTER TABLE sessions ADD COLUMN tags TEXT;`,
 	// 2: sessions.unanswered — restrict pool to never-attempted questions.
 	`ALTER TABLE sessions ADD COLUMN unanswered BOOLEAN NOT NULL DEFAULT FALSE;`,
+	// 3: attempts.score — fraction of a multi-part (Part B sq/bq) question's
+	// blanks answered correctly, so those questions can be graded per-blank
+	// instead of all-or-nothing. Backfilled from the existing boolean so old
+	// rows (all of them single-part at the time) stay consistent.
+	`ALTER TABLE attempts ADD COLUMN score REAL NOT NULL DEFAULT 1.0;
+	 UPDATE attempts SET score = CASE WHEN correct THEN 1.0 ELSE 0.0 END;`,
 }
 
 // migrate brings db up to the latest schema. Tracked via SQLite's built-in

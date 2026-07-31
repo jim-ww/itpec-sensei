@@ -17,30 +17,39 @@ func (c *Core) SubmitAnswer(ctx context.Context, sessionID int64, questionID str
 	}
 
 	answer = normalizeIdk(answer)
-	correct := gradeAnswer(q, answer)
+	score, correct := gradeAnswer(q, answer)
 
 	now := time.Now().UTC()
-	if err := c.Repo.InsertAttempt(ctx, sessionID, questionID, answer, correct, timedOut, timeTakenMs, now); err != nil {
+	if err := c.Repo.InsertAttempt(ctx, sessionID, questionID, answer, correct, score, timedOut, timeTakenMs, now); err != nil {
 		return nil, fmt.Errorf("record attempt: %w", err)
 	}
 	if err := c.updateSRS(ctx, questionID, correct, now); err != nil {
 		return nil, fmt.Errorf("update srs: %w", err)
 	}
 
-	return &AnswerResult{Correct: correct, CorrectAnswer: correctAnswerLabel(q), Explanation: q.Explanation}, nil
+	return &AnswerResult{Correct: correct, Score: score, CorrectAnswer: AnswerLabel(q), Explanation: q.Explanation}, nil
 }
 
-// correctAnswerLabel returns the answer letter callers should be told is
-// correct, mirroring gradeAnswer's notion of "the" answer for multi-part
-// questions (the first sub-answer's expected letter).
-func correctAnswerLabel(q *Question) string {
+// AnswerLabel returns the correct answer, formatted for display: a bare
+// letter for a simple question, or "sq[bq]=answer" pairs space-separated, in
+// submission order, for a multi-part (Part B) question — the same order
+// gradeAnswer expects a comma-separated multi-part answer's parts in.
+func AnswerLabel(q *Question) string {
 	if q.SimpleAnswer != "" {
 		return q.SimpleAnswer
 	}
-	if len(q.SubAnswers) > 0 {
-		return q.SubAnswers[0].Answer
+	if len(q.SubAnswers) == 0 {
+		return ""
 	}
-	return ""
+	parts := make([]string, len(q.SubAnswers))
+	for i, sa := range q.SubAnswers {
+		if sa.BQ != "" {
+			parts[i] = fmt.Sprintf("%d%s=%s", sa.SQ, sa.BQ, sa.Answer)
+		} else {
+			parts[i] = fmt.Sprintf("%d=%s", sa.SQ, sa.Answer)
+		}
+	}
+	return strings.Join(parts, " ")
 }
 
 // UndoLastAnswer deletes the most recently recorded attempt and returns what
@@ -62,6 +71,7 @@ func (c *Core) UndoLastAnswer(ctx context.Context, sessionID int64) (*AttemptRec
 		QuestionID:  last.QuestionID,
 		Answer:      last.Answer,
 		Correct:     last.Correct,
+		Score:       last.Score,
 		TimedOut:    last.TimedOut,
 		TimeTakenMs: last.TimeTakenMs,
 		AnsweredAt:  last.AnsweredAt,
@@ -91,10 +101,34 @@ func normalizeIdk(answer string) string {
 	return answer
 }
 
-func gradeAnswer(q *Question, answer string) bool {
-	// Simple exams only submit a single letter; for multi-part questions,
-	// treat the submission as matching the first sub-answer's expected letter
-	// (see correctAnswerLabel).
-	want := correctAnswerLabel(q)
-	return want != "" && strings.EqualFold(want, strings.TrimSpace(answer))
+// gradeAnswer grades answer against q's embedded correct answer, returning
+// the fraction of blanks answered correctly (score) and whether every blank
+// was correct (correct == (score == 1.0)). Simple questions submit a single
+// letter. Multi-part (Part B sq/bq) questions submit a comma-separated list
+// of one letter per sub-answer, in the same order as q.SubAnswers (see
+// AnswerLabel) — each blank is graded independently and contributes its own
+// fraction of the score, matching how ITPEC/IPA allocate points per blank
+// rather than all-or-nothing per question.
+func gradeAnswer(q *Question, answer string) (score float64, correct bool) {
+	answer = strings.TrimSpace(answer)
+
+	if len(q.SubAnswers) == 0 {
+		if q.SimpleAnswer == "" {
+			return 0, false
+		}
+		if strings.EqualFold(q.SimpleAnswer, answer) {
+			return 1, true
+		}
+		return 0, false
+	}
+
+	parts := strings.Split(answer, ",")
+	total := len(q.SubAnswers)
+	matched := 0
+	for i, sa := range q.SubAnswers {
+		if i < len(parts) && strings.EqualFold(sa.Answer, strings.TrimSpace(parts[i])) {
+			matched++
+		}
+	}
+	return float64(matched) / float64(total), matched == total
 }

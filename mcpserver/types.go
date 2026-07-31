@@ -28,27 +28,50 @@ type getNextQuestionIn struct {
 	RepeatSessionID   int64    `json:"repeatSessionId,omitempty" jsonschema:"only meaningful on the first get_next_question call of a conversation: start a brand-new session reusing another session's topic/examId/mode (get its id from get_sessions) — that session need not be incomplete. Mutually exclusive with continueSessionId."`
 }
 
+// subAnswerKey identifies one blank of a multi-part (Part B sq/bq) question
+// without revealing its answer — sq is the sub-question number, bq (if
+// present) the blank label within it, e.g. "A".."E".
+type subAnswerKey struct {
+	SQ int    `json:"sq"`
+	BQ string `json:"bq,omitempty"`
+}
+
+func subAnswerKeysFor(subAnswers []core.SubAnswer) []subAnswerKey {
+	if len(subAnswers) == 0 {
+		return nil
+	}
+	keys := make([]subAnswerKey, len(subAnswers))
+	for i, sa := range subAnswers {
+		keys[i] = subAnswerKey{SQ: sa.SQ, BQ: sa.BQ}
+	}
+	return keys
+}
+
 type getNextQuestionOut struct {
-	SessionID  int64  `json:"sessionId" jsonschema:"pass verbatim to submit_answer"`
-	QuestionID string `json:"questionId" jsonschema:"opaque id, pass verbatim to submit_answer"`
-	ExamID     string `json:"examId"`
-	Number     int    `json:"number" jsonschema:"question number within examId; pass both to get_question to look this exact question back up (e.g. to re-fetch, toggle lightMode, or reveal the answer)"`
-	ImageURL   string `json:"imageUrl,omitempty" jsonschema:"the question text/diagrams/choices live ONLY in this image, not in any other field — YOU must fetch/view it before answering, and transcribe it to the user as-is (don't reword/paraphrase unless asked); also put this in a markdown image link so the user can see it"`
-	ImageMode  string `json:"imageMode" jsonschema:"\"dark\" (colors inverted, the default) or \"light\" (original colors) — which one the imageUrl/embedded image actually is"`
+	SessionID  int64          `json:"sessionId" jsonschema:"pass verbatim to submit_answer"`
+	QuestionID string         `json:"questionId" jsonschema:"opaque id, pass verbatim to submit_answer"`
+	ExamID     string         `json:"examId"`
+	Number     int            `json:"number" jsonschema:"question number within examId; pass both to get_question to look this exact question back up (e.g. to re-fetch, toggle lightMode, or reveal the answer)"`
+	ImageURL   string         `json:"imageUrl,omitempty" jsonschema:"the question text/diagrams/choices live ONLY in this image, not in any other field — YOU must fetch/view it before answering, and transcribe it to the user as-is (don't reword/paraphrase unless asked); also put this in a markdown image link so the user can see it"`
+	ImageMode  string         `json:"imageMode" jsonschema:"\"dark\" (colors inverted, the default) or \"light\" (original colors) — which one the imageUrl/embedded image actually is"`
+	SubParts   []subAnswerKey `json:"subParts,omitempty" jsonschema:"present only for a multi-part (Part B) question with several blanks — one entry per blank, in submission order. When set, submit_answer's answer must be a comma-separated list of one letter per entry here, in this exact order, not a single letter."`
 }
 
 type submitAnswerIn struct {
 	SessionID   int64  `json:"sessionId" jsonschema:"session id from a prior get_next_question call in this conversation"`
 	QuestionID  string `json:"questionId" jsonschema:"the opaque questionId returned by get_next_question"`
-	Answer      string `json:"answer" jsonschema:"ONLY the answer letter the user themself just stated for this exact question — never call this tool with a letter the AI picked, guessed, or recalled from earlier context. If the user says (in any wording) that they don't know, or hasn't actually answered yet, pass the literal string \"idk\" instead of guessing on their behalf or relaying their exact words; \"idk\" is graded as incorrect but recorded distinctly from a wrong guess"`
+	Answer      string `json:"answer" jsonschema:"ONLY the answer letter(s) the user themself just stated for this exact question — never call this tool with a letter the AI picked, guessed, or recalled from earlier context. For a multi-part (Part B) question — see subParts on get_next_question/get_question — pass one letter per blank as a comma-separated list, in subParts order, e.g. \"c,b,c,b,a\"; each blank is graded independently. If the user says (in any wording) that they don't know, or hasn't actually answered yet, pass the literal string \"idk\" instead of guessing on their behalf or relaying their exact words; \"idk\" is graded as incorrect but recorded distinctly from a wrong guess"`
 	TimedOut    bool   `json:"timedOut,omitempty"`
 	TimeTakenMs int    `json:"timeTakenMs,omitempty"`
 }
 
 type submitAnswerOut struct {
-	Correct       bool   `json:"correct"`
-	CorrectAnswer string `json:"correctAnswer,omitempty" jsonschema:"the correct answer letter — tell the user this when they got it wrong or didn't know"`
-	Topic         string `json:"topic,omitempty"`
+	Correct bool `json:"correct" jsonschema:"true only if every blank was correct — for a multi-part question, check score for partial credit"`
+	// Score is 1.0 for a fully correct answer, 0.0..1.0 for a multi-part
+	// question with some but not all blanks correct.
+	Score         float64 `json:"score"`
+	CorrectAnswer string  `json:"correctAnswer,omitempty" jsonschema:"the correct answer — a single letter, or for a multi-part question \"sq[bq]=answer\" pairs space-separated in submission order — tell the user this when they got it wrong, partially wrong, or didn't know"`
+	Topic         string  `json:"topic,omitempty"`
 }
 
 type undoLastAnswerIn struct {
@@ -133,6 +156,7 @@ type getQuestionOut struct {
 	Answer       json.RawMessage  `json:"answer,omitempty"`
 	SimpleAnswer string           `json:"simpleAnswer,omitempty"`
 	SubAnswers   []core.SubAnswer `json:"subAnswers,omitempty"`
+	SubParts     []subAnswerKey   `json:"subParts,omitempty" jsonschema:"present only for a multi-part (Part B) question with several blanks, when revealAnswer is false — one entry per blank, in submission order. When set, submit_answer's answer must be a comma-separated list of one letter per entry here, in this exact order, not a single letter."`
 }
 
 type openQuestionImageIn struct {

@@ -41,6 +41,7 @@ func toAttemptRow(a Attempt) core.AttemptRow {
 		QuestionID:  a.QuestionID,
 		Answer:      a.Answer,
 		Correct:     a.Correct,
+		Score:       a.Score,
 		TimedOut:    a.TimedOut,
 		TimeTakenMs: int(a.TimeTakenMs.Int64),
 		AnsweredAt:  a.AnsweredAt,
@@ -66,12 +67,13 @@ func sortAndLimitAttempts(rows []core.AttemptRow, order core.HistoryOrder, limit
 	return rows
 }
 
-func (r *Repository) InsertAttempt(ctx context.Context, sessionID int64, questionID, answer string, correct, timedOut bool, timeTakenMs int, answeredAt time.Time) error {
+func (r *Repository) InsertAttempt(ctx context.Context, sessionID int64, questionID, answer string, correct bool, score float64, timedOut bool, timeTakenMs int, answeredAt time.Time) error {
 	return r.q.InsertAttempt(ctx, InsertAttemptParams{
 		SessionID:   sessionID,
 		QuestionID:  questionID,
 		Answer:      answer,
 		Correct:     correct,
+		Score:       score,
 		TimedOut:    timedOut,
 		TimeTakenMs: nullableInt64(timeTakenMs),
 		AnsweredAt:  answeredAt,

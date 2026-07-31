@@ -14,37 +14,37 @@
 -- both also corrupt the rewrite.
 
 -- name: InsertAttempt :exec
-INSERT INTO attempts (session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO attempts (session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: DeleteAttempt :exec
 DELETE FROM attempts WHERE id = ?;
 
 -- name: GetLastAttemptForSession :one
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at
 FROM attempts WHERE session_id = ? ORDER BY answered_at DESC, id DESC LIMIT 1;
 
 -- name: GetLastAttemptAny :one
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at
 FROM attempts ORDER BY answered_at DESC, id DESC LIMIT 1;
 
 -- name: ListAttemptsBySession :many
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at
 FROM attempts WHERE session_id = ?;
 
 -- name: ListAllAttempts :many
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at
 FROM attempts;
 
 -- name: ListAllAttemptsSince :many
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at
 FROM attempts WHERE answered_at >= ?;
 
 -- name: ListAttemptsByQuestionIDs :many
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at FROM attempts WHERE question_id IN (sqlc.slice('question_ids'));
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at FROM attempts WHERE question_id IN (sqlc.slice('question_ids'));
 
 -- name: ListAttemptsByQuestionIDsSince :many
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at FROM attempts WHERE question_id IN (sqlc.slice('question_ids')) AND answered_at >= ?;
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at FROM attempts WHERE question_id IN (sqlc.slice('question_ids')) AND answered_at >= ?;
 
 -- name: FailCounts :many
 SELECT question_id, COUNT(*) AS n FROM attempts WHERE correct = 0 AND question_id IN (sqlc.slice('question_ids')) GROUP BY question_id;

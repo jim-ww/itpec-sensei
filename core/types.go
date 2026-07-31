@@ -74,7 +74,12 @@ const (
 
 // AnswerResult is returned by SubmitAnswer.
 type AnswerResult struct {
-	Correct       bool         `json:"correct"`
+	Correct bool `json:"correct"`
+	// Score is the fraction of the question's blanks answered correctly: 1.0
+	// for a simple question or a fully correct multi-part one, 0.0..1.0 for a
+	// partially correct multi-part (Part B sq/bq) one. Correct is true iff
+	// Score == 1.0.
+	Score         float64      `json:"score"`
 	CorrectAnswer string       `json:"correctAnswer,omitempty"`
 	Explanation   *Explanation `json:"explanation,omitempty"`
 }
@@ -141,6 +146,7 @@ type AttemptRecord struct {
 	Tags        []string  `json:"tags,omitempty"`
 	Answer      string    `json:"answer"`
 	Correct     bool      `json:"correct"`
+	Score       float64   `json:"score"`
 	TimedOut    bool      `json:"timedOut"`
 	TimeTakenMs int       `json:"timeTakenMs,omitempty"`
 	AnsweredAt  time.Time `json:"answeredAt"`

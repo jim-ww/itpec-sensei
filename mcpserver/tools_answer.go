@@ -19,7 +19,7 @@ func (t *toolCtx) registerAnswerTools(server *mcp.Server) {
 		if err != nil {
 			return nil, submitAnswerOut{}, err
 		}
-		out := submitAnswerOut{Correct: res.Correct, CorrectAnswer: res.CorrectAnswer}
+		out := submitAnswerOut{Correct: res.Correct, Score: res.Score, CorrectAnswer: res.CorrectAnswer}
 		if res.Explanation != nil {
 			out.Topic = res.Explanation.Topic
 		}

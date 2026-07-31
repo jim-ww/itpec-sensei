@@ -37,9 +37,9 @@ func TestInsertAndListAttempts(t *testing.T) {
 	require.NoError(t, err)
 
 	t0 := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
-	require.NoError(t, repo.InsertAttempt(ctx, sessionA, "examA#1", "A", true, false, 1000, t0))
-	require.NoError(t, repo.InsertAttempt(ctx, sessionA, "examA#2", "B", false, false, 2000, t0.Add(time.Hour)))
-	require.NoError(t, repo.InsertAttempt(ctx, sessionB, "examB#1", "C", true, true, 3000, t0.Add(2*time.Hour)))
+	require.NoError(t, repo.InsertAttempt(ctx, sessionA, "examA#1", "A", true, 1.0, false, 1000, t0))
+	require.NoError(t, repo.InsertAttempt(ctx, sessionA, "examA#2", "B", false, 0.0, false, 2000, t0.Add(time.Hour)))
+	require.NoError(t, repo.InsertAttempt(ctx, sessionB, "examB#1", "C", true, 1.0, true, 3000, t0.Add(2*time.Hour)))
 
 	tests := []struct {
 		name    string
@@ -112,7 +112,7 @@ func TestDeleteAttempt(t *testing.T) {
 	ctx := context.Background()
 	sessionID, err := repo.InsertSession(ctx, core.SessionParams{ExamType: "fe", Mode: "normal", OrderStrategy: "random"})
 	require.NoError(t, err)
-	require.NoError(t, repo.InsertAttempt(ctx, sessionID, "examA#1", "A", true, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, sessionID, "examA#1", "A", true, 1.0, false, 0, time.Now().UTC()))
 
 	rows, err := repo.ListAttempts(ctx, core.AttemptFilter{SessionID: sessionID}, "", 0)
 	require.NoError(t, err)
@@ -169,10 +169,10 @@ func TestFailCounts(t *testing.T) {
 	sessionID, err := repo.InsertSession(ctx, core.SessionParams{ExamType: "fe", Mode: "normal", OrderStrategy: "random"})
 	require.NoError(t, err)
 
-	require.NoError(t, repo.InsertAttempt(ctx, sessionID, "examA#1", "B", false, false, 0, time.Now().UTC()))
-	require.NoError(t, repo.InsertAttempt(ctx, sessionID, "examA#1", "A", true, false, 0, time.Now().UTC()))
-	require.NoError(t, repo.InsertAttempt(ctx, sessionID, "examA#2", "X", false, false, 0, time.Now().UTC()))
-	require.NoError(t, repo.InsertAttempt(ctx, sessionID, "examA#2", "X", false, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, sessionID, "examA#1", "B", false, 0.0, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, sessionID, "examA#1", "A", true, 1.0, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, sessionID, "examA#2", "X", false, 0.0, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, sessionID, "examA#2", "X", false, 0.0, false, 0, time.Now().UTC()))
 
 	counts, err := repo.FailCounts(ctx, []string{"examA#1", "examA#2", "examA#3"})
 	require.NoError(t, err)
@@ -227,8 +227,8 @@ func TestListSessionsAggregatesAnsweredAndCorrect(t *testing.T) {
 	s2, err := repo.InsertSession(ctx, core.SessionParams{ExamType: "fe", Mode: "normal", OrderStrategy: "random"})
 	require.NoError(t, err)
 
-	require.NoError(t, repo.InsertAttempt(ctx, s1, "examA#1", "A", true, false, 0, time.Now().UTC()))
-	require.NoError(t, repo.InsertAttempt(ctx, s1, "examA#2", "B", false, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, s1, "examA#1", "A", true, 1.0, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, s1, "examA#2", "B", false, 0.0, false, 0, time.Now().UTC()))
 
 	sessions, err := repo.ListSessions(ctx, core.HistoryOldestFirst)
 	require.NoError(t, err)
@@ -252,7 +252,7 @@ func TestDeleteSession(t *testing.T) {
 
 	id, err := repo.InsertSession(ctx, core.SessionParams{ExamType: "fe", Mode: "normal", OrderStrategy: "random"})
 	require.NoError(t, err)
-	require.NoError(t, repo.InsertAttempt(ctx, id, "examA#1", "A", true, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, id, "examA#1", "A", true, 1.0, false, 0, time.Now().UTC()))
 
 	require.NoError(t, repo.DeleteSession(ctx, id))
 
@@ -273,7 +273,7 @@ func TestResetAllProgress(t *testing.T) {
 
 	id, err := repo.InsertSession(ctx, core.SessionParams{ExamType: "fe", Mode: "normal", OrderStrategy: "random"})
 	require.NoError(t, err)
-	require.NoError(t, repo.InsertAttempt(ctx, id, "examA#1", "A", true, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, id, "examA#1", "A", true, 1.0, false, 0, time.Now().UTC()))
 
 	require.NoError(t, repo.ResetAllProgress(ctx))
 
@@ -292,8 +292,8 @@ func TestDeleteAttemptsForQuestions(t *testing.T) {
 
 	id, err := repo.InsertSession(ctx, core.SessionParams{ExamType: "fe", Mode: "normal", OrderStrategy: "random"})
 	require.NoError(t, err)
-	require.NoError(t, repo.InsertAttempt(ctx, id, "examA#1", "A", true, false, 0, time.Now().UTC()))
-	require.NoError(t, repo.InsertAttempt(ctx, id, "examA#2", "B", true, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, id, "examA#1", "A", true, 1.0, false, 0, time.Now().UTC()))
+	require.NoError(t, repo.InsertAttempt(ctx, id, "examA#2", "B", true, 1.0, false, 0, time.Now().UTC()))
 
 	require.NoError(t, repo.DeleteAttemptsForQuestions(ctx, []string{"examA#1"}))
 

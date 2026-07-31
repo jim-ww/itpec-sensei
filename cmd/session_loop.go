@@ -74,6 +74,18 @@ questionLoop:
 			fmt.Printf("[image unavailable: %v]\n", err)
 		}
 
+		if len(q.SubAnswers) > 1 {
+			labels := make([]string, len(q.SubAnswers))
+			for i, sa := range q.SubAnswers {
+				if sa.BQ != "" {
+					labels[i] = fmt.Sprintf("%d%s", sa.SQ, sa.BQ)
+				} else {
+					labels[i] = fmt.Sprintf("%d", sa.SQ)
+				}
+			}
+			fmt.Printf("This question has %d blanks (%s) — answer as a comma-separated list of letters in that order, e.g. c,b,c,b,a.\n", len(labels), strings.Join(labels, ","))
+		}
+
 		answerCh := make(chan string, 1)
 		go func() {
 			for {
@@ -176,6 +188,8 @@ questionLoop:
 			color.New(color.FgGreen, color.Bold).Println("✓ Correct!")
 		case dontKnow:
 			color.New(color.FgYellow, color.Bold).Printf("○ Marked as unknown. Correct answer: %s\n", result.CorrectAnswer)
+		case result.Score > 0:
+			color.New(color.FgYellow, color.Bold).Printf("△ Partial credit (%.0f%%). Correct answer: %s\n", result.Score*100, result.CorrectAnswer)
 		default:
 			color.New(color.FgRed, color.Bold).Printf("✗ Incorrect. Correct answer: %s\n", result.CorrectAnswer)
 		}
@@ -238,7 +252,7 @@ func runAnswerReveal(c *core.Core, pf practiceFlags, ordered []*core.Question) e
 			fmt.Printf("[image unavailable: %v]\n", err)
 		}
 
-		fmt.Printf("Correct answer: %s\n", answerLabel(q))
+		fmt.Printf("Correct answer: %s\n", core.AnswerLabel(q))
 		if q.Explanation != nil {
 			fmt.Println()
 			rendered, err := glamour.Render(q.Explanation.Explanation, "dark")
@@ -256,16 +270,4 @@ func runAnswerReveal(c *core.Core, pf practiceFlags, ordered []*core.Question) e
 		}
 	}
 	return nil
-}
-
-// answerLabel returns the correct answer letter for display purposes,
-// mirroring the precedence gradeAnswer uses for grading (core.gradeAnswer).
-func answerLabel(q *core.Question) string {
-	if q.SimpleAnswer != "" {
-		return q.SimpleAnswer
-	}
-	if len(q.SubAnswers) > 0 {
-		return q.SubAnswers[0].Answer
-	}
-	return "(unknown)"
 }

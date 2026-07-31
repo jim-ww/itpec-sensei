@@ -15,6 +15,7 @@ type Attempt struct {
 	QuestionID  string
 	Answer      string
 	Correct     bool
+	Score       float64
 	TimedOut    bool
 	TimeTakenMs sql.NullInt64
 	AnsweredAt  time.Time

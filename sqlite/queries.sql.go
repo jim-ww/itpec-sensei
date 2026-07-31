@@ -192,7 +192,7 @@ func (q *Queries) FailCounts(ctx context.Context, questionIds []string) ([]FailC
 }
 
 const getLastAttemptAny = `-- name: GetLastAttemptAny :one
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at
 FROM attempts ORDER BY answered_at DESC, id DESC LIMIT 1
 `
 
@@ -205,6 +205,7 @@ func (q *Queries) GetLastAttemptAny(ctx context.Context) (Attempt, error) {
 		&i.QuestionID,
 		&i.Answer,
 		&i.Correct,
+		&i.Score,
 		&i.TimedOut,
 		&i.TimeTakenMs,
 		&i.AnsweredAt,
@@ -213,7 +214,7 @@ func (q *Queries) GetLastAttemptAny(ctx context.Context) (Attempt, error) {
 }
 
 const getLastAttemptForSession = `-- name: GetLastAttemptForSession :one
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at
 FROM attempts WHERE session_id = ? ORDER BY answered_at DESC, id DESC LIMIT 1
 `
 
@@ -226,6 +227,7 @@ func (q *Queries) GetLastAttemptForSession(ctx context.Context, sessionID int64)
 		&i.QuestionID,
 		&i.Answer,
 		&i.Correct,
+		&i.Score,
 		&i.TimedOut,
 		&i.TimeTakenMs,
 		&i.AnsweredAt,
@@ -253,8 +255,8 @@ func (q *Queries) GetQuestionSRS(ctx context.Context, questionID string) (Questi
 
 const insertAttempt = `-- name: InsertAttempt :exec
 
-INSERT INTO attempts (session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at)
-VALUES (?, ?, ?, ?, ?, ?, ?)
+INSERT INTO attempts (session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 `
 
 type InsertAttemptParams struct {
@@ -262,6 +264,7 @@ type InsertAttemptParams struct {
 	QuestionID  string
 	Answer      string
 	Correct     bool
+	Score       float64
 	TimedOut    bool
 	TimeTakenMs sql.NullInt64
 	AnsweredAt  time.Time
@@ -287,6 +290,7 @@ func (q *Queries) InsertAttempt(ctx context.Context, arg InsertAttemptParams) er
 		arg.QuestionID,
 		arg.Answer,
 		arg.Correct,
+		arg.Score,
 		arg.TimedOut,
 		arg.TimeTakenMs,
 		arg.AnsweredAt,
@@ -341,7 +345,7 @@ func (q *Queries) InsertSession(ctx context.Context, arg InsertSessionParams) (i
 }
 
 const listAllAttempts = `-- name: ListAllAttempts :many
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at
 FROM attempts
 `
 
@@ -360,6 +364,7 @@ func (q *Queries) ListAllAttempts(ctx context.Context) ([]Attempt, error) {
 			&i.QuestionID,
 			&i.Answer,
 			&i.Correct,
+			&i.Score,
 			&i.TimedOut,
 			&i.TimeTakenMs,
 			&i.AnsweredAt,
@@ -378,7 +383,7 @@ func (q *Queries) ListAllAttempts(ctx context.Context) ([]Attempt, error) {
 }
 
 const listAllAttemptsSince = `-- name: ListAllAttemptsSince :many
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at
 FROM attempts WHERE answered_at >= ?
 `
 
@@ -397,6 +402,7 @@ func (q *Queries) ListAllAttemptsSince(ctx context.Context, answeredAt time.Time
 			&i.QuestionID,
 			&i.Answer,
 			&i.Correct,
+			&i.Score,
 			&i.TimedOut,
 			&i.TimeTakenMs,
 			&i.AnsweredAt,
@@ -415,7 +421,7 @@ func (q *Queries) ListAllAttemptsSince(ctx context.Context, answeredAt time.Time
 }
 
 const listAttemptsByQuestionIDs = `-- name: ListAttemptsByQuestionIDs :many
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at FROM attempts WHERE question_id IN (/*SLICE:question_ids*/?)
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at FROM attempts WHERE question_id IN (/*SLICE:question_ids*/?)
 `
 
 func (q *Queries) ListAttemptsByQuestionIDs(ctx context.Context, questionIds []string) ([]Attempt, error) {
@@ -443,6 +449,7 @@ func (q *Queries) ListAttemptsByQuestionIDs(ctx context.Context, questionIds []s
 			&i.QuestionID,
 			&i.Answer,
 			&i.Correct,
+			&i.Score,
 			&i.TimedOut,
 			&i.TimeTakenMs,
 			&i.AnsweredAt,
@@ -461,7 +468,7 @@ func (q *Queries) ListAttemptsByQuestionIDs(ctx context.Context, questionIds []s
 }
 
 const listAttemptsByQuestionIDsSince = `-- name: ListAttemptsByQuestionIDsSince :many
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at FROM attempts WHERE question_id IN (/*SLICE:question_ids*/?) AND answered_at >= ?
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at FROM attempts WHERE question_id IN (/*SLICE:question_ids*/?) AND answered_at >= ?
 `
 
 type ListAttemptsByQuestionIDsSinceParams struct {
@@ -495,6 +502,7 @@ func (q *Queries) ListAttemptsByQuestionIDsSince(ctx context.Context, arg ListAt
 			&i.QuestionID,
 			&i.Answer,
 			&i.Correct,
+			&i.Score,
 			&i.TimedOut,
 			&i.TimeTakenMs,
 			&i.AnsweredAt,
@@ -513,7 +521,7 @@ func (q *Queries) ListAttemptsByQuestionIDsSince(ctx context.Context, arg ListAt
 }
 
 const listAttemptsBySession = `-- name: ListAttemptsBySession :many
-SELECT id, session_id, question_id, answer, correct, timed_out, time_taken_ms, answered_at
+SELECT id, session_id, question_id, answer, correct, score, timed_out, time_taken_ms, answered_at
 FROM attempts WHERE session_id = ?
 `
 
@@ -532,6 +540,7 @@ func (q *Queries) ListAttemptsBySession(ctx context.Context, sessionID int64) ([
 			&i.QuestionID,
 			&i.Answer,
 			&i.Correct,
+			&i.Score,
 			&i.TimedOut,
 			&i.TimeTakenMs,
 			&i.AnsweredAt,

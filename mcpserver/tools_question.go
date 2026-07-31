@@ -144,6 +144,7 @@ func (t *toolCtx) registerQuestionTools(server *mcp.Server) {
 		out := getNextQuestionOut{
 			SessionID: sess.id, QuestionID: q.GlobalID(), ExamID: q.ExamID, Number: q.ID,
 			ImageURL: t.imageURLFor(q, in.LightMode), ImageMode: t.imageModeFor(in.LightMode),
+			SubParts: subAnswerKeysFor(q.SubAnswers),
 		}
 		// structuredContent isn't reliably surfaced to the model by every MCP
 		// client, so also spell out sessionId/questionId as plain text —
@@ -184,6 +185,15 @@ func (t *toolCtx) registerQuestionTools(server *mcp.Server) {
 		out.Answer = q.Answer
 		out.SimpleAnswer = q.SimpleAnswer
 		out.SubAnswers = q.SubAnswers
+		if !in.RevealAnswer {
+			// q's SubAnswers were stripped (with the rest of the answer) by
+			// GetQuestion, so the blank structure (without answers) is looked
+			// up separately — the AI needs to know how many blanks/labels to
+			// collect before it can call submit_answer.
+			if full := c.Bank.QuestionByExamAndNumber(in.ExamID, in.Number); full != nil {
+				out.SubParts = subAnswerKeysFor(full.SubAnswers)
+			}
+		}
 		imgContent, err := t.embedImageFor(q)
 		if err != nil {
 			return nil, getQuestionOut{}, err

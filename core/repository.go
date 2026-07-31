@@ -29,6 +29,7 @@ type AttemptRow struct {
 	QuestionID  string
 	Answer      string
 	Correct     bool
+	Score       float64
 	TimedOut    bool
 	TimeTakenMs int
 	AnsweredAt  time.Time
@@ -78,8 +79,11 @@ type SessionParams struct {
 // package sqlite for the real implementation, and swap in a fake Repository
 // to unit test Core's logic without a database at all.
 type Repository interface {
-	// InsertAttempt records one graded answer against sessionID.
-	InsertAttempt(ctx context.Context, sessionID int64, questionID, answer string, correct, timedOut bool, timeTakenMs int, answeredAt time.Time) error
+	// InsertAttempt records one graded answer against sessionID. score is the
+	// fraction of the question's blanks answered correctly (1.0 for a fully
+	// correct simple or multi-part answer, 0.0..1.0 for a partially correct
+	// multi-part one); correct is true iff score == 1.0.
+	InsertAttempt(ctx context.Context, sessionID int64, questionID, answer string, correct bool, score float64, timedOut bool, timeTakenMs int, answeredAt time.Time) error
 	// ListAttempts returns attempts matching filter. order == "" means
 	// unspecified order; limit == 0 means no cap.
 	ListAttempts(ctx context.Context, filter AttemptFilter, order HistoryOrder, limit int) ([]AttemptRow, error)
