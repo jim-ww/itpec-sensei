@@ -17,6 +17,9 @@ func (c *Core) SubmitAnswer(ctx context.Context, sessionID int64, questionID str
 	}
 
 	answer = normalizeIdk(answer)
+	if answer != "idk" && !validAnswerChars(answer) {
+		return nil, fmt.Errorf("answer %q contains characters other than a-z and ',' — ask the user again for their answer letter(s)", answer)
+	}
 	score, correct := gradeAnswer(q, answer)
 
 	now := time.Now().UTC()
@@ -99,6 +102,18 @@ func normalizeIdk(answer string) string {
 		return "idk"
 	}
 	return answer
+}
+
+// validAnswerChars reports whether answer contains only letters and commas,
+// the only characters a well-formed answer (single letter, or comma-separated
+// letters for a multi-part question) can contain.
+func validAnswerChars(answer string) bool {
+	for _, r := range answer {
+		if (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && r != ',' {
+			return false
+		}
+	}
+	return answer != ""
 }
 
 // gradeAnswer grades answer against q's embedded correct answer, returning
