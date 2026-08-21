@@ -44,6 +44,37 @@ func TestGetTopicStats(t *testing.T) {
 	assert.InDelta(t, 1.0, byTopic["Security"].Accuracy, 0.001)
 }
 
+func TestGetTopicStatsByPart(t *testing.T) {
+	ctx := context.Background()
+	bank := newTestBank(t)
+	c := core.New(bank, newTestRepo(t))
+	networksQ := bank.QuestionByExamAndNumber("2020A_FE-A", 1) // AM, topic Networks, answer A
+	databasesQ := bank.QuestionByExamAndNumber("2020A_FE-B", 1) // PM, topic Databases, answer C
+
+	sessionID, err := c.StartSession(ctx, core.SessionParams{ExamType: "fe", Mode: "normal", OrderStrategy: "random"})
+	require.NoError(t, err)
+	_, err = c.SubmitAnswer(ctx, sessionID, networksQ.GlobalID(), "A", false, 0) // correct
+	require.NoError(t, err)
+	_, err = c.SubmitAnswer(ctx, sessionID, databasesQ.GlobalID(), "X", false, 0) // incorrect
+	require.NoError(t, err)
+
+	stats, err := c.GetTopicStatsByPart(ctx, core.ScopeFilter{})
+	require.NoError(t, err)
+
+	byTopic := map[string]core.TopicPartStat{}
+	for _, s := range stats {
+		byTopic[s.Topic] = s
+	}
+	require.Contains(t, byTopic, "Networks")
+	require.Contains(t, byTopic, "Databases")
+	assert.Equal(t, "am", byTopic["Networks"].Part)
+	assert.Equal(t, 1, byTopic["Networks"].Answered)
+	assert.Equal(t, 1, byTopic["Networks"].Correct)
+	assert.Equal(t, "pm", byTopic["Databases"].Part)
+	assert.Equal(t, 1, byTopic["Databases"].Answered)
+	assert.Equal(t, 0, byTopic["Databases"].Correct)
+}
+
 func TestGetExamStats(t *testing.T) {
 	ctx := context.Background()
 	bank := newTestBank(t)

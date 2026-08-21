@@ -92,6 +92,16 @@ type TopicStat struct {
 	Accuracy float64 `json:"accuracy"`
 }
 
+// TopicPartStat is one row of per-topic-per-part aggregate stats, mirroring
+// TopicStat but split by exam part — see GetTopicStatsByPart.
+type TopicPartStat struct {
+	Topic    string  `json:"topic"`
+	Part     string  `json:"part"` // "am" | "pm" | "other"
+	Answered int     `json:"answered"`
+	Correct  int     `json:"correct"`
+	Accuracy float64 `json:"accuracy"`
+}
+
 // TagStat is one row of per-tag aggregate stats, mirroring TopicStat. Unlike
 // topic (one per question), a question can carry several tags, so a single
 // attempt contributes to every tag stat its question has (see GetTagStats).

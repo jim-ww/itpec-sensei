@@ -217,6 +217,56 @@ func (c *Core) GetTopicStats(ctx context.Context, scope ScopeFilter) ([]TopicSta
 	return stats, nil
 }
 
+// GetTopicStatsByPart returns per-topic answered/correct/accuracy for scope,
+// split by exam part ("am"/"pm"/"other"), mirroring GetTopicStats — except a
+// topic whose questions come from both AM and PM exams contributes a
+// separate row per part instead of being blended into one, since AM and PM
+// test very different material even under the same topic label.
+func (c *Core) GetTopicStatsByPart(ctx context.Context, scope ScopeFilter) ([]TopicPartStat, error) {
+	ids, err := c.scopeQuestionIDs(scope)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := c.Repo.ListAttempts(ctx, AttemptFilter{QuestionIDs: questionIDList(ids)}, "", 0)
+	if err != nil {
+		return nil, err
+	}
+
+	type key struct{ topic, part string }
+	type acc struct{ answered, correct int }
+	byTopicPart := make(map[key]*acc)
+	for _, a := range rows {
+		topic := "Uncategorized"
+		part := "other"
+		if q := c.Bank.Question(a.QuestionID); q != nil {
+			topic = q.Topic()
+			if p := ExamPart(q.ExamID); p != "" {
+				part = p
+			}
+		}
+		k := key{topic, part}
+		t := byTopicPart[k]
+		if t == nil {
+			t = &acc{}
+			byTopicPart[k] = t
+		}
+		t.answered++
+		if a.Correct {
+			t.correct++
+		}
+	}
+
+	var stats []TopicPartStat
+	for k, a := range byTopicPart {
+		s := TopicPartStat{Topic: k.topic, Part: k.part, Answered: a.answered, Correct: a.correct}
+		if a.answered > 0 {
+			s.Accuracy = float64(a.correct) / float64(a.answered)
+		}
+		stats = append(stats, s)
+	}
+	return stats, nil
+}
+
 // GetTagStats returns per-tag answered/correct/accuracy for scope, mirroring
 // GetTopicStats — except an attempt whose question carries N tags
 // contributes to all N tag buckets, since tags aren't mutually exclusive the

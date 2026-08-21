@@ -15,7 +15,7 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	if err != nil {
 		return fmt.Errorf("get progress summary: %w", err)
 	}
-	topicStats, err := c.GetTopicStats(ctx, scope)
+	topicStats, err := c.GetTopicStatsByPart(ctx, scope)
 	if err != nil {
 		return fmt.Errorf("get topic stats: %w", err)
 	}
