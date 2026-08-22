@@ -2,10 +2,17 @@ package core
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 )
+
+// ErrInvalidAnswer marks a SubmitAnswer error caused by malformed input
+// (characters other than a-z/',') rather than a real failure to record the
+// attempt — callers should re-prompt for the same question instead of
+// advancing.
+var ErrInvalidAnswer = errors.New("invalid answer characters")
 
 // SubmitAnswer grades answer against the embedded correct answer for questionID
 // (a Question.GlobalID(), as returned by GetNextQuestion), records the attempt,
@@ -18,7 +25,7 @@ func (c *Core) SubmitAnswer(ctx context.Context, sessionID int64, questionID str
 
 	answer = normalizeIdk(answer)
 	if answer != "idk" && !validAnswerChars(answer) {
-		return nil, fmt.Errorf("answer %q contains characters other than a-z and ',' — ask the user again for their answer letter(s)", answer)
+		return nil, fmt.Errorf("%w: answer %q contains characters other than a-z and ',' — ask the user again for their answer letter(s)", ErrInvalidAnswer, answer)
 	}
 	score, correct := gradeAnswer(q, answer)
 

@@ -3,6 +3,7 @@ package cmd
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/signal"
@@ -86,20 +87,6 @@ questionLoop:
 			fmt.Printf("This question has %d blanks (%s) — answer as a comma-separated list of letters in that order, e.g. c,b,c,b,a.\n", len(labels), strings.Join(labels, ","))
 		}
 
-		answerCh := make(chan string, 1)
-		go func() {
-			for {
-				fmt.Print("Your answer ('q' to quit, '?' if you don't know): ")
-				line, _ := stdin.ReadString('\n')
-				a := strings.TrimSpace(line)
-				if a == "" {
-					continue
-				}
-				answerCh <- a
-				return
-			}
-		}()
-
 		var timers []<-chan time.Time
 		if pf.questionTimeLimit > 0 {
 			timers = append(timers, time.After(pf.questionTimeLimit))
@@ -112,73 +99,98 @@ questionLoop:
 		lateFired := false
 
 		var answer string
-	waitLoop:
+		var result *core.AnswerResult
+		var dontKnow bool
+	answerLoop:
 		for {
-			var timerCh <-chan time.Time
-			if len(timers) > 0 {
-				timerCh = timers[0]
+			answerCh := make(chan string, 1)
+			go func() {
+				for {
+					fmt.Print("Your answer ('q' to quit, '?' if you don't know): ")
+					line, _ := stdin.ReadString('\n')
+					a := strings.TrimSpace(line)
+					if a == "" {
+						continue
+					}
+					answerCh <- a
+					return
+				}
+			}()
+
+		waitLoop:
+			for {
+				var timerCh <-chan time.Time
+				if len(timers) > 0 {
+					timerCh = timers[0]
+				}
+				select {
+				case a := <-answerCh:
+					answer = a
+					break waitLoop
+				case <-sigCh:
+					exitReason = "interrupted"
+					break questionLoop
+				case <-timerCh:
+					if !lateFired {
+						lateFired = true
+						fmt.Println("\n[time's up — answer will be recorded as timed out once submitted]")
+					}
+					timers = timers[1:]
+					if len(timers) == 0 {
+						// keep waiting on answerCh only
+						timerCh = nil
+					}
+				}
 			}
-			select {
-			case a := <-answerCh:
-				answer = a
-				break waitLoop
-			case <-sigCh:
+
+			if strings.EqualFold(answer, "q") {
 				exitReason = "interrupted"
 				break questionLoop
-			case <-timerCh:
-				if !lateFired {
-					lateFired = true
-					fmt.Println("\n[time's up — answer will be recorded as timed out once submitted]")
-				}
-				timers = timers[1:]
-				if len(timers) == 0 {
-					// keep waiting on answerCh only
-					timerCh = nil
-				}
 			}
-		}
 
-		if strings.EqualFold(answer, "q") {
-			exitReason = "interrupted"
-			break questionLoop
-		}
+			dontKnow = answer == "?" || strings.EqualFold(answer, "idk")
+			if dontKnow {
+				// Recorded as its own sentinel answer so it's distinguishable from a
+				// wrong guess in the attempts log, but still grades as incorrect and
+				// still counts as an answered question (the user did respond).
+				answer = "idk"
+			}
 
-		dontKnow := answer == "?" || strings.EqualFold(answer, "idk")
-		if dontKnow {
-			// Recorded as its own sentinel answer so it's distinguishable from a
-			// wrong guess in the attempts log, but still grades as incorrect and
-			// still counts as an answered question (the user did respond).
-			answer = "idk"
-		}
+			if !sessionStarted {
+				id, err := c.StartSession(ctx, core.SessionParams{
+					ExamType:                 pf.examType,
+					ExamID:                   pf.examID,
+					Topic:                    pf.topic,
+					Tags:                     pf.tags,
+					Part:                     pf.part,
+					Mode:                     sessionMode(pf),
+					OrderStrategy:            pf.order,
+					QuestionLimit:            pf.limit,
+					QuestionNumber:           pf.question,
+					TimeLimitSeconds:         timeLimitSec,
+					QuestionTimeLimitSeconds: qTimeLimitSec,
+					Unanswered:               pf.unanswered,
+				})
+				if err != nil {
+					fmt.Printf("error starting session: %v\n", err)
+					continue questionLoop
+				}
+				sessionID = id
+				sessionStarted = true
+			}
 
-		if !sessionStarted {
-			id, err := c.StartSession(ctx, core.SessionParams{
-				ExamType:                 pf.examType,
-				ExamID:                   pf.examID,
-				Topic:                    pf.topic,
-				Tags:                     pf.tags,
-				Part:                     pf.part,
-				Mode:                     sessionMode(pf),
-				OrderStrategy:            pf.order,
-				QuestionLimit:            pf.limit,
-				QuestionNumber:           pf.question,
-				TimeLimitSeconds:         timeLimitSec,
-				QuestionTimeLimitSeconds: qTimeLimitSec,
-				Unanswered:               pf.unanswered,
-			})
+			elapsed := time.Since(start)
+			var err error
+			result, err = c.SubmitAnswer(ctx, sessionID, q.GlobalID(), answer, lateFired, int(elapsed.Milliseconds()))
 			if err != nil {
-				fmt.Printf("error starting session: %v\n", err)
-				continue
+				if errors.Is(err, core.ErrInvalidAnswer) {
+					fmt.Printf("%v\n", err)
+					continue answerLoop
+				}
+				fmt.Printf("error submitting answer: %v\n", err)
+				continue questionLoop
 			}
-			sessionID = id
-			sessionStarted = true
-		}
-
-		elapsed := time.Since(start)
-		result, err := c.SubmitAnswer(ctx, sessionID, q.GlobalID(), answer, lateFired, int(elapsed.Milliseconds()))
-		if err != nil {
-			fmt.Printf("error submitting answer: %v\n", err)
-			continue
+			break answerLoop
 		}
 
 		answered++
