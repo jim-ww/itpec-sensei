@@ -20,6 +20,10 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	if err != nil {
 		return fmt.Errorf("get topic stats: %w", err)
 	}
+	amTopics, pmTopics, otherTopics, err := c.ListTopicsByPart(ctx)
+	if err != nil {
+		return fmt.Errorf("list topics by part: %w", err)
+	}
 	examStats, err := c.GetExamStats(ctx, scope)
 	if err != nil {
 		return fmt.Errorf("get exam stats: %w", err)
@@ -56,7 +60,7 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	termui.PrintHeatmap(summary.Heatmap, 12)
 
 	fmt.Println("\nPer-topic accuracy:")
-	printTopicBars(topicStats)
+	printTopicBarsByPart(topicStats, amTopics, pmTopics, otherTopics)
 
 	fmt.Println("\nPer-exam accuracy:")
 	printExamBars(examStats)

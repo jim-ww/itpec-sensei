@@ -9,12 +9,33 @@ import (
 	"github.com/jim-ww/itpec-sensei/termui"
 )
 
-// printTopicBars renders a proportional bar chart of per-topic accuracy.
-func printTopicBars(stats []core.TopicStat) {
-	slices.SortFunc(stats, func(a, b core.TopicStat) int { return cmp.Compare(a.Topic, b.Topic) })
-	items := make([]termui.BarItem, len(stats))
-	for i, s := range stats {
-		items[i] = termui.BarItem{Label: s.Topic, Fraction: s.Accuracy, Detail: countDetail(s.Correct, s.Answered)}
+// printTopicBarsByPart renders per-topic accuracy as three bar charts, one
+// each for AM topics, PM topics, and topics with no single-part association
+// (see Bank.TopicsByPart), so unrelated AM/PM topics aren't lumped together.
+func printTopicBarsByPart(stats []core.TopicStat, amTopics, pmTopics, otherTopics []string) {
+	byTopic := make(map[string]core.TopicStat, len(stats))
+	for _, s := range stats {
+		byTopic[s.Topic] = s
+	}
+
+	fmt.Println("AM:")
+	printTopicBarsFor(byTopic, amTopics)
+	fmt.Println("PM:")
+	printTopicBarsFor(byTopic, pmTopics)
+	if len(otherTopics) > 0 {
+		fmt.Println("Other:")
+		printTopicBarsFor(byTopic, otherTopics)
+	}
+}
+
+func printTopicBarsFor(byTopic map[string]core.TopicStat, topics []string) {
+	var items []termui.BarItem
+	for _, t := range topics {
+		s, ok := byTopic[t]
+		if !ok {
+			continue
+		}
+		items = append(items, termui.BarItem{Label: s.Topic, Fraction: s.Accuracy, Detail: countDetail(s.Correct, s.Answered)})
 	}
 	termui.PrintBars(items, "  (no attempts yet)")
 }
