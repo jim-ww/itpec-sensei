@@ -140,6 +140,9 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 				Correct:       r.Correct,
 				DurationMs:    r.TimeTakenMs,
 			}
+			if r.Answered > 0 {
+				s.AvgTimeMs = float64(r.TimeTakenMs) / float64(r.Answered)
+			}
 			if r.EndedAt != nil {
 				s.EndedAt = r.EndedAt.Format(time.RFC3339)
 			}

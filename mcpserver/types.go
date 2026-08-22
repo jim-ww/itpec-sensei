@@ -222,18 +222,19 @@ type getSessionsIn struct {
 }
 
 type sessionSummary struct {
-	ID               int64  `json:"id"`
-	StartedAt        string `json:"startedAt"`
-	EndedAt          string `json:"endedAt,omitempty"`
-	DurationMs       int64  `json:"durationMs,omitempty" jsonschema:"sum of time taken across the session's attempts, in milliseconds — active answering time, not wall-clock startedAt-to-endedAt (which can include long AFK gaps)"`
-	ExamID           string `json:"examId,omitempty"`
-	Topic            string `json:"topic,omitempty"`
-	Mode             string `json:"mode"`
-	OrderStrategy    string `json:"orderStrategy"`
-	TimeLimitSeconds int    `json:"timeLimitSeconds,omitempty"`
-	ExitReason       string `json:"exitReason,omitempty"`
-	Answered         int    `json:"answered"`
-	Correct          int    `json:"correct"`
+	ID               int64   `json:"id"`
+	StartedAt        string  `json:"startedAt"`
+	EndedAt          string  `json:"endedAt,omitempty"`
+	DurationMs       int64   `json:"durationMs,omitempty" jsonschema:"sum of time taken across the session's attempts, in milliseconds — active answering time, not wall-clock startedAt-to-endedAt (which can include long AFK gaps)"`
+	AvgTimeMs        float64 `json:"avgTimeMs,omitempty" jsonschema:"durationMs / answered — this session's own average time per question, regardless of whether it was timed"`
+	ExamID           string  `json:"examId,omitempty"`
+	Topic            string  `json:"topic,omitempty"`
+	Mode             string  `json:"mode"`
+	OrderStrategy    string  `json:"orderStrategy"`
+	TimeLimitSeconds int     `json:"timeLimitSeconds,omitempty"`
+	ExitReason       string  `json:"exitReason,omitempty"`
+	Answered         int     `json:"answered"`
+	Correct          int     `json:"correct"`
 }
 
 type getSessionsOut struct {
