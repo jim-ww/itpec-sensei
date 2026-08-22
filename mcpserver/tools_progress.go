@@ -141,6 +141,7 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 			}
 			if r.EndedAt != nil {
 				s.EndedAt = r.EndedAt.Format(time.RFC3339)
+				s.DurationMs = r.EndedAt.Sub(r.StartedAt).Milliseconds()
 			}
 			if r.TimeLimitSeconds != nil {
 				s.TimeLimitSeconds = *r.TimeLimitSeconds

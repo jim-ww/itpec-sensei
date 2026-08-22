@@ -67,12 +67,16 @@ func newSessionsCmd(app *App) *cobra.Command {
 				if r.Answered > 0 {
 					score = fmt.Sprintf("%d%%", r.Correct*100/r.Answered)
 				}
+				duration := "—"
+				if r.EndedAt != nil {
+					duration = formatDuration(r.EndedAt.Sub(r.StartedAt))
+				}
 				rows[i] = []string{
-					fmt.Sprintf("%d", r.ID), r.StartedAt.Local().Format("2006-01-02 15:04:05"),
+					fmt.Sprintf("%d", r.ID), r.StartedAt.Local().Format("2006-01-02 15:04:05"), duration,
 					orDash(r.ExamID), orDash(r.Topic), r.Mode, r.OrderStrategy, score, fmt.Sprintf("%d", r.Answered), orDash(r.ExitReason),
 				}
 			}
-			termui.PrintTable([]string{"ID", "Started At", "Exam", "Topic", "Mode", "Order", "Score", "Answered", "Exit"}, rows)
+			termui.PrintTable([]string{"ID", "Started At", "Duration", "Exam", "Topic", "Mode", "Order", "Score", "Answered", "Exit"}, rows)
 
 			return nil
 		},

@@ -231,10 +231,16 @@ questionLoop:
 		}
 	}
 
+	var sessionDuration time.Duration
 	if sessionStarted {
 		if err := c.EndSession(ctx, sessionID, exitReason); err != nil {
 			return err
 		}
+		d, err := c.SessionDuration(ctx, sessionID)
+		if err != nil {
+			return err
+		}
+		sessionDuration = d
 	}
 
 	fmt.Println()
@@ -254,6 +260,9 @@ questionLoop:
 		fmt.Printf("Avg time per question: %.1fs\n", float64(totalTimeTakenMs)/float64(answered)/1000)
 	} else {
 		fmt.Printf("Avg time per question: n/a\n")
+	}
+	if sessionStarted {
+		fmt.Printf("Duration: %s\n", formatDuration(sessionDuration))
 	}
 	fmt.Printf("Exit: %s\n", exitReason)
 

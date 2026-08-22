@@ -664,6 +664,17 @@ func (q *Queries) SessionParamsByID(ctx context.Context, id int64) (SessionParam
 	return i, err
 }
 
+const sessionStartedAt = `-- name: SessionStartedAt :one
+SELECT started_at FROM sessions WHERE id = ?
+`
+
+func (q *Queries) SessionStartedAt(ctx context.Context, id int64) (time.Time, error) {
+	row := q.db.QueryRowContext(ctx, sessionStartedAt, id)
+	var started_at time.Time
+	err := row.Scan(&started_at)
+	return started_at, err
+}
+
 const upsertQuestionSRS = `-- name: UpsertQuestionSRS :exec
 INSERT INTO question_srs (question_id, box, due_at, last_reviewed_at)
 VALUES (?, ?, ?, ?)

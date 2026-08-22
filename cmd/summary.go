@@ -77,15 +77,18 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	return nil
 }
 
-// formatDuration renders d as "Hh Mm" (or "Mm" once under an hour), for
-// display of aggregate time-spent figures.
+// formatDuration renders d as "Hh Mm" (or "Mm", or "Ss" once under a
+// minute), for display of aggregate time-spent figures.
 func formatDuration(d time.Duration) string {
 	h := int(d.Hours())
 	m := int(d.Minutes()) % 60
 	if h > 0 {
 		return fmt.Sprintf("%dh %dm", h, m)
 	}
-	return fmt.Sprintf("%dm", m)
+	if m > 0 {
+		return fmt.Sprintf("%dm", m)
+	}
+	return fmt.Sprintf("%ds", int(d.Seconds()))
 }
 
 func partLabel(part string) string {

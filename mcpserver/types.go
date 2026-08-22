@@ -225,6 +225,7 @@ type sessionSummary struct {
 	ID               int64  `json:"id"`
 	StartedAt        string `json:"startedAt"`
 	EndedAt          string `json:"endedAt,omitempty"`
+	DurationMs       int64  `json:"durationMs,omitempty" jsonschema:"wall-clock time from startedAt to endedAt, in milliseconds; absent if the session never ended"`
 	ExamID           string `json:"examId,omitempty"`
 	Topic            string `json:"topic,omitempty"`
 	Mode             string `json:"mode"`

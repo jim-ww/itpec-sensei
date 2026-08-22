@@ -69,6 +69,9 @@ RETURNING id;
 -- name: EndSession :exec
 UPDATE sessions SET ended_at = ?, exit_reason = ? WHERE id = ?;
 
+-- name: SessionStartedAt :one
+SELECT started_at FROM sessions WHERE id = ?;
+
 -- name: DeleteSessionByID :execrows
 DELETE FROM sessions WHERE id = ?;
 

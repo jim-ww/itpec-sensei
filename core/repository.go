@@ -109,6 +109,9 @@ type Repository interface {
 	InsertSession(ctx context.Context, p SessionParams) (int64, error)
 	// EndSession marks a session finished with the given exit reason.
 	EndSession(ctx context.Context, sessionID int64, exitReason string) error
+	// SessionStartedAt returns when the given session was started. Returns
+	// an error if the session doesn't exist.
+	SessionStartedAt(ctx context.Context, sessionID int64) (time.Time, error)
 	// DeleteSession deletes one session and all of its attempts. Returns an
 	// error if the session doesn't exist.
 	DeleteSession(ctx context.Context, sessionID int64) error
