@@ -38,10 +38,10 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	}
 
 	fmt.Printf("itpec-sensei — progress summary (scope=%s, period=%s)\n\n", scopeLabel(scope), period)
-	fmt.Printf("Answered:      %d\n", summary.Answered)
-	fmt.Printf("Streak:        %d day(s) (best: %d)\n", summary.Streak, summary.MaxStreak)
-	fmt.Printf("Review queue:  %d question(s)\n", summary.ReviewQueue)
-	fmt.Printf("Total time:    %s\n", formatDuration(time.Duration(summary.TotalTimeMs)*time.Millisecond))
+	fmt.Printf("%-22s%d\n", "Answered:", summary.Answered)
+	fmt.Printf("%-22s%d day(s) (best: %d)\n", "Streak:", summary.Streak, summary.MaxStreak)
+	fmt.Printf("%-22s%d question(s)\n", "Review queue:", summary.ReviewQueue)
+	fmt.Printf("%-22s%s (total time spent answering questions, across all sessions)\n", "Total practice time:", formatDuration(time.Duration(summary.TotalTimeMs)*time.Millisecond))
 	fmt.Println()
 
 	fmt.Println("By part (correct/answered, accuracy%):")
@@ -77,18 +77,60 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	return nil
 }
 
-// formatDuration renders d as "Hh Mm" (or "Mm", or "Ss" once under a
-// minute), for display of aggregate time-spent figures.
+// formatDuration renders d as "Hh Mm" (or "Mm", or "Ss" once under an hour),
+// for display of aggregate time-spent figures. Once d reaches a full day, it
+// switches to calendar units instead — "N years, M months", "N weeks, M
+// days", etc., down to "N days, M hours" — since "47h 12m" is harder to read
+// at a glance than "1 day, 23 hours".
 func formatDuration(d time.Duration) string {
-	h := int(d.Hours())
-	m := int(d.Minutes()) % 60
-	if h > 0 {
-		return fmt.Sprintf("%dh %dm", h, m)
+	totalHours := int(d.Hours())
+	if totalHours < 24 {
+		m := int(d.Minutes()) % 60
+		if totalHours > 0 {
+			return fmt.Sprintf("%dh %dm", totalHours, m)
+		}
+		if m > 0 {
+			return fmt.Sprintf("%dm", m)
+		}
+		return fmt.Sprintf("%ds", int(d.Seconds()))
 	}
-	if m > 0 {
-		return fmt.Sprintf("%dm", m)
+
+	days := totalHours / 24
+	hours := totalHours % 24
+	years := days / 365
+	days %= 365
+	months := days / 30
+	days %= 30
+	weeks := days / 7
+	days %= 7
+
+	switch {
+	case years > 0:
+		return pluralPair(years, "year", months, "month")
+	case months > 0:
+		return pluralPair(months, "month", weeks, "week")
+	case weeks > 0:
+		return pluralPair(weeks, "week", days, "day")
+	default:
+		return pluralPair(days, "day", hours, "hour")
 	}
-	return fmt.Sprintf("%ds", int(d.Seconds()))
+}
+
+// pluralPair renders "N unit1[, M unit2]", omitting the second clause when
+// n2 is 0, and pluralizing each unit per its own count.
+func pluralPair(n1 int, unit1 string, n2 int, unit2 string) string {
+	s := fmt.Sprintf("%d %s", n1, pluralize(unit1, n1))
+	if n2 > 0 {
+		s += fmt.Sprintf(", %d %s", n2, pluralize(unit2, n2))
+	}
+	return s
+}
+
+func pluralize(unit string, n int) string {
+	if n == 1 {
+		return unit
+	}
+	return unit + "s"
 }
 
 func partLabel(part string) string {
