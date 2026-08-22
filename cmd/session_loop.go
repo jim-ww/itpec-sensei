@@ -58,6 +58,7 @@ func executeSession(ctx context.Context, c *core.Core, pf practiceFlags, ordered
 	}
 
 	answered, correct, onTime, timedOut := 0, 0, 0, 0
+	var totalTimeTakenMs int64
 	exitReason := "completed"
 	stdin := bufio.NewReader(os.Stdin)
 
@@ -101,6 +102,7 @@ questionLoop:
 		var answer string
 		var result *core.AnswerResult
 		var dontKnow bool
+		var elapsed time.Duration
 	answerLoop:
 		for {
 			answerCh := make(chan string, 1)
@@ -183,7 +185,7 @@ questionLoop:
 				sessionStarted = true
 			}
 
-			elapsed := time.Since(start)
+			elapsed = time.Since(start)
 			var err error
 			result, err = c.SubmitAnswer(ctx, sessionID, q.GlobalID(), answer, lateFired, int(elapsed.Milliseconds()))
 			if err != nil {
@@ -198,6 +200,7 @@ questionLoop:
 		}
 
 		answered++
+		totalTimeTakenMs += elapsed.Milliseconds()
 		switch {
 		case result.Correct:
 			correct++
@@ -247,6 +250,11 @@ questionLoop:
 		fmt.Printf("Correct:  0 (0%%)\n")
 	}
 	fmt.Printf("On time:  %d · Timed out: %d\n", onTime, timedOut)
+	if answered > 0 {
+		fmt.Printf("Avg time per question: %.1fs\n", float64(totalTimeTakenMs)/float64(answered)/1000)
+	} else {
+		fmt.Printf("Avg time per question: n/a\n")
+	}
 	fmt.Printf("Exit: %s\n", exitReason)
 
 	return nil

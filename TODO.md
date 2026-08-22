@@ -1,5 +1,0 @@
-- error submitting answer: answer "с" contains characters other than a-z and ',' — ask the user again for their answer letter(s): skipped to next question, instead of asking again
-- show topic name in sessions list (and mcp)
-- skip question when '-' is answered (dont count it as failed/unknown)
-- add total time spent preparing
-- always show avg time spent per question in the end of practice
