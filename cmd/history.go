@@ -70,12 +70,16 @@ func newHistoryCmd(app *App) *cobra.Command {
 				if r.TimedOut {
 					result += "*"
 				}
+				timeTaken := "—"
+				if r.TimeTakenMs > 0 {
+					timeTaken = fmt.Sprintf("%.1fs", float64(r.TimeTakenMs)/1000)
+				}
 				rows[i] = []string{
 					r.AnsweredAt.Local().Format("2006-01-02 15:04:05"),
-					r.ExamID, r.Topic, strings.Join(r.Tags, ", "), r.Answer, result, r.QuestionID,
+					r.ExamID, r.Topic, strings.Join(r.Tags, ", "), r.Answer, result, timeTaken, r.QuestionID,
 				}
 			}
-			termui.PrintTable([]string{"Answered At", "Exam", "Topic", "Tags", "Answer", "Result", "Question"}, rows)
+			termui.PrintTable([]string{"Answered At", "Exam", "Topic", "Tags", "Answer", "Result", "Time", "Question"}, rows)
 			fmt.Println("\n(* = answered after the per-question time limit)")
 
 			return nil
