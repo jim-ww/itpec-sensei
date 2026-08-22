@@ -49,6 +49,7 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 			Streak:      s.Streak,
 			MaxStreak:   s.MaxStreak,
 			ReviewQueue: s.ReviewQueue,
+			TotalTimeMs: s.TotalTimeMs,
 		}
 		for _, p := range s.PartStats {
 			out.PartStats = append(out.PartStats, partStatOut{

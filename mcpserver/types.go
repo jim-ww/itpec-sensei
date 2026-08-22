@@ -131,6 +131,7 @@ type getProgressSummaryOut struct {
 	Streak      int            `json:"streak"`
 	MaxStreak   int            `json:"maxStreak"`
 	ReviewQueue int            `json:"reviewQueue" jsonschema:"count of questions currently due under the spaced-repetition (Leitner-box) schedule; use mode=review on get_next_question to draw from it"`
+	TotalTimeMs int64          `json:"totalTimeMs" jsonschema:"total time spent answering, summed across all recorded attempts in scope, in milliseconds"`
 	PartStats   []partStatOut  `json:"partStats"`
 	TopicStats  []topicStatOut `json:"topicStats,omitempty"`
 	ExamStats   []examStatOut  `json:"examStats,omitempty"`

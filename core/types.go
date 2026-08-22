@@ -160,6 +160,7 @@ type ProgressSummary struct {
 	Streak      int            `json:"streak"`
 	MaxStreak   int            `json:"maxStreak"`
 	ReviewQueue int            `json:"reviewQueue"`
+	TotalTimeMs int64          `json:"totalTimeMs"`
 	PartStats   []PartStat     `json:"partStats"`
 	Heatmap     map[string]int `json:"heatmap"` // date (YYYY-MM-DD) -> answers that day
 }

@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/jim-ww/itpec-sensei/core"
 	"github.com/jim-ww/itpec-sensei/termui"
@@ -36,6 +37,7 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	fmt.Printf("Answered:      %d\n", summary.Answered)
 	fmt.Printf("Streak:        %d day(s) (best: %d)\n", summary.Streak, summary.MaxStreak)
 	fmt.Printf("Review queue:  %d question(s)\n", summary.ReviewQueue)
+	fmt.Printf("Total time:    %s\n", formatDuration(time.Duration(summary.TotalTimeMs)*time.Millisecond))
 	fmt.Println()
 
 	fmt.Println("By part:")
@@ -69,6 +71,17 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	}
 
 	return nil
+}
+
+// formatDuration renders d as "Hh Mm" (or "Mm" once under an hour), for
+// display of aggregate time-spent figures.
+func formatDuration(d time.Duration) string {
+	h := int(d.Hours())
+	m := int(d.Minutes()) % 60
+	if h > 0 {
+		return fmt.Sprintf("%dh %dm", h, m)
+	}
+	return fmt.Sprintf("%dm", m)
 }
 
 func partLabel(part string) string {

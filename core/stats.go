@@ -32,6 +32,7 @@ func (c *Core) GetProgressSummary(ctx context.Context, scope ScopeFilter, period
 	byPart := make(map[string]*partAcc)
 	for _, a := range rows {
 		summary.Answered++
+		summary.TotalTimeMs += int64(a.TimeTakenMs)
 		day := a.AnsweredAt.Format("2006-01-02")
 		summary.Heatmap[day]++
 
