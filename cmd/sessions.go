@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -68,8 +69,8 @@ func newSessionsCmd(app *App) *cobra.Command {
 					score = fmt.Sprintf("%d%%", r.Correct*100/r.Answered)
 				}
 				duration := "—"
-				if r.EndedAt != nil {
-					duration = formatDuration(r.EndedAt.Sub(r.StartedAt))
+				if r.TimeTakenMs > 0 {
+					duration = formatDuration(time.Duration(r.TimeTakenMs) * time.Millisecond)
 				}
 				rows[i] = []string{
 					fmt.Sprintf("%d", r.ID), r.StartedAt.Local().Format("2006-01-02 15:04:05"), duration,

@@ -138,10 +138,10 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 				ExitReason:    r.ExitReason,
 				Answered:      r.Answered,
 				Correct:       r.Correct,
+				DurationMs:    r.TimeTakenMs,
 			}
 			if r.EndedAt != nil {
 				s.EndedAt = r.EndedAt.Format(time.RFC3339)
-				s.DurationMs = r.EndedAt.Sub(r.StartedAt).Milliseconds()
 			}
 			if r.TimeLimitSeconds != nil {
 				s.TimeLimitSeconds = *r.TimeLimitSeconds

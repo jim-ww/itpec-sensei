@@ -51,7 +51,6 @@ type Querier interface {
 	// requested direction (see the Attempts comment above for why).
 	ListSessions(ctx context.Context) ([]ListSessionsRow, error)
 	SessionParamsByID(ctx context.Context, id int64) (SessionParamsByIDRow, error)
-	SessionStartedAt(ctx context.Context, id int64) (time.Time, error)
 	UpsertQuestionSRS(ctx context.Context, arg UpsertQuestionSRSParams) error
 }
 

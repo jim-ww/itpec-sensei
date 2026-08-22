@@ -561,7 +561,8 @@ func (q *Queries) ListAttemptsBySession(ctx context.Context, sessionID int64) ([
 const listSessions = `-- name: ListSessions :many
 SELECT s.id, s.started_at, s.ended_at, s.exam_type, s.exam_id, s.topic, s.mode, s.order_strategy,
        s.time_limit_seconds, s.question_time_limit_seconds, s.exit_reason,
-       COUNT(a.id) AS answered, COALESCE(SUM(CASE WHEN a.correct THEN 1 ELSE 0 END), 0) AS correct
+       COUNT(a.id) AS answered, COALESCE(SUM(CASE WHEN a.correct THEN 1 ELSE 0 END), 0) AS correct,
+       COALESCE(SUM(a.time_taken_ms), 0) AS time_taken_ms
 FROM sessions s
 LEFT JOIN attempts a ON a.session_id = s.id
 GROUP BY s.id
@@ -581,6 +582,7 @@ type ListSessionsRow struct {
 	ExitReason               sql.NullString
 	Answered                 int64
 	Correct                  interface{}
+	TimeTakenMs              interface{}
 }
 
 // Not ordered here; ListSessions in repo.go sorts by StartedAt per the
@@ -608,6 +610,7 @@ func (q *Queries) ListSessions(ctx context.Context) ([]ListSessionsRow, error) {
 			&i.ExitReason,
 			&i.Answered,
 			&i.Correct,
+			&i.TimeTakenMs,
 		); err != nil {
 			return nil, err
 		}
@@ -662,17 +665,6 @@ func (q *Queries) SessionParamsByID(ctx context.Context, id int64) (SessionParam
 		&i.Unanswered,
 	)
 	return i, err
-}
-
-const sessionStartedAt = `-- name: SessionStartedAt :one
-SELECT started_at FROM sessions WHERE id = ?
-`
-
-func (q *Queries) SessionStartedAt(ctx context.Context, id int64) (time.Time, error) {
-	row := q.db.QueryRowContext(ctx, sessionStartedAt, id)
-	var started_at time.Time
-	err := row.Scan(&started_at)
-	return started_at, err
 }
 
 const upsertQuestionSRS = `-- name: UpsertQuestionSRS :exec

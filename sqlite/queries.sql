@@ -69,9 +69,6 @@ RETURNING id;
 -- name: EndSession :exec
 UPDATE sessions SET ended_at = ?, exit_reason = ? WHERE id = ?;
 
--- name: SessionStartedAt :one
-SELECT started_at FROM sessions WHERE id = ?;
-
 -- name: DeleteSessionByID :execrows
 DELETE FROM sessions WHERE id = ?;
 
@@ -86,7 +83,8 @@ FROM sessions WHERE id = ?;
 -- requested direction (see the Attempts comment above for why).
 SELECT s.id, s.started_at, s.ended_at, s.exam_type, s.exam_id, s.topic, s.mode, s.order_strategy,
        s.time_limit_seconds, s.question_time_limit_seconds, s.exit_reason,
-       COUNT(a.id) AS answered, COALESCE(SUM(CASE WHEN a.correct THEN 1 ELSE 0 END), 0) AS correct
+       COUNT(a.id) AS answered, COALESCE(SUM(CASE WHEN a.correct THEN 1 ELSE 0 END), 0) AS correct,
+       COALESCE(SUM(a.time_taken_ms), 0) AS time_taken_ms
 FROM sessions s
 LEFT JOIN attempts a ON a.session_id = s.id
 GROUP BY s.id;

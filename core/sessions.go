@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"fmt"
-	"time"
 )
 
 // StartSession creates a new sessions row — storing the full param set so
@@ -17,16 +16,6 @@ func (c *Core) StartSession(ctx context.Context, p SessionParams) (int64, error)
 // EndSession marks a session finished with the given exit reason.
 func (c *Core) EndSession(ctx context.Context, sessionID int64, exitReason string) error {
 	return c.Repo.EndSession(ctx, sessionID, exitReason)
-}
-
-// SessionDuration returns how long has elapsed since sessionID started,
-// i.e. its wall-clock duration once EndSession has just been called on it.
-func (c *Core) SessionDuration(ctx context.Context, sessionID int64) (time.Duration, error) {
-	startedAt, err := c.Repo.SessionStartedAt(ctx, sessionID)
-	if err != nil {
-		return 0, err
-	}
-	return time.Since(startedAt), nil
 }
 
 // DeleteSession permanently deletes one session and all of its attempts.

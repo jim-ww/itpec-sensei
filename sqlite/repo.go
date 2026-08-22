@@ -205,10 +205,6 @@ func (r *Repository) EndSession(ctx context.Context, sessionID int64, exitReason
 	})
 }
 
-func (r *Repository) SessionStartedAt(ctx context.Context, sessionID int64) (time.Time, error) {
-	return r.q.SessionStartedAt(ctx, sessionID)
-}
-
 func (r *Repository) DeleteSession(ctx context.Context, sessionID int64) error {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -281,6 +277,7 @@ func (r *Repository) ListSessions(ctx context.Context, order core.HistoryOrder) 
 			ExitReason:    row.ExitReason.String,
 			Answered:      int(row.Answered),
 			Correct:       toInt(row.Correct),
+			TimeTakenMs:   int64(toInt(row.TimeTakenMs)),
 		}
 		if row.EndedAt.Valid {
 			t := row.EndedAt.Time
