@@ -44,7 +44,7 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	fmt.Printf("Total time:    %s\n", formatDuration(time.Duration(summary.TotalTimeMs)*time.Millisecond))
 	fmt.Println()
 
-	fmt.Println("By part:")
+	fmt.Println("By part (correct/answered, accuracy%):")
 	if len(summary.PartStats) == 0 {
 		fmt.Println("  (no attempts yet)")
 	}
