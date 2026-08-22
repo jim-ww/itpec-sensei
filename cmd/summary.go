@@ -51,7 +51,7 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	for _, p := range summary.PartStats {
 		line := fmt.Sprintf("  %-6s %d/%d (%.0f%%)", partLabel(p.Part), p.Correct, p.Answered, p.Accuracy*100)
 		if p.AvgTimeMs > 0 {
-			line += fmt.Sprintf("  avg %.1fs, median %.1fs", p.AvgTimeMs/1000, p.MedianTimeMs/1000)
+			line += fmt.Sprintf("  avg %.1fs, median %.1fs (timed attempts only)", p.AvgTimeMs/1000, p.MedianTimeMs/1000)
 		}
 		fmt.Println(line)
 	}

@@ -134,8 +134,8 @@ type PartStat struct {
 	Answered     int     `json:"answered"`
 	Correct      int     `json:"correct"`
 	Accuracy     float64 `json:"accuracy"`
-	AvgTimeMs    float64 `json:"avgTimeMs,omitempty"`
-	MedianTimeMs float64 `json:"medianTimeMs,omitempty"`
+	AvgTimeMs    float64 `json:"avgTimeMs,omitempty"`    // only from attempts answered under a time constraint (session or per-question limit) — untimed practice would otherwise skew this
+	MedianTimeMs float64 `json:"medianTimeMs,omitempty"` // same restriction as AvgTimeMs
 }
 
 // AttemptRecord is one past attempt, joined with question metadata, for history views.

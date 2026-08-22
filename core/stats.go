@@ -8,6 +8,25 @@ import (
 	"time"
 )
 
+// timedSessionIDs returns the set of session IDs that were run under some
+// time constraint (a session-wide budget or a per-question cap) — used to
+// exclude untimed/casual attempts from pacing stats like PartStat's
+// avg/median time, since those would otherwise skew slower or faster than
+// real exam pressure produces.
+func (c *Core) timedSessionIDs(ctx context.Context) (map[int64]bool, error) {
+	sessions, err := c.Repo.ListSessions(ctx, HistoryNewestFirst)
+	if err != nil {
+		return nil, err
+	}
+	timed := make(map[int64]bool)
+	for _, s := range sessions {
+		if s.TimeLimitSeconds != nil || s.QuestionTimeLimitSeconds != nil {
+			timed[s.ID] = true
+		}
+	}
+	return timed, nil
+}
+
 // GetProgressSummary computes overall accuracy/streak/heatmap/review-queue for scope+period.
 func (c *Core) GetProgressSummary(ctx context.Context, scope ScopeFilter, period Period) (*ProgressSummary, error) {
 	ids, err := c.scopeQuestionIDs(scope)
@@ -20,6 +39,10 @@ func (c *Core) GetProgressSummary(ctx context.Context, scope ScopeFilter, period
 		filter.Since = since
 	}
 	rows, err := c.Repo.ListAttempts(ctx, filter, "", 0)
+	if err != nil {
+		return nil, err
+	}
+	timedSessions, err := c.timedSessionIDs(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +74,7 @@ func (c *Core) GetProgressSummary(ctx context.Context, scope ScopeFilter, period
 		if a.Correct {
 			acc.correct++
 		}
-		if a.TimeTakenMs > 0 {
+		if a.TimeTakenMs > 0 && timedSessions[a.SessionID] {
 			acc.times = append(acc.times, a.TimeTakenMs)
 		}
 	}

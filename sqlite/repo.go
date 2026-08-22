@@ -38,6 +38,7 @@ func NewRepository(db *sql.DB) core.Repository {
 func toAttemptRow(a Attempt) core.AttemptRow {
 	return core.AttemptRow{
 		ID:          a.ID,
+		SessionID:   a.SessionID,
 		QuestionID:  a.QuestionID,
 		Answer:      a.Answer,
 		Correct:     a.Correct,

@@ -26,6 +26,7 @@ type AttemptFilter struct {
 // those up themselves.
 type AttemptRow struct {
 	ID          int64
+	SessionID   int64
 	QuestionID  string
 	Answer      string
 	Correct     bool
