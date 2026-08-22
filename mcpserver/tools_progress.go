@@ -33,6 +33,17 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 		if err != nil {
 			return nil, getProgressSummaryOut{}, err
 		}
+		amTopics, pmTopics, _, err := c.ListTopicsByPart(ctx)
+		if err != nil {
+			return nil, getProgressSummaryOut{}, err
+		}
+		topicPart := make(map[string]string, len(amTopics)+len(pmTopics))
+		for _, t := range amTopics {
+			topicPart[t] = "am"
+		}
+		for _, t := range pmTopics {
+			topicPart[t] = "pm"
+		}
 		tagStats, err := c.GetTagStats(ctx, scope)
 		if err != nil {
 			return nil, getProgressSummaryOut{}, err
@@ -59,7 +70,7 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 		}
 		for _, tp := range topicStats {
 			out.TopicStats = append(out.TopicStats, topicStatOut{
-				Topic: tp.Topic, Answered: tp.Answered, Correct: tp.Correct, Accuracy: tp.Accuracy,
+				Topic: tp.Topic, Part: topicPart[tp.Topic], Answered: tp.Answered, Correct: tp.Correct, Accuracy: tp.Accuracy,
 			})
 		}
 		for _, e := range examStats {

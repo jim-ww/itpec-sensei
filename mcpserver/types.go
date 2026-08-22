@@ -100,30 +100,31 @@ type partStatOut struct {
 	Part         string  `json:"part"` // "am" | "pm" | "other"
 	Answered     int     `json:"answered"`
 	Correct      int     `json:"correct"`
-	Accuracy     float64 `json:"accuracy"`
+	Accuracy     float64 `json:"accuracy" jsonschema:"correct/answered for this part — not how much of the part's question pool you've covered"`
 	AvgTimeMs    float64 `json:"avgTimeMs,omitempty" jsonschema:"only from attempts answered under a time constraint (session or per-question limit) — untimed practice is excluded so it doesn't skew this"`
 	MedianTimeMs float64 `json:"medianTimeMs,omitempty" jsonschema:"same restriction as avgTimeMs"`
 }
 
 type topicStatOut struct {
 	Topic    string  `json:"topic"`
+	Part     string  `json:"part,omitempty" jsonschema:"am | pm | other — which exam part this topic's questions come from; empty if the topic spans more than one part"`
 	Answered int     `json:"answered"`
 	Correct  int     `json:"correct"`
-	Accuracy float64 `json:"accuracy"`
+	Accuracy float64 `json:"accuracy" jsonschema:"correct/answered for this topic — not how much of the topic's question pool you've covered"`
 }
 
 type tagStatOut struct {
 	Tag      string  `json:"tag"`
 	Answered int     `json:"answered"`
 	Correct  int     `json:"correct"`
-	Accuracy float64 `json:"accuracy"`
+	Accuracy float64 `json:"accuracy" jsonschema:"correct/answered for this tag — not how much of the tag's question pool you've covered"`
 }
 
 type examStatOut struct {
 	ExamID   string  `json:"examId"`
 	Answered int     `json:"answered"`
 	Correct  int     `json:"correct"`
-	Accuracy float64 `json:"accuracy"`
+	Accuracy float64 `json:"accuracy" jsonschema:"correct/answered for this exam — not how much of the exam's question pool you've covered"`
 }
 
 type getProgressSummaryOut struct {
