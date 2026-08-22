@@ -131,6 +131,7 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 				ID:            r.ID,
 				StartedAt:     r.StartedAt.Format(time.RFC3339),
 				ExamID:        r.ExamID,
+				Topic:         r.Topic,
 				Mode:          r.Mode,
 				OrderStrategy: r.OrderStrategy,
 				ExitReason:    r.ExitReason,

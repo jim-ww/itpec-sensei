@@ -43,6 +43,7 @@ type SessionRecord struct {
 	EndedAt                  *time.Time `json:"endedAt,omitempty"`
 	ExamType                 string     `json:"examType"`
 	ExamID                   string     `json:"examId,omitempty"`
+	Topic                    string     `json:"topic,omitempty"`
 	Mode                     string     `json:"mode"`
 	OrderStrategy            string     `json:"orderStrategy"`
 	TimeLimitSeconds         *int       `json:"timeLimitSeconds,omitempty"`

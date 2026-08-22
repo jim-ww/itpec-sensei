@@ -271,6 +271,7 @@ func (r *Repository) ListSessions(ctx context.Context, order core.HistoryOrder) 
 			StartedAt:     row.StartedAt,
 			ExamType:      row.ExamType,
 			ExamID:        row.ExamID.String,
+			Topic:         row.Topic.String,
 			Mode:          row.Mode,
 			OrderStrategy: row.OrderStrategy,
 			ExitReason:    row.ExitReason.String,

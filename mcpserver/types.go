@@ -225,6 +225,7 @@ type sessionSummary struct {
 	StartedAt        string `json:"startedAt"`
 	EndedAt          string `json:"endedAt,omitempty"`
 	ExamID           string `json:"examId,omitempty"`
+	Topic            string `json:"topic,omitempty"`
 	Mode             string `json:"mode"`
 	OrderStrategy    string `json:"orderStrategy"`
 	TimeLimitSeconds int    `json:"timeLimitSeconds,omitempty"`

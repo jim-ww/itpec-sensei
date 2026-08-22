@@ -81,7 +81,7 @@ FROM sessions WHERE id = ?;
 -- name: ListSessions :many
 -- Not ordered here; ListSessions in repo.go sorts by StartedAt per the
 -- requested direction (see the Attempts comment above for why).
-SELECT s.id, s.started_at, s.ended_at, s.exam_type, s.exam_id, s.mode, s.order_strategy,
+SELECT s.id, s.started_at, s.ended_at, s.exam_type, s.exam_id, s.topic, s.mode, s.order_strategy,
        s.time_limit_seconds, s.question_time_limit_seconds, s.exit_reason,
        COUNT(a.id) AS answered, COALESCE(SUM(CASE WHEN a.correct THEN 1 ELSE 0 END), 0) AS correct
 FROM sessions s

@@ -559,7 +559,7 @@ func (q *Queries) ListAttemptsBySession(ctx context.Context, sessionID int64) ([
 }
 
 const listSessions = `-- name: ListSessions :many
-SELECT s.id, s.started_at, s.ended_at, s.exam_type, s.exam_id, s.mode, s.order_strategy,
+SELECT s.id, s.started_at, s.ended_at, s.exam_type, s.exam_id, s.topic, s.mode, s.order_strategy,
        s.time_limit_seconds, s.question_time_limit_seconds, s.exit_reason,
        COUNT(a.id) AS answered, COALESCE(SUM(CASE WHEN a.correct THEN 1 ELSE 0 END), 0) AS correct
 FROM sessions s
@@ -573,6 +573,7 @@ type ListSessionsRow struct {
 	EndedAt                  sql.NullTime
 	ExamType                 string
 	ExamID                   sql.NullString
+	Topic                    sql.NullString
 	Mode                     string
 	OrderStrategy            string
 	TimeLimitSeconds         sql.NullInt64
@@ -599,6 +600,7 @@ func (q *Queries) ListSessions(ctx context.Context) ([]ListSessionsRow, error) {
 			&i.EndedAt,
 			&i.ExamType,
 			&i.ExamID,
+			&i.Topic,
 			&i.Mode,
 			&i.OrderStrategy,
 			&i.TimeLimitSeconds,
