@@ -106,7 +106,7 @@ questionLoop:
 			answerCh := make(chan string, 1)
 			go func() {
 				for {
-					fmt.Print("Your answer ('q' to quit, '?' if you don't know): ")
+					fmt.Print("Your answer ('q' to quit, '?' if you don't know, '-' to skip): ")
 					line, _ := stdin.ReadString('\n')
 					a := strings.TrimSpace(line)
 					if a == "" {
@@ -146,6 +146,10 @@ questionLoop:
 			if strings.EqualFold(answer, "q") {
 				exitReason = "interrupted"
 				break questionLoop
+			}
+
+			if answer == "-" {
+				continue questionLoop
 			}
 
 			dontKnow = answer == "?" || strings.EqualFold(answer, "idk")
