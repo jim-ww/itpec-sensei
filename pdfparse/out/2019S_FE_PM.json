@@ -1,0 +1,571 @@
+{
+  "examId": "2019S_FE_PM",
+  "source": "2019S_FE_PM_Question.pdf",
+  "questionCount": 8,
+  "questions": [
+    {
+      "globalId": "2019S_FE_PM#1",
+      "number": 1,
+      "intro": "Read the following description of a hybrid encryption schema, and then answer Subquestion. In a public-key cryptosystem, hybrid encryption uses both public-key and symmetric-key encryption. In hybrid encryption schema, public-key encryption is used for key encapsulation and symmetric-key encryption for data encapsulation. The key used for data encapsulation and encapsulated by public-key encryption is called the session key. A hybrid encryption schema is shown below. [Sender’s processes] (1) Generate session key sk for encryption. Session key sk can be generated randomly. (2) Encrypt plain message m using session key sk and symmetric-key encryption function SENC. (3) Encrypt session key sk using public-key encryption function PENC. (4) Transmit encrypted message c1 and encrypted session key c2 to the receiver. [Receiver’s processes] (1) Receive encrypted message c1 and encrypted session key c2. (2) Decrypt the received encrypted session key c2. (3) Decrypt the received encrypted message c1. The resulting decrypted message is plain message m. Figure 1 shows the hybrid encryption schema, where a rectangle indicates a function and a parallelogram indicates a variable. m sk C c1  A (m,sk) c2  B (sk, C ) c1, c2 Sender Insecured network c1, c2 Receiver D E  F (c2, D ) m  SDEC(c1, E ) Figure 1 Hybrid encryption schema The following notations are used in Figure 1. Notation Description Functions PENC Public-key encryption function. PDEC Public-key decryption function (inverse of PENC). SENC Symmetric-key encryption function. SDEC Symmetric-key decryption function (inverse of SENC). Variables m Plain message c1, c2 Encrypted messages ssk Sender’s private key spk Sender’s public key rsk Receiver’s private key rpk Receiver’s public key sk Session key",
+      "subquestions": [
+        {
+          "sq": 1,
+          "stem": "From the answer groups below, select the correct answers to be inserted in each blank _______ in the above figure.",
+          "blanks": [],
+          "answerGroups": [
+            {
+              "for": "A, B and F",
+              "options": {
+                "a": "PDEC",
+                "b": "PENC",
+                "c": "SDEC",
+                "d": "SENC"
+              }
+            },
+            {
+              "for": "C, D and E",
+              "options": {
+                "a": "rpk",
+                "b": "rsk",
+                "c": "sk",
+                "d": "spk",
+                "e": "ssk"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "globalId": "2019S_FE_PM#2",
+      "number": 2,
+      "intro": "Read the following description of virtual memory and paging, and then answer Subquestions 1 and 2. Virtual memory is a technique that allows processes to use more memory than the system is physically equipped for. In this technique, each process has its own virtual memory consisting of fixed-sized fragments called pages, while the physical memory is managed by fragments of equal size called page frames. Some pages that are being used or were recently used are placed into page frames in the physical memory, and the other pages are placed in auxiliary storage such as a hard disk. Mappings between pages and page frames are managed by the operating system. When a process demands a page that is not in physical memory, a page fault occurs and the operating system loads the demanded page from the auxiliary storage to a page frame. This strategy of memory management is known as demand paging. Figure 1 shows the concept of demand paging. Execution of processes Physical system Virtual memory Physical memory Process 1 1 2 3 4 5 1 4 7 8 9 load Virtual memory demand Operating System Process 2 evict 6 7 8 9 10 Auxiliary Storage ... 2 3 5 6 10 Figure 1 Concept of demand paging When a page is not in physical memory, it takes additional time to load the page from auxiliary storage. Therefore, the frequent occurrence of page faults can severely degrade performance. The expected data access time T to access a data in a page can be formulated as follows: T = ((1 - Rf) × Tm) + (Rf × Ta) where: Rf : page fault rate Tm : data access time when the page is in physical memory Ta : data access time when the page is in auxiliary storage Consider a system where Tm is 200 nanoseconds, and Ta is 4 milliseconds. Table 1 shows examples of page fault rates and their expected data access times. Assuming that there are enough empty page frames in the physical memory. Table 1 Examples of page fault rates and their expected data access times Page fault rate Expected data access time (*) 1% 40.2 microseconds 0.1% ___A___ microseconds 0.01% ___B___ nanoseconds Note: (*) Rounded to 3 significant figures.",
+      "subquestions": [
+        {
+          "sq": 1,
+          "stem": "From the answer group below, select the correct answer to be inserted in each blank _______ in Table 1.",
+          "blanks": [],
+          "answerGroups": [
+            {
+              "for": "",
+              "options": {
+                "a": "4.02",
+                "b": "4.20",
+                "c": "6.00",
+                "d": "40.2",
+                "e": "42.0",
+                "f": "60.0",
+                "g": "402",
+                "h": "420",
+                "i": "600"
+              }
+            }
+          ]
+        },
+        {
+          "sq": 2,
+          "stem": "From the answer groups below, select the correct answer to be inserted in each blank _______ in the following description. [Page replacement] When a page fault occurs and no empty page frame is available, the operating system evicts the content of a page frame to the auxiliary storage to make room for the demanded page. The page frame that is evicted is called the victim. Several algorithms can be used to determine the page frame to be chosen as victim. Two algorithms are considered here: first-in, first-out (FIFO), and the least recently used (LRU) algorithm. In the FIFO algorithm, the page frame that has held the same page for the longest period is chosen as victim. In the LRU algorithm, the page frame that has held a page unused for the longest period is chosen as victim. Figure 2 illustrates an example of system behavior for each of the above two algorithms. In this system, there are 3 page frames X, Y and Z in the physical memory, and the process running on the system demands 5 pages (pages 1 through 5) in order 1 2 3 4 1 2 5 1 2 3 4 5. The pages loaded with page faults are underlined. FIFO algorithm Demand for the pages 1 2 3 4 1 2 5 1 2 3 4 5 X 1 1 1 4 4 4 5 5 5 5 5 5 Page Y 2 2 2 1 1 1 1 1 3 3 3 frames Z 3 3 3 2 2 2 2 2 4 4 LRU algorithm Demand for the pages 1 2 3 4 1 2 5 1 2 3 4▼ 5 X 1 1 1 4 4 4 5 5 Page Y 2 2 2 1 1 1 1 frames Z 3 3 3 2 2 2 Note: The shaded parts are intentionally left blank. Figure 2 Example of system behavior for each algorithm In the FIFO algorithm, 9 page faults occur in Figure 2. In the LRU algorithm, at the second demand for page 4 (marked by “▼”), the page in page frame ___C___ is replaced. In total, when using the LRU algorithm, ___D___ page faults occur in Figure 2. Figure 3 illustrates another example of system behavior for each of the two algorithms. Figure 3 is identical to Figure 2 except for an additional page frame W. FIFO algorithm Demand for the pages 1 2 3 4 1 2 5 1 2 3 4 5 W 1 1 1 1 1 1 5 5 Page X 2 2 2 2 2 2 1 frames Y 3 3 3 3 3 3 Z 4 4 4 4 4 LRU algorithm Demand for the pages 1 2 3 4 1 2 5 1 2 3 4 5 W 1 1 1 1 1 1 1 1 1 1 1 5 Page X 2 2 2 2 2 2 2 2 2 2 2 frames Y 3 3 3 3 5 5 5 5 4 4 Z 4 4 4 4 4 4 3 3 3 Figure 2 Another example of system behavior for each algorithm In Figure 3, ___E___ page faults occur in the FIFO algorithm, and 8 page faults occur in the LRU algorithm.",
+          "blanks": [
+            "C",
+            "D",
+            "E"
+          ],
+          "answerGroups": [
+            {
+              "for": "C",
+              "options": {
+                "a": "X",
+                "b": "Y",
+                "c": "Z"
+              }
+            },
+            {
+              "for": "D and E",
+              "options": {
+                "a": "5",
+                "b": "6",
+                "c": "7",
+                "d": "8",
+                "e": "9",
+                "f": "10"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "globalId": "2019S_FE_PM#3",
+      "number": 3,
+      "intro": "Read the following description of a database for managing the courses and grades of university students, and then answer Subquestions 1 through 3. A university maintains a database in order to keep track of information on student profiles, courses and sections offered, and grades obtained. The database is composed of four tables. The structure of the table and sample data for each table are shown below. The primary keys are underlined. (1) Student Table StudentNo Name Department Class Program 1599221 Steve Kam CS Sophomore BSC 1599222 Mathew Ken CS Sophomore BSC 1599223 Allen Strew CS Sophomore BSC 1599224 Stephen Ford CS Sophomore BSC (2) Course Table CourseNo CourseName CreditHours Department CS173 Discrete Mathematics 3 CS CS225 DataStructures 3 CS CS311 Database Systems 3 CS CS377 Algorithms 3 CS (3) Section Table SectionNo CourseNo Instructor Semester Year 1112 CS 311 John Summer 2018 1113 CS 173 Clark Fall 2018 1114 CS 377 Abraham Fall 2018 1115 CS 225 Clark Spring 2019 1116 CS 311 John Summer 2019 (4) GradeReport Table StudentNo SectionNo Grade 1599221 1112 B 1599221 1113 C 1599222 1113 B 1599222 1115 A 1599223 1116 (null) 1599224 1112 A 1599224 1114 A A course has one or more sections. SectionNo uniquely identities each section. Grade shows the result the student obtained in the given section. It is a one-character code, such as A(excellent), B(good), C(fair), …, or “null” if the section is not completed. All students register at least one section, that is, every StudentNo in Student table appears in GradeReport table.",
+      "subquestions": [
+        {
+          "sq": 1,
+          "stem": "From the answer groups below, select the correct answer to be inserted in each blank _______ in the following SQL statement. The SQL statement SQL1 outputs the student number, name, and department of students who got As in all courses they completed. -- SQL1 -- SELECT StudentNo, Name, Department FROM Student S WHERE ____A____ (SELECT StudentNo FROM GradeReport WHERE StudentNo = S.StudentNo AND ____B____ ) From the sample data of each table shown in the description, SQL1 outputs the following result: StudentNo Name Department 1599224 Stephen Ford CS",
+          "blanks": [
+            "A",
+            "B"
+          ],
+          "answerGroups": [
+            {
+              "for": "A",
+              "options": {
+                "a": "EXISTS",
+                "b": "IN",
+                "c": "NOT EXISTS",
+                "d": "NOT IN"
+              }
+            },
+            {
+              "for": "B",
+              "options": {
+                "a": "Grade != 'A'",
+                "b": "Grade < 'A'",
+                "c": "Grade = 'A'"
+              }
+            }
+          ]
+        },
+        {
+          "sq": 2,
+          "stem": "From the answer group below, select the correct answer to be inserted in each blank _______ in Figure 1. In SQL, UNION, INTERSECT and EXCEPT are binary operations on relations. Assuming that there are two relations R and S, (1) R UNION S results in a relation that contains the tuple/records that are either in R, or in S, or in both. (2) R INTERSECT S results in a relation that contains the tuple/records that are in both R and S. (3) R EXCEPT S results in a relation that contains the tuple/records that are in R but not in S. Figure 1 shows an example of the binary operations R S R UNION S R INTERSECT S R EXCEPT S ID __ ID ______ ID ____ ID ____ ID 111 111 111 222 222 222 C D 333 444 333 555 666 444 555 666 Figure 1 Example of binary operations",
+          "blanks": [],
+          "answerGroups": [
+            {
+              "for": "C and D",
+              "options": {
+                "a": "111",
+                "b": "333",
+                "c": "333",
+                "d": "444 222 444 555 666 555 666"
+              }
+            }
+          ]
+        },
+        {
+          "sq": 3,
+          "stem": "From the answer groups below, select the correct answer to be inserted in each blank _______ in the following SQL statement. The SQL statement SQL2 outputs students who completed all courses taught by the instructor named Clark in 2018 and 2019. -- SQL2 -- SELECT StudentNo, Name, Department FROM Student S WHERE ____E____ ( (SELECT SectionNo FROM Section WHERE Instructor = 'Clark' AND (Year = 2018 OR Year = 2019)) ____F____ (SELECT SectionNo FROM GradeReport G WHERE G.StudentNo = S.StudentNo) ) From the sample data of each table shown in the description, SQL2 outputs the following result: StudentNo Name Department 1599222 Mathew Ken CS",
+          "blanks": [
+            "E",
+            "F"
+          ],
+          "answerGroups": [
+            {
+              "for": "E",
+              "options": {
+                "a": "EXISTS",
+                "b": "IN",
+                "c": "NOT EXISTS",
+                "d": "NOT IN"
+              }
+            },
+            {
+              "for": "F",
+              "options": {
+                "a": "EXCEPT",
+                "b": "INTERSECT",
+                "c": "UNION"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "globalId": "2019S_FE_PM#4",
+      "number": 4,
+      "intro": "Read the following description of Hamming code, and then answer Subquestions 1 and 2. Hamming code is extra information to be added to data to detect/correct errors, if any, during transmission. For example, Hamming code C(7, 4) implies that while transmitting 4 data-bits, the sender computes three additional parity bits, assembles them with the data to convert it to 7 code- bits and transmits these code-bits to the receiver. The receiver computes the three parity bits from the received 7 code-bits and checks for errors. If no error has occurred in transmission, the receiver correctly receives 4 data-bits from the code-bits. If even a single bit has been changed in transmission, the value of the three parity bits will indicate the position of the error, which can then be corrected. Sender Receiver Encoder Decoder Data-bits Data-bits a3 a2 a1 a0 a3 a2 a1 a0 Syndrome Correction logic s2 s1 s0 Generator Checker Transmission a3 a2 a1 a0 r2 r1 r0 b3 b2 b1 b0 q2 q1 q0 medium Code-bits Code-bits Figure 1 The structure of encoder and decoder for Hamming code Figure 1 shows the structure of the encoder at a sender site and the decoder at a receiver site for Hamming code C(7, 4). At the sender site, three parity bits r2, r1, and r0 are generated from 4 data-bits a3, a2, a1, and a0, and appended to the data-bits before transmission. The parity bits r2, r1 and r0 are generated by using the equations below: r2 = a3  a1  a0 r1 = a3  a2  a1 r0 = a2  a1  a0 where symbol “” designates the XOR (exclusive-OR) operation. At the receiver site, upon receiving 7 code-bits b3, b2, b1, b0, q2, q1 and q0, the checker generates 3 syndrome-bits s2, s1 and s0 by using the equations given below. The syndrome- bits identify the syndrome and the location of a single bit error. s2 = b3  b1  b0  q2 s1 = b3  b2  b1  q1 s0 = b2  b1  b0  q0 The pattern of the 3 syndrome-bits identifies an error, if any, in the received code-bits as well as the location of the error. Table 1 shows the correspondence of the values of syndrome-bits with the location of the error. For example, if q0 is in error, s0 is the only bit affected and the syndrome-bits are 001. Table 1 Correspondence of syndrome-bits with error location Syndrome-bits (s2, s1 , s0) Error location 000 No error 001 q0 … … 111 b1",
+      "subquestions": [
+        {
+          "sq": 1,
+          "stem": "From the answer groups below, select the correct answer to be inserted in each blank _______ in the following description. The data-bits 1001 become the code-bits ___A___ . When the receiver receives the code- bits, the checker generates the syndrome-bits ___B___ , and identifies the data-bits as 1001. The data-bits 0110 become the code-bits 0110100. However, if the receiver receives the code-bits 1110100 because of a transmission error, the checker generates syndrome-bits ___C___ .",
+          "blanks": [
+            "A",
+            "B",
+            "C"
+          ],
+          "answerGroups": [
+            {
+              "for": "A",
+              "options": {
+                "a": "1001000",
+                "b": "1001011",
+                "c": "1001100",
+                "d": "1001110"
+              }
+            },
+            {
+              "for": "B and C",
+              "options": {
+                "a": "000",
+                "b": "010",
+                "c": "011",
+                "d": "100",
+                "e": "110",
+                "f": "111"
+              }
+            }
+          ]
+        },
+        {
+          "sq": 2,
+          "stem": "From the answer groups below, select the correct answer to be inserted in each blank _______ in the following description. When the checker at the receiver generates syndrome-bits 110, the checker realizes that there is an error in ___D___ bit. Hamming code C(7, 4) cannot correct two-bit errors. Assuming that a sender generates code-bits 1101000 from data-bits 1101, and sends them to a receiver. However, a two-bit error has incurred on the code-bits during the transmission, and the receiver receives code- bits 0001000. Then the checker generates syndrome-bits 101, and realizes that there is an error in bit ___E___ . Finally, the receiver receives incorrect data-bits ___F___ after error correction.",
+          "blanks": [
+            "D",
+            "E",
+            "F"
+          ],
+          "answerGroups": [
+            {
+              "for": "D and E",
+              "options": {
+                "a": "b0",
+                "b": "b1",
+                "c": "b2",
+                "d": "b3"
+              }
+            },
+            {
+              "for": "F",
+              "options": {
+                "a": "0000",
+                "b": "0011",
+                "c": "0101",
+                "d": "1001",
+                "e": "1101",
+                "f": "1110"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "globalId": "2019S_FE_PM#5",
+      "number": 5,
+      "intro": "Read the following description of the software design of a stock trading application, and then answer Subquestions 1 and 2. Stock trading consists of traders selling and buying stock items throughout the day. Each trader has several stock items in different quantities and cash for buying. The system allows short selling, where a trader has a negative cash amount or negative stock quantity during the day but it should be positive by the end of the day. This happens when traders borrow stocks to sell or cash from other traders during the day and return it at day’s end. A program is written to update the trader record (Figure 1) and report all negative stock quantities or negative cash amounts (Figure 2) at the end of the day. Trans- Trader Trader action Master Master Program Negative Program UpdateTrader Negative Trades (done at close of trading) (done at close of trading) Figure 1 Update trader record Figure 2 Report all negative trades [Program Description for UpdateTrader] Once trading is closed, the program updates TraderMaster file using Transaction file. (1) The sequential file Transaction contains a chronological record of each trade (stock items bought or sold) for the given day. File: Transaction ( TDate, TTime, TID, TItemID, TQty, TPrice, TBuyID, TSellID ) Field Description Field Description TDate Date of transaction TQty Quantity bought/sold TTime Time of transaction TPrice Unit price of stock item TID Unique transaction ID TBuyID Trader ID of buyer TItemID ID of stock item traded TSellID Trader ID of seller (2) The indexed file TraderMaster (buyer and seller) contains stocks held by traders. The file is indexed by MID and MItemID. Each record contains each stock item a trader has (or owns). Cash is considered an item. The file is updated after trading close. File: TraderMaster (MID, MItemID, MQty, MPrice) Field Description MID Unique ID of trader MItemID Unique ID of stock item When item is cash, value is “000” MQty Quantity of stock item held by the trader When item is cash, value is 1 MPrice Unit price of stock item (the latest price) When item is cash, value shows the balance [Program Description for Negative] (1) The program prints all Traders with a negative cash position or negative stock quantity at close of trading. This program is executed after UpdateTrader. In the programs UpdateTrader and Negative, the following statements are used:  Open filename [indexed by (index1, index2, …)] Open filename opens filename for sequential reading. Open filename indexed by (index1, index2, …) opens filename for indexed reading with the field list as index.  Read filename into (field1, field2, …) Read one record from filename. The fields of the record are stored in the variables field1, field2, … . When the end of the file is reached, the statement returns true.  Read filename (index1, index2, …) into (field1, field2, …) The file filename is searched for in the records with index equal to index1, index2, … . The fields of the record are stored in variables field1, field2, … . The statement returns true when the specified record exists.  Write filename from (value1, value2, …) Write one record into filename. The fields of the record are constructed from the values value1, value2, … .  Update filename from (value1, value2, …) Update the given record into filename. The fields of the record are constructed from values value1, value2, … .  Close filename Close filename. [Program UpdateTrader] Start UpdateTrader Open Transaction, Open TraderMaster indexed by (MID, MItemID) T_EOF  Read Transaction into (TDate, TTime, TID, TItemID, TQty, TPrice, TBuyID, TSellID) Loop while not T_EOF M_exist  Read TraderMaster(TSellID, TItemID) into (MID, MItemID, MQty, MPrice) false   true M_exist StkQty  0 – TQty StkQty  MQty – TQty (1) (2) Write TraderMaster from (TSellID, Update TraderMaster from (TSellID, TItemID, StkQty, TPrice) TItemID, StkQty, TPrice) M_exist  Read TraderMaster(TSellID, \"000\") into (MID, MItemID, MQty, MPrice) false   true M_exist (3) Write TraderMaster from Update TraderMaster from (TSellID, \"000\", 1, A ) (TSellID, \"000\", 1, B ) M_exist  Read TraderMaster(TBuyID, TItemID) into (MID, MItemid, MQty, MPrice) false   true M_exist (4) Write TraderMaster from Update TraderMaster from (TBuyID, (TBuyID, TItemID, TQty, TPrice) TItemID, TQty - MQty, TPrice) M_exist  Read TraderMaster(TBuyID, \"000\") into (MID, MItemID, MQty, MPrice) false   true M_exist (5) Write TraderMaster from Update TraderMaster from (TBuyID, \"000\", 1, 0 - TPrice) (TBuyID, \"000\", 1, MPrice – Tprice) (6) T_EOF  Read Transaction into (TDate, TTime, TID, TItemID, TQty, TPrice, TBuyID, TSellID) Loop Close TraderMaster, Close Transaction End UpdateTrader [Program Negative] Start Negative Open TraderMaster EOF  Read TraderMaster into (MID, MItemID, MQty, MPrice) Loop while not EOF false C true false false D MQty < 0 true true Print (\"Negative Cash position: ”, Print (“Unclosed short selling: ”, MID, MPrice) MID, MItemID, MQty, MPrice) EOF  Read TraderMaster into (MID, MItemID, MQty, MPrice) Loop Close TraderMaster End Negative",
+      "subquestions": [
+        {
+          "sq": 1,
+          "stem": "From the answer groups below, select the correct answer to be inserted in each blank _______ in the program.",
+          "blanks": [],
+          "answerGroups": [
+            {
+              "for": "A and B",
+              "options": {
+                "a": "- MPrice",
+                "b": "- TPrice",
+                "c": "MPrice",
+                "d": "TPrice",
+                "e": "MPrice + TPrice",
+                "f": "MPrice - TPrice"
+              }
+            },
+            {
+              "for": "C and D",
+              "options": {
+                "a": "MItemID = \"000\"",
+                "b": "MPrice < 0",
+                "c": "MPrice ≥ 0",
+                "d": "MQty < 0",
+                "e": "MQty ≥ 0"
+              }
+            }
+          ]
+        },
+        {
+          "sq": 2,
+          "stem": "From the answer group below, select the correct answer to be inserted in the blank _______ in the following description. To monitor short selling, a sequential file ShortSell is used in the program UpdateTrader. The file ShortSell contains all transactions that were sold short or in negative quantity. The fields of the file ShortSell are identical to those of the file Transaction, except TQty contains a negative value for quantity in the former file. To monitor short selling, the following process should be inserted immediately before the statement pointed to by ___E___ . Here, the file ShortSell is opened and closed properly in the program. false StkQty < 0 true Write ShortSell from (TDate, TTime, TID, TItemID,StkQty, TPrice, TBuyID, TSellID)",
+          "blanks": [
+            "E"
+          ],
+          "answerGroups": [
+            {
+              "for": "E",
+              "options": {
+                "a": "(1)",
+                "b": "(2)",
+                "c": "(3)",
+                "d": "(4)",
+                "e": "(5)",
+                "f": "(6)"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "globalId": "2019S_FE_PM#6",
+      "number": 6,
+      "intro": "Read the following description of a program to solve the subarray sum problem, and then answer Subquestions 1 through 3. (See the top of this booklet for the notations used in the pseudo-language.) Given an array of positive integers and a target sum, the problem is to find all subarrays whose sum is equal to the target sum. A subarray is a part of the given array composed of contiguous elements. For example, when the target sum is 14, the shaded subarray in Figure 1 satisfies the given condition. The 2-point method is a more efficient way to solve this problem than the naïve method. 6 3 2 5 1 1 7 3 Figure 1 Example of an array [Program Description] (1) The subprogram SSumNaive checks whether all possible sums of subarrays are equal to the target sum. If subarrays that satisfy this condition are found, it prints their starting and ending indices. Otherwise, it prints the message “No subarray found”. (2) The subprogram SSum2point uses two pointers: starting and ending indices that represent a subarray. In the initialization step, the starting and ending indices start from 1, and the current sum is the first element of the array. (i) If the current sum of the subarray is greater than the target sum and the starting index is smaller than the ending index, removes starting elements from the current sum and moves the starting index rightward until it becomes less than or equal to the target sum. (ii) If the current sum is equal to the target sum, it outputs the two pointers. (iii) The next element of the current subarray is added to the current sum, and the ending index moves rightward by 1. The subprogram stops after the ending index exceeds the last index of the array. Otherwise, it goes to step (i). (iv) If the target sum is not found in any subarray, it prints the message “No subarray found”. (3) Index of the array starts at 1. (4) The subprogram print( ) displays the input parameter in a new line. (5) Table 1 shows the variables used in the program. Table 1: Variables used in the program Variable Description N The size of the input array. N is not less than 1. S The target sum The input array. The values shown in Figure 1 are set A[] to the array elements by the program. start The starting index of the current subarray end The ending index of the current subarray sum The current sum of the current subarray [Program] GLOBAL: INT: N  8, S  14 GLOBAL: INT: A[N]  {6, 3, 2, 5, 1, 1, 7, 3} SUBPROGRAM: SSumNaive() { INT: sum, start, end, found  0 FOR (start  1; start ≤ N; start  start + 1) { sum  0; FOR (end  ___A___ ; sum ≤ S and end ≤ N; end  end + 1) { sum  sum + A[end]; /* α */ IF (S = sum) { print(start + \", \" + end); found  1; } } } IF ( ___B___ ) { print(\"No subarray found\"); } } SUBPROGRAM: SSum2point() { INT: sum  ___C___ , start  1, end, found  0 FOR (end  1; end ≤ N; end  end + 1) { WHILE (S < sum and start < end) { sum  sum – A[start]; /* β */ start  start + 1; } IF (S = sum) { print(start + \", \" + end); found  1; } IF (end < N) { sum  sum + A[ ___D___ ]; } } IF ( ___B___ ) { print(\"No subarray found\"); } }",
+      "subquestions": [
+        {
+          "sq": 1,
+          "stem": "From the answer groups below, select the correct answer to be inserted in each blank _______ in the above program.",
+          "blanks": [],
+          "answerGroups": [
+            {
+              "for": "A and D",
+              "options": {
+                "a": "0",
+                "b": "1",
+                "c": "end",
+                "d": "end + 1",
+                "e": "start",
+                "f": "start + 1"
+              }
+            },
+            {
+              "for": "B",
+              "options": {
+                "a": "found = 0",
+                "b": "found = 1",
+                "c": "found = S",
+                "d": "found > 1"
+              }
+            },
+            {
+              "for": "C",
+              "options": {
+                "a": "0",
+                "b": "A[1]",
+                "c": "A[1] + A[2]",
+                "d": "S"
+              }
+            }
+          ]
+        },
+        {
+          "sq": 2,
+          "stem": "From the answer groups below, select the correct answer to be inserted in each blank _______ in the following description. When subprogram SSumNaive is called, the line /* α */ is executed ___E___ times. When subprogram SSum2point is called, the line /* β */ is executed ___F___ times.",
+          "blanks": [
+            "E",
+            "F"
+          ],
+          "answerGroups": [
+            {
+              "for": "E",
+              "options": {
+                "a": "8",
+                "b": "28",
+                "c": "29",
+                "d": "30",
+                "e": "36",
+                "f": "56"
+              }
+            },
+            {
+              "for": "F",
+              "options": {
+                "a": "1",
+                "b": "2",
+                "c": "3",
+                "d": "4",
+                "e": "5",
+                "f": "6",
+                "g": "7",
+                "h": "8"
+              }
+            }
+          ]
+        },
+        {
+          "sq": 3,
+          "stem": "From the answer group below, select the correct combination of the results of execution of subprograms SSumNaive and SSum2point when array A[] contains zero or a negative value. Here, “O” indicates that the result of execution is always correct, and “X” indicates that the result is incorrect in some cases.",
+          "blanks": [],
+          "answerGroups": [
+            {
+              "for": "",
+              "options": {
+                "a": "O O O O",
+                "b": "O O O X",
+                "c": "O O X X",
+                "d": "O X O X",
+                "e": "O X X X",
+                "f": "X X X X Concerning questions Q7 and Q8, select one of the two questions. Then, mark the in the selection area on the answer sheet, and answer the question. If two questions are selected, only the first question will be graded."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "globalId": "2019S_FE_PM#7",
+      "number": 7,
+      "intro": "Read the following description of a C program and the program itself, and then answer Subquestions 1 through 3. In mathematics, a perfect number is a positive integer whose sum of divisors is double of the integer itself. For example, 6 is a perfect number because the sum of its divisors (1, 2, 3 and 6) is 12, which is the double of 6. [Program Description] The program outputs perfect numbers between 1 and 100 to the standard output. The function divSum calculates the sum of divisors for integer num. [Program] #include <stdio.h> int divSum(int num) { int result = 0; int i; for (i = 1; i * i <= num; i++) { if (num % i == 0) { result += ___A___ ; if (i != (num / i)) { result += ___B___ ; } } } return result; } /* α */ int main() { int i; /* β */ printf(\"Perfect numbers that lie between 1 and 100:\"); for (i = 1; i <= 100; i++) { if (divSum(i) == 2 * i) { printf(\" %d\", i); } } printf(\"\\n\"); /* γ */ return 0; }",
+      "subquestions": [
+        {
+          "sq": 1,
+          "stem": "From the answer group below, select the correct answer to be inserted in each blank ________ in the above program.",
+          "blanks": [],
+          "answerGroups": [
+            {
+              "for": "A and B",
+              "options": {
+                "a": "i",
+                "b": "num",
+                "c": "num % i",
+                "d": "num / i",
+                "e": "result + i",
+                "f": "result + i % num",
+                "g": "result + i / num"
+              }
+            }
+          ]
+        },
+        {
+          "sq": 2,
+          "stem": "From the answer groups below, select the correct answer to be inserted in each blank ________ in the following description. The concept of the perfect number can be extended to the (m, k)-perfect number. An integer num is an (m, k)-perfect number when the equality below is true, where m and k are positive integers. divSum(divSum(...divSum(num)...)) = k * num Applied m times For example, 16 is a (2, 2)-perfect number because divSum(16) = 1 + 2 + 4 + 8 + 16 = 31 and divSum(31) = 1 + 31 = 32. Therefore, the equality divSum(divSum(16)) = 2 * 16 is true. In order to output (m, k)-perfect numbers as well as perfect numbers, the above program is modified as follows: (1) Replace the line marked /* α */ with the new function divSumM. It applies divSum m times for a positive integer num. int divSumM(int m, int num) { if (m > 1) { return ___C___ ; } else { return divSum(num); /* δ */ } } (2) Replace the line marked /* β */ with the following statement. This adds declarations of variables m and k. int i, m, k; (3) Replace the line marked /* γ */ with the following statements that calculate (m, k)- perfect numbers. printf(\"Enter two positive integers: \"); scanf(\"%d %d\", ___D___ ); printf(\"(%d, %d)-perfect numbers that lie between 1 and 100:\", m, k); for (i = 1; i <= 100; i++) { if (divSumM(m, i) == k * i) { printf(\" %d\", i); } } printf(\"\\n\"); From the answer groups below, select the correct answer to be inserted in each blank ________ in the above description.",
+          "blanks": [
+            "C",
+            "D"
+          ],
+          "answerGroups": [
+            {
+              "for": "C",
+              "options": {
+                "a": "divSum(m)",
+                "b": "divSum(m - 1)",
+                "c": "divSum(num)",
+                "d": "divSum(num - 1)",
+                "e": "divSumM(m - 1, divSum(num))",
+                "f": "divSumM(m - 1, divSum(num - 1))",
+                "g": "divSumM(m - 1, num)",
+                "h": "divSumM(m - 1, num - 1)"
+              }
+            },
+            {
+              "for": "D",
+              "options": {
+                "a": "m, k",
+                "b": "*m, *k",
+                "c": "*&m, *&k",
+                "d": "&m, &k",
+                "e": "&*m, &*k"
+              }
+            }
+          ]
+        },
+        {
+          "sq": 3,
+          "stem": "From the answer group below, select the correct answer to be inserted in the blank ________ in the following description. The modified program is executed. The program produces the following output: Perfect numbers that lie between 1 and 100: 6 28 Enter two positive integers: 3 6 (3, 6)-perfect numbers that lie between 1 and 100: 98 In this execution, the line marked /* δ */ is executed ___E___ times.",
+          "blanks": [
+            "E"
+          ],
+          "answerGroups": [
+            {
+              "for": "",
+              "options": {
+                "a": "100",
+                "b": "200",
+                "c": "300",
+                "d": "400",
+                "e": "600",
+                "f": "700"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "globalId": "2019S_FE_PM#8",
+      "number": 8,
+      "intro": "Read the following description of Java programs and the programs themselves, and then answer Subquestions 1 and 2. The Java programs represent the POSIX-style tree structure of a file system consisting of nodes. Each node represents a file or directory. Directories may contain other files and directories, creating the tree structure. The root node is a special node representing the topmost directory. All other files and directories are organized under the root node. The programs are also capable of searching nodes with matching conditions. (1) The Node class represents a node that is either a file or a directory. The class contains the following attributes: (i) name: The name of this Node, e.g., \"MyLog.log\". The name must not contain any '/' (slash) characters. (ii) extension: If this Node represents a file, it must have the extension in the node name. The extension starts with a '.' (dot) character and indicates the type of this file, such as \".txt\" for text files. If there is more than one '.' in the name, the last '.' designates the extension. If this Node represents a directory, this attribute is null. (iii) fullPath: The absolute path of this Node. Node names are separated by '/', e.g., \"/home/user1/Desktop/note.txt\". (iv) parent: The parent directory containing this Node. All nodes must have their parents, except for the root node. (v) children: A list of nodes contained in this Node. Node names contained in the same directory node must be unique. If this Node is a file, this attribute is null. (vi) The ROOT class (static) field represents the root node. (2) The ICondition interface represents conditions to search for nodes. The isSatisfied method returns true if the specified Node meets the conditions, or false otherwise. (3) The NameCondition class implements the ICondition interface. (i) The name attribute is the node name that the caller wants to find. (ii) The isSatisfied method returns true if the name of the specified Node is equal to the value of the name attribute, or false otherwise. (4) The Search class contains a static method named searchByName that searches all nodes under the specified node to find nodes the names of which are equal to the name parameter. (5) It is assumed that all constructers and methods are called with the correct parameters. The following are string manipulation methods of the String class used in this question. (1) String substring(int beginIndex) Returns a string that is a substring of this string. The substring begins with the character at the index specified by beginIndex (inclusive) and extends to the end of this string. (2) int indexOf(int ch) Returns the index of the first occurrence of the character specified by ch, or -1 if the character does not occur. (3) int lastIndexOf(int ch) Returns the index of the last occurrence of the character specified by ch, or -1 if the character does not occur. The following output is generated when the main method of the Search class is executed. Some nodes info: \"/\" \"/var/log/program.home.log\" .log \"/home/user1/document/note.txt\" .txt Result of searching nodes: [\"/home/user1/document/note.txt\" .txt] [Program 1] import java.util.ArrayList; import java.util.List; public class Node { public static final Node ROOT = new Node(\"\", null, true); private final String name; private final Node parent; private final String extension; private final List<Node> children; private final String fullPath; private Node(String name, Node parent, boolean directory) { this.name = name; this.parent = parent; if (directory) { extension = null; children = new ArrayList<>(); } else { extension = name.substring( ___A___ ); children = null; } if (parent == null || parent == ROOT) { fullPath = \"/\" + name; } else { fullPath = ___B___ + \"/\" + name; } } public static Node create(String name, Node parent, boolean directory) { Node node = new Node(name, parent, directory); parent.children.add(node); return node; } @Override public String toString() { return \"\\\"\" + fullPath + \"\\\"\" + (extension == null ? \"\" : \" \" + extension); } public String getName() { return name; } public String getExtension() { return extension; } public String getFullPath() { return fullPath; } public Node getParent() { return parent; } public boolean isDirectory() { return children != null; } public List<Node> getChildren() { return isDirectory() ? new ArrayList<>(children) : null; } } [Program 2] public interface ICondition { boolean isSatisfied(Node node); } [Program 3] public class NameCondition implements ICondition { private final String name; public NameCondition(String name) { this.name = name; } public String getName() { return name; } @Override public boolean isSatisfied(Node node) { return node.getName().equals(getName()); } } [Program 4] import java.util.ArrayList; import java.util.List; public class Search { private static List<Node> searchList(Node root, ICondition condition) { List<Node> result = new ArrayList<>(); doSearchList(root, condition, result); return result; } private static void doSearchList(Node current, ICondition condition, List<Node> result) { if (condition.isSatisfied(current)) { result.add(current); } if ( ___C___ ) { for (Node child : current.getChildren()) { doSearchList(child, condition, result); } } } public static List<Node> searchByName(Node root, String name) { ICondition condition = ___D___ ; return ___E___ ; } public static void main(String[] args) { Node home = Node.create(\"home\", Node.ROOT, true); Node user1 = Node.create(\"user1\", home, true); Node document = Node.create(\"document\", user1, true); Node note = Node.create(\"note.txt\", document, false); Node var = Node.create(\"var\", Node.ROOT, true); Node tmp = Node.create(\"tmp\", var, true); Node log = Node.create(\"log\", var, true); Node logfile = Node.create(\"program.home.log\", log, false); System.out.printf(\"Some nodes info:%n %s%n %s%n %s%n%n\", Node.ROOT, logfile, note); System.out.printf(\"Result of searching nodes:%n %s%n\", searchByName(Node.ROOT, \"note.txt\")); } }",
+      "subquestions": [
+        {
+          "sq": 1,
+          "stem": "From the answer groups below, select the correct answer to be inserted in each blank _______ in Program 1 and Program 4.",
+          "blanks": [],
+          "answerGroups": [
+            {
+              "for": "A",
+              "options": {
+                "a": "name.indexOf('.')",
+                "b": "name.indexOf('.') + 1",
+                "c": "name.indexOf('.') - 1",
+                "d": "name.lastIndexOf('.')",
+                "e": "name.lastIndexOf('.') + 1",
+                "f": "name.lastIndexOf('.') - 1"
+              }
+            },
+            {
+              "for": "B",
+              "options": {
+                "a": "\"/\" + parent.fullPath",
+                "b": "\"/\" + parent.name",
+                "c": "fullPath",
+                "d": "name",
+                "e": "parent.fullPath",
+                "f": "parent.name"
+              }
+            },
+            {
+              "for": "C",
+              "options": {
+                "a": "current == Node.ROOT",
+                "b": "current.getChildren() == null",
+                "c": "current.getChildren().size() > 0",
+                "d": "current.isDirectory()",
+                "e": "result == null",
+                "f": "result.size() == 0"
+              }
+            },
+            {
+              "for": "D",
+              "options": {
+                "a": "ICondition(name)",
+                "b": "NameCondition(name)",
+                "c": "new ICondition(name)",
+                "d": "new NameCondition(name)"
+              }
+            },
+            {
+              "for": "E",
+              "options": {
+                "a": "doSearchList(root, condition, new ArrayList<>())",
+                "b": "doSearchList(root.getChildren(), condition, new ArrayList<>())",
+                "c": "doSearchList(root.getParent(), condition, new ArrayList<>())",
+                "d": "searchList(root, condition)",
+                "e": "searchList(root.getChildren(), condition)",
+                "f": "searchList(root.getParent(), condition)"
+              }
+            }
+          ]
+        },
+        {
+          "sq": 2,
+          "stem": "From the answer groups below, select the correct answer to be inserted into each blank _______ in Program 5. Typically, users may want to find files or directories whose names partially match the specified string rather than exact names. For example, when searching for \"home\" with the same Node instances created in Program 4, only two nodes, file program.home.log and directory home, match the partial name condition because their names contain the string \"home\". Program 5 is the implementation of a new class named PartialNameCondition for the partial name matching condition. [Program 5] public class PartialNameCondition extends NameCondition { public PartialNameCondition(String name) { ___F___ ; } @Override public boolean isSatisfied(Node node) { return ___G___ ; } }",
+          "blanks": [
+            "F",
+            "G"
+          ],
+          "answerGroups": [
+            {
+              "for": "F",
+              "options": {
+                "a": "return",
+                "b": "super()",
+                "c": "super(name)",
+                "d": "this(name)",
+                "e": "this.name = name"
+              }
+            },
+            {
+              "for": "G",
+              "options": {
+                "a": "getFullPath().contains(node.getFullPath())",
+                "b": "getName().contains(node.getName())",
+                "c": "node.getFullPath().contains(getFullPath())",
+                "d": "node.getFullPath().contains(getName())",
+                "e": "node.getName().contains(getFullPath())",
+                "f": "node.getName().contains(getName())"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
