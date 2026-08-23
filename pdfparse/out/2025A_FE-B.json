@@ -1,0 +1,371 @@
+{
+  "examId": "2025A_FE-B",
+  "source": "2025A_FE-B_Questions.pdf",
+  "questionCount": 20,
+  "questions": [
+    {
+      "globalId": "2025A_FE-B#1",
+      "number": 1,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ____A____ and ____B____ in the program. Here, the array index starts at 1. The function sum receives an integer array array with at least two elements and two positive integers k and m (k < m ≤ number of elements in array). It calculates the sum of even elements of the array array whose indices are from k to m. [Program] ○ integer: sum(integer []: array, integer: k, integer: m) integer: s ← 0 integer: i ← k while (i ≤ m) if ( ____A____ ) s ← s + array[i] endif ____B____ endwhile return s Answer group A B",
+      "options": {
+        "a": "array[i] mod 2 = 0 i ← i + 1",
+        "b": "array[i] mod 2 = 0 i ← i - 1",
+        "c": "array[i] mod 2 ≠ 0 i ← i + 1",
+        "d": "array[i] mod 2 ≠ 0 i ← i - 1"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2025A_FE-B#2",
+      "number": 2,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ___A___ and ___B___ in the program. Here, the array index starts at 1. In statistics, the mode is the value that occurs most frequently in a dataset. For example, the mode of the integer array {2, 1, 1, 9, 6, 6, 2, 5, 6} is 6, as it occurs most often. The function findMode receives an integer array arr as a dataset and returns the mode for it. [Program] ○ integer: findMode(integer []: arr) integer: n ← the number of elements in arr integer: m ← arr[1] /* Current mode value */ integer: m_c ← 1 /* Frequency count of mode */ integer: c, i, j for (increase i from 1 to n - 1 by 1) c ← 1 for (increase j from i + 1 to n by 1) if ( ___A___ ) c ← c + 1 endif endfor if ( ___B___ ) m_c ← c m ← arr[i] endif endfor return m Answer group A B",
+      "options": {
+        "a": "arr[i] = arr[j] m < arr[i]",
+        "b": "arr[i] = arr[j] m ≠ arr[i]",
+        "c": "arr[i] = arr[j] m_c < c",
+        "d": "arr[i] = arr[j] m_c > c",
+        "e": "m = arr[j] m < arr[i]",
+        "f": "m = arr[j] m ≠ arr[i]",
+        "g": "m = arr[j] m_c < c",
+        "h": "m = arr[j] m_c > c"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2025A_FE-B#3",
+      "number": 3,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ___A___ and ___B___ in the program. Here, the array index starts at 1. Given an array of positive integers and a target sum, the problem is to find the subarray whose sum is equal to the target sum. A subarray is a part of the given array composed of contiguous elements. For example, when the target sum is 14, the shaded subarray in the figure satisfies the given condition. 6 3 2 5 1 1 7 3 Figure Example of an array The procedure subArraySum receives an integer array arr and an integer value targetSum as arguments and finds the subarray whose sum is equal to the target sum. If a subarray that satisfies this condition is found, it prints their starting and ending indices, and finishes the task. Otherwise, it prints the message “No subarray found”. [Program] ○ subArraySum(integer []: arr, integer: targetSum) integer: sum, start, end integer: N ← the number of elements in arr for (increase start from 1 to N by 1) sum ← 0 for (increase end from start to ___A___ by 1) // α sum ← ___B___ if (sum = targetSum) output start, end return elseif (sum > targetSum) exit the for block marked α endif endfor endfor output \"No subarray found\" Answer group A B",
+      "options": {
+        "a": "N arr[end]",
+        "b": "N sum + arr[end]",
+        "c": "N sum + arr[start]",
+        "d": "N - 1 arr[end]",
+        "e": "N - 1 sum + arr[end]",
+        "f": "N - 1 sum + arr[start]",
+        "g": "targetSum arr[start]",
+        "h": "targetSum sum + arr[end]",
+        "i": "targetSum sum + arr[start]"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "table"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#4",
+      "number": 4,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ____A____ through ____C____ in the program. The procedure reverse_digits receives one positive integer argument named num and outputs both the original integer and the integer with its digits reversed. Assume that the ones digit of num is not 0. Example: Number is 456, output 654 Number is 23407, output 70432 [Program] ○ reverse_digits(integer: num) integer: rev ← 0 integer: rm ← 0 integer: temp ← num while ( ____A____ ) rm ← temp mod 10 rev ← ____B____ temp ← ____C____ endwhile output \"Number is \", num, \", output \", rev Answer group A B C",
+      "options": {
+        "a": "num > 0 rm × 10 + rev integer part of (temp ÷ 10)",
+        "b": "num > 0 rm × 10 + rev temp − rm",
+        "c": "num > 0 rev × 10 + rm integer part of (temp ÷ 10)",
+        "d": "num > 0 rev × 10 + rm temp – rm",
+        "e": "temp > 0 rm × 10 + rev integer part of (temp ÷ 10)",
+        "f": "temp > 0 rm × 10 + rev temp – rm",
+        "g": "temp > 0 rev × 10 + rm integer part of (temp ÷ 10)",
+        "h": "temp > 0 rev × 10 + rm temp – rm"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "table"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#5",
+      "number": 5,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ___A___ and ___B___ in the program. Prime numbers are the positive integers that are only divisible by the number itself and 1. Procedure printPrime receives the integer N (N ≥ 1) as an argument and prints the first N prime numbers. For example, printPrime(6) will print “2 3 5 7 11 13”. [Program] ○ printPrime(integer: N) integer: count, number, i boolean: isPrime count ← 1 number ← 2 while (count ≤ N) isPrime ← true for (increase i from 2 to integer part of the square root of number by 1) if (number mod i = 0) ___A___ exit the for block endif endfor if (isPrime = true) output \" \", number ___B___ endif number ← number + 1 endwhile Answer group A B",
+      "options": {
+        "a": "count ← count + 1 isPrime ← false",
+        "b": "count ← count + i isPrime ← false",
+        "c": "isPrime ← false count ← count + 1",
+        "d": "isPrime ← false count ← count + i"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2025A_FE-B#6",
+      "number": 6,
+      "stem": "From the answer group below, select the correct answer to be inserted into ________ in the description. Class Rectangle represents a two-dimensional figure, and class Cuboid represents a three- dimensional figure. The class Cuboid is a subclass of the class Rectangle. Figures 1 and 2 explain the classes Rectangle and Cuboid, respectively. Member variable Type Description length integer Dimension of length. width integer Dimension of width. Constructor Description Rectangle(integer: _length, Initialize member variable length with integer: _width) _length and member variable width with _width. Method Return value Description enlarge(Rectangle: None To increase the size, add shape.length shape) to length and shape.width to width. output() None Output in format “(length, width)”. Figure 1 Class Rectangle Member variable Type Description height integer Dimension of height. Constructor Description Cuboid(integer: _length, Constructor of the super class is called with integer: _width, _length and _width as arguments in that integer: _height) order, and member variable height is initialized with the argument _height. Method Return value Description enlarge(Cuboid: None To increase the size, add shape.length shape) to length, shape.width to width and shape.height to height. output() None Output in format “(length, width, height)”. Figure 2 Class Cuboid When the program is executed, it is expected to produce the output “ ________ ”. [Program] Rectangle: f1 ← Rectangle(5, 2) Cuboid: f2 ← Cuboid(9, 4, 7) f1.enlarge(f2) f1.output() Answer group",
+      "options": {
+        "a": "(5, 2)",
+        "b": "(5, 2, 7)",
+        "c": "(9, 4)",
+        "d": "(9, 4, 7)",
+        "e": "(14, 6)",
+        "f": "(14, 6, 7)"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "diagram",
+        "table"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#7",
+      "number": 7,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ____A____ and ____B____ in the program. A singly linked list can be reversed using the following recursive procedure. Let head be the first element of the list, and let elm be undefined. (",
+      "options": {
+        "a": "head.next elm",
+        "b": "head.next elm.next",
+        "c": "elm.next head.next.next",
+        "d": "elm.next elm",
+        "e": "elm.next elm.next"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "table"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#8",
+      "number": 8,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ___A___ and ___B___ in the program. Here, the array index starts at 1. Stack stores data using first-in, last-out ordering. Here, the items stored in the stack are integer values, and the stack is controlled by the procedure push and the function pop. The procedure push adds an item given as an argument to the top of the stack, and the function pop removes the top item from the stack and returns it. The global variable stck is an array of 10 integers that stores the stack items, and the global variable tos is the pointer that points to the topmost item of the stack. [Program] global: integer []: stck ← {10 undefined} global: integer: tos ← 0 ○ push(integer: item) if (tos = 10) output \"Stack is Full\" else ___A___ stck[tos] ← item endif ○ integer: pop() integer: item if (tos < 1) output \"Stack is Empty\" return undefined else ___B___ endif return item Answer group A B item ← stck[tos]",
+      "options": {
+        "a": "tos ← tos + 1 tos ← tos + 1 item ← stck[tos]",
+        "b": "tos ← tos + 1 tos ← tos − 1 tos ← tos + 1",
+        "c": "tos ← tos + 1 item ← stck[tos] tos ← tos − 1",
+        "d": "tos ← tos + 1 item ← stck[tos] item ← stck[tos]",
+        "e": "tos ← tos − 1 tos ← tos + 1 item ← stck[tos]",
+        "f": "tos ← tos − 1 tos ← tos − 1 tos ← tos + 1",
+        "g": "tos ← tos − 1 item ← stck[tos] tos ← tos − 1",
+        "h": "tos ← tos − 1 item ← stck[tos]"
+      },
+      "stemVisual": false,
+      "answersVisual": true,
+      "visualKind": [
+        "diagram"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#9",
+      "number": 9,
+      "stem": "From the answer group below, select the correct answer to be inserted into _________ in the description. Here, the array index starts at 1. The procedure traverse traces through a vertex of the graph in Figure 1, and outputs all vertex numbers in the graph. One of the vertex numbers of the graph is specified with the argument k. The global 2-dimensional array graph represents the graph in Figure 1. Each element graph[i,j] is equal to 1 if there is an edge between vertices i and j, and 0 otherwise. The array visited stores boolean values, where visited[i] indicates whether vertex i of the graph has been visited or not during the procedure. When the procedure is called as traverse(1), the output is in the order _______ . Figure 1 Graph that is handled by the program Here, the procedure traverse uses a queue represented by the class Queue. Figure 2 provides an explanation of the class Queue. Constructor Description Queue() Creates an empty queue. Method Return value Description enqueue(integer: elm) None Adds the integer elm as an element to the queue. dequeue() integer Extracts the element from the queue and returns it. isEmpty() boolean Returns true if the queue is empty; otherwise, returns false. Figure 2 Explanation of the class Queue [Program] global: integer [,]: graph ← {{0, 1, 0, 1, 0}, {1, 0, 1, 0, 1}, {0, 1, 0, 0, 0}, {1, 0, 0, 0, 1}, {0, 1, 0, 1, 0}} ○ traverse(integer: k) Queue: queue ← Queue() boolean []: visited ← {false, false, false, false, false} integer: v, i queue.enqueue(k) visited[k] ← true while (not queue.isEmpty()) v ← queue.dequeue() output v for (increase i from 1 to 5 by 1) if (graph[v,i] = 1 and visited[i] = false) queue.enqueue(",
+      "options": {
+        "i": "visited[i] ← true endif endfor endwhile Answer group",
+        "a": "“1”, “2”, “3”, “4”, “5”",
+        "b": "“1”, “2”, “3”, “5”, “4”",
+        "c": "“1”, “2”, “4”, “3”, “5”",
+        "d": "“1”, “2”, “4”, “5”, “3”",
+        "e": "“1”, “2”, “5”, “4”, “3”",
+        "f": "“1”, “4”, “5”, “2”, “3”"
+      },
+      "stemVisual": true,
+      "answersVisual": true,
+      "visualKind": [
+        "diagram",
+        "table"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#10",
+      "number": 10,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ____A____ and ____B____ in the program. The procedure insertAfter inserts an element into a singly linked list at the position after an existing element with a specific data value. The argument targetData is a string type data that represents the value of the existing element in the list, after which a new element is to be inserted. If no corresponding element exists, no action is taken. The argument newData is also a string type data represents the value of the new element to be inserted. The class Element represents each element of the linked list. The figure explains the constructor and the member variables of the class Element. Element-type variables store references to instances of the class Element. A reference to the first element in the list is pre- stored in the global variable head. Constructor Description Element(string: data) Initialize the element with the data passed as an argument, which stored in the member variable data, with the member variable next set to undefined. Member variable Type Description data string Data associated with the element. This attribute represents the reference to the next next Element element. Figure Class Element [Program] global: Element: head // stores first element in the list ○ insertAfter(string: targetData, string: newData) Element: x, y x ← head while(x is ____A____ ) if (x.data = targetData) y ← Element(newData) y.next ← ____B____ x.next ← y exit the while block else x ← x.next endif endwhile Answer group A B",
+      "options": {
+        "a": "not undefined head",
+        "b": "not undefined x",
+        "c": "not undefined x.data",
+        "d": "not undefined x.next",
+        "e": "not undefined x.next.next",
+        "f": "undefined head",
+        "g": "undefined x",
+        "h": "undefined x.data",
+        "i": "undefined x.next",
+        "j": "undefined x.next.next"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "diagram",
+        "table"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#11",
+      "number": 11,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ____A____ and ____B____ in the program. Here, the array index starts at 1. The bubble sort compares adjacent elements in an array and swaps them if they are out of order. It makes multiple passes through an array. The bubble sort can be modified to stop early if it finds that the array has become sorted. The function quickBubble is modified from conventional bubble sort, which sorts the elements in ascending order, to recognize a sorted array and stop early. For example, the sorting of the unordered array {18, 1, 8, 6, 2, 9, 12, 14, 7, 11} is completed in six passes. [Program] ○ integer []: quickBubble(integer []: array) integer []: arraySorted ← array boolean: exchange integer: maxIdx, i exchange ← true maxIdx ← (the number of elements in arraySorted) - 1 while ( ___A___ and ___B___ ) exchange ← false for (increase i from 1 to maxIdx by 1) if (arraySorted[i] > arraySorted[i + 1]) exchange ← true swap the values of arraySorted[i] and arraySorted[i + 1] endif endfor maxIdx ← maxIdx - 1 endwhile return arraySorted Answer group A B",
+      "options": {
+        "a": "maxIdx > 0 exchange = true",
+        "b": "maxIdx > 0 exchange = false",
+        "c": "maxIdx > 1 exchange = true",
+        "d": "maxIdx > 1 exchange = false"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2025A_FE-B#12",
+      "number": 12,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ___A___ and ___B___ in the program. Here, the array index starts at 1. The function containsSubstring receives two-character arrays str and seq as arguments, and returns a boolean value indicating whether the character array str contains the sequence seq as a substring. The character array str contains seq as a substring if every sequence of consecutive characters in seq exists somewhere in the sequence of characters in str, in the same order. For example, containsSubstring({\"a\", \"p\", \"p\", \"l\", \"e\"}, {\"p\", \"l\", \"e\"}) returns true, and containsSubstring({\"a\", \"p\", \"p\", \"l\", \"e\"}, {\"a\", \"e\"}) returns false. Assume that the number of elements in str and seq is one or more. [Program] ○ boolean: containsSubstring(character []: str, character []: seq) integer: strlen, seqlen, len, i, j strlen ← the number of elements in str seqlen ← the number of elements in seq if (seqlen > strlen) return false endif len ← strlen − seqlen + 1 for (increase i from 1 to len by 1) j ← 1 while (j ≤ seqlen) if ( ___A___ ≠ seq[j]) exit the while block endif j ← j + 1 endwhile if ( ___B___ ) return true endif endfor return false Answer group A B",
+      "options": {
+        "a": "str[i + j] j = seqlen",
+        "b": "str[i + j] j = seqlen + 1",
+        "c": "str[i + j] j = seqlen − 1",
+        "d": "str[i + j − 1] j = seqlen",
+        "e": "str[i + j − 1] j = seqlen + 1",
+        "f": "str[i + j − 1] j = seqlen − 1"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2025A_FE-B#13",
+      "number": 13,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ___A___ through ___C___ in the program. Binary Search Trees (BST) are a fundamental data structure where each node has at most two children: a left child and a right child. The key property of a BST is that each value of all nodes in its left subtree are less than the value of the node, and each value of all nodes in its right subtree are greater than the value of the node. The table shows the member variables of the class Node. Node-type variable holds a reference to an instance of the class Node. Each node in a BST has a different value. Table Member variables of class Node Member variable Type Description key integer Integer to be stored in the node. left Node Reference to the instance that holds the left child of a binary tree. If no left child exists, it is undefined. right Node Reference to the instance that holds the right child of a binary tree. If no right child exists, it is undefined. The function remove removes a node with the same key value as the argument key from the BST specified by the argument node and returns the resulting BST. The function searches for a node with the same key value, and if the found node (call it X here) does not have a right subtree, the function returns its left subtree. If X has a right subtree, the function locates the node (call it Y here) with the smallest key value in the right subtree, replaces the key value of X with that of Y, and then removes Y. If there is no node with the same key value in the BST, the function performs no operations. The procedure test demonstrates this behavior by removing 1 node from a BST containing 7 nodes. The figure shows the BST before and after node removal. Figure BST before and after node removal [Program] ○ Node: remove(Node: node, integer: key) Node: node2 if (node is undefined) return undefined elseif (key < node.key) node.left ← remove(node.left, key) elseif (key > node.key) node.right ← remove(node.right, key) elseif (node.right is undefined) return node.left else node2 ← ___A___ while ( ___B___ ) node2 ← node2.left endwhile node.key ← node2.key node.right ← remove(node.right, ___C___ ) endif return node ○ test() Node: root ← the root node of BST on the left side of the figure root ← remove(root, 2) Answer group A B C",
+      "options": {
+        "a": "node.left node2.key < key key",
+        "b": "node.left node2.key < key node2.key",
+        "c": "node.left node2.left is not undefined key",
+        "d": "node.left node2.left is not undefined node2.key",
+        "e": "node.right node2.key < key key",
+        "f": "node.right node2.key < key node2.key",
+        "g": "node.right node2.left is not undefined key",
+        "h": "node.right node2.left is not undefined node2.key"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "diagram",
+        "table"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#14",
+      "number": 14,
+      "stem": "From the answer group below, select the correct answer to be inserted into _________ in the program. Here, the array index starts at 1. A 3 × 3 normal magic square is a 3 × 3 matrix where the sum of the elements for each row, each column, and each diagonal is the same. The square contains the numbers 1 to 9, exactly as shown in the figure. 4 9 2 15 3 5 7 15 8 1 6 15 15 15 15 15 15 Figure 3 × 3 normal magic square The function checkMagicSquare receives a two-dimensional 3 × 3 integer array (matrix) m containing the numbers 1 to 9, and returns whether the given matrix is a magic square or not. [Program] ○ boolean: checkMagicSquare(integer [,]: m) integer: i, j, k integer: dia1Sum ← 0 integer: dia2Sum ← 0 integer []: rowSum ← {0, 0, 0} integer []: colSum ← {0, 0, 0} for (increase i from 1 to 3 by 1) for (increase j from 1 to 3 by 1) rowSum[i] ← rowSum[i] + m[i,j] colSum[i] ← colSum[i] + m[j,i] endfor dia1Sum ← dia1Sum + m[i,i] dia2Sum ← dia2Sum + m[i,3 - i + 1] endfor if (dia1Sum ≠ dia2Sum) return false endif for (increase k from 1 to 3 by 1) if( ______ ) return false endif endfor return true Answer group",
+      "options": {
+        "a": "(rowSum[k] = colSum[k]) and (rowSum[k] = dia1Sum)",
+        "b": "(rowSum[k] = colSum[k]) or (rowSum[k] = dia1Sum)",
+        "c": "(rowSum[k] ≠ colSum[k]) and (rowSum[k] ≠ dia1Sum)",
+        "d": "(rowSum[k] ≠ colSum[k]) or (rowSum[k] ≠ dia1Sum)"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "diagram",
+        "table"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#15",
+      "number": 15,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ___A___ and ___B___ in the program. Here, the array index starts at 1. Inverse document frequency (IDF) is a metric used to evaluate the importance of a word in a document relative to a document collection. The function calcIDF receives a string term and an array of strings corpus as arguments, and calculates and returns the IDF score for the term based on the given corpus. The corpus of documents corpus is given as a string array. An example of corpus that indicates 3 documents is as follows: {\"ITPEC includes members from 6 countries\", \"many students prepare for the exam\", \"The ITPEC exam is essential for IT professionals\"} The table shows the description of the functions used in the program. Table Functions Function Return Description value split(string: str) string [] Returns words separated by a space in the text str. log(real: x) real Returns natural logarithm (base",
+      "options": {
+        "e": "words[j] = term isContainsTerm = false",
+        "a": "corpus[j] = term isContainsTerm = false",
+        "b": "corpus[j] = term isContainsTerm = true",
+        "c": "corpus[j] ≠ term isContainsTerm = false",
+        "d": "corpus[j] ≠ term isContainsTerm = true",
+        "f": "words[j] = term isContainsTerm = true",
+        "g": "words[j] ≠ term isContainsTerm = false",
+        "h": "words[j] ≠ term isContainsTerm = true"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "diagram",
+        "table"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#16",
+      "number": 16,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into _______ in the program. Here, the array index starts at 0. The Jaccard similarity index, J, measures the similarity between two sets by computing the ratio of the number of elements in their intersection to the number of elements in their union, i.e., J(A, B) = |A∩B| / |A∪B|, where A and B represent sets, ∩ and ∪ represent the intersection and the union set operations, respectively, and |…| is the operator to calculate the number of elements in a set. The intersection operation builds a new set taking members that are common to both sets; while the union operation builds a set taking all members of both sets, where each member will appear only once. For instance, A = {3, 4, 6, 7} and B = {2, 4, 5}, then A∩B = {4}, A ∪ B = {2, 3, 4, 5, 6, 7}, |A| = 4, | B| = 3, |A∩B| = 1, and |A∪B| = 6. The function jaccardSimilarity calculates the Jaccard similarity stated above and returns it. The definitions of variables used in the function are stated in the below table. Table Variable definitions Variable Explanation nA Number of elements in set A. nB Number of elements in set B. iCount Variable for counting members of intersection set, i.e., for counting |A∩B|. uCount Variable for counting members of union set, i.e., for counting |A∪B|. found Variable used to indicate whether the member has already been considered for union set or not. [Program] ○ real: jaccardSimilarity(integer []: A, integer []: B) integer: nA ← number of elements in A integer: nB ← number of elements in B integer: iCount ← 0 integer: uCount ← ______ boolean: found for (increase i from 0 to nA - 1 by 1) found ← false for (increase j from 0 to nB - 1 by 1) // α if (A[i] = B[j]) iCount ← iCount + 1 found ← true exit the for block marked α endif endfor if (found = false) uCount ← uCount + 1 endif endfor return iCount ÷ uCount /* Division is done in data type real */ Answer group",
+      "options": {
+        "a": "0",
+        "b": "nA",
+        "c": "nB",
+        "d": "nA + nB",
+        "e": "nA - nB",
+        "f": "nA ÷ nB",
+        "g": "nA × nB"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "diagram",
+        "table"
+      ]
+    },
+    {
+      "globalId": "2025A_FE-B#17",
+      "number": 17,
+      "stem": "From the answer group below, select the most appropriate combination of answers to be inserted into ____A____ and ____B____ in the description. Company P is a small business that recently formed a data analytics team to perform business data analytics using internal business data. This data is stored on a database system configured with a synchronous (real-time) mirror. The database is backed up regularly. The database servers and IT infrastructure are maintained by a third-party IT support provider. A junior data analyst was mistakenly granted database superuser privileges to the production database. This decision was made due to a lack of security understanding in the company. The data analyst, unfamiliar with the sensitivity of their access level, was tasked with executing a series of routine database queries and migrations. However, due to an error in a script, the data analyst accidentally ran a command that dropped critical tables, resulting in a significant loss of data. This caused the company’s internal applications to stop working. The company engaged their IT support provider, and the database system was quickly put back in service by ____A____ . To prevent this incident from happening again, their IT support provider recommended that the company implement ____B____ . Answer group A B",
+      "options": {
+        "a": "restarting the database server database encryption",
+        "b": "restarting the database server multi-factor authentication",
+        "c": "restarting the database server principle of least privilege",
+        "d": "restoring from backups database encryption",
+        "e": "restoring from backups multi-factor authentication",
+        "f": "restoring from backups principle of least privilege",
+        "g": "switching to the database mirror database encryption",
+        "h": "switching to the database mirror multi-factor authentication",
+        "i": "switching to the database mirror principle of least privilege"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2025A_FE-B#18",
+      "number": 18,
+      "stem": "From the answer group below, select the most appropriate combination of answers to be inserted into ____A____ and ____B____ in the description. Company Q is a mid-sized online retailer selling a wide range of daily necessities to a large number of general consumers. Customers are required to create an account and log in to the company’s e-commerce website to make purchases. The e-commerce website is constructed using an open-source content management system (CMS) with various plugins. It is hosted on the company’s on-premise web servers located in the Demilitarized Zone (DMZ). Customer data is stored in the database installed on the web server as well. Since the e- commerce site received orders from many customers, availability of the e-commerce website is critical, and the maximum tolerable downtime (MTD) is limited to one hour per week. The server is protected by a packet filtering firewall that permits access only through ports 80 and 443. Mr. K is an administrator responsible for both the operations and security of the company’s e-commerce website. He maintains the configuration of the firewall and other security measures as well as patch management. For patching the company’s e-commerce website, compatibility testing is important to maintain website stability. It takes at least three days to complete compatibility testing for one component. Due to limited human resource, it is unrealistic to perform compatibility tests in parallel and finish them quickly. Therefore, the patch management rule is to apply patches for the web server’s OS and the core CMS components within a week of their release, while updates for other components including plugins are scheduled to be applied within six months. Patches for the web server’s OS and the core CMS components are released on a monthly basis, while updates for other components including plugins are released each month as well. One day, Company Q’s e-commerce website was compromised and the database on the webserver was accessed by an unauthorized third party. The investigation revealed that this was caused by an unpatched vulnerability in a plugin enabled on the CMS. This plug-in was critical to the functioning of the e-commerce website. The latest version of the plugin, which includes a fix for this vulnerability, was released by the vendor three months ago. The exploitation of this vulnerability has been reported publicly since last month. Company Q was still conducting compatibility testing, and the update to the latest version was scheduled for a later time. To prevent similar incidents from occurring, Mr. K is required to revise the patch management rules for Q’s e-commerce website. In consideration of the workload associated with compatibility testing, Mr. K proposed updating the patch management rule for the e- commerce website to ____A____ . Furthermore, as a protective measure to prevent the servers from exploitation during the interim period before patches are applied, Mr. K proposed ____B____ . Answer group A B apply patches to all components disabling the affected components",
+      "options": {
+        "a": "including plugins within three days of until the patches can be applied their release apply patches to all components implementing web application",
+        "b": "including plugins within three days of firewall (WAF) on the webserver their release prioritize applying patches for disabling the affected components vulnerabilities for which exploitation until the patches can be applied",
+        "c": "methods have been identified, within one week from the date such methods are publicly confirmed prioritize applying patches for implementing web application vulnerabilities for which exploitation firewall (WAF) on the webserver",
+        "d": "methods have been identified, within one week from the date such methods are publicly confirmed run a vulnerability scanner to verify that disabling the affected components no vulnerabilities with confirmed until the patches can be applied",
+        "e": "exploits are detected after applying patches run a vulnerability scanner to verify that implementing web application no vulnerabilities with confirmed firewall (WAF) on the webserver",
+        "f": "exploits are detected after applying patches"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2025A_FE-B#19",
+      "number": 19,
+      "stem": "From the answer group below, select the correct combination of answers to be inserted into ____A____ and ____B____ in the description. Company R is a software company that sells video editing software for consumers. The company has branch offices in multiple countries, all managed by its head office. In Company R’s customer support department, customer satisfaction surveys are sent to selected customer who have received support. The survey results are aggregated at each branch, and must be sent to the customer survey analysis team at the head office every day. Ms. T at the customer survey analysis team at the head office is responsible for managing and securing the survey data. The considerations for collecting survey data from each branch office are as follows: - The employees responsible for sending the survey data at each branch office changes daily. - At the head office, Ms. T in the customer survey analysis team is responsible for receiving and analyzing the survey data from the branch offices. After receiving the survey data from the branch offices, she saves the data to a shared folder that only the customer survey analysis team can access. - The file size of survey data is large, so using inefficient encryption methods would take too much time and is therefore not suitable. - Since the survey data contains confidential information, it must be ensured that no one other than the sender and the intended recipients can view the contents during transmission between the head office and branch offices. - The key used to encrypt the files must be transmitted in a way that prevents it from being stolen by a man-in-the-middle attacker. - There are many branch offices and it is not practical to visit each office in person to distribute keys. Ms. T decided to adopt a new method in which the branch offices upload the survey data, encrypted using file encryption, to a shared folder. She set up this shared folder with access permissions granted to both the head office and branch office staff, and instructed the branch office staff to upload the encrypted survey data to it. Taking into account the considerations related to collecting information from the branches, Ms. T decided to use ____A____ as the encryption method. In this method, the key used for encrypting the survey data is encrypted using the public key of ____B____ . Answer group A B",
+      "options": {
+        "a": "hybrid encryption Ms. T",
+        "b": "hybrid encryption the branch office staff",
+        "c": "public key encryption only Ms. T",
+        "d": "public key encryption only the branch office staff",
+        "e": "symmetric key encryption only Ms. T",
+        "f": "symmetric key encryption only the branch office staff"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2025A_FE-B#20",
+      "number": 20,
+      "stem": "From the answer group below, select the most appropriate combination of answers to be inserted into ____A____ and ____B____ in the description. Company S is a software company that develops web applications. Some of web applications that Company S develops are open-sourced. The web application code is made publicly available in a repository accessible to anyone. These open-source web applications include features that interact with external services using API keys. One day, an external security researcher reported to Company S’s security team that the code published in the company’s repository contained an API key. Company S immediately made the repository private and deactivated the API key. Upon further investigation, it was found that a developer on the web application development team accidentally hard-coded the API key when testing a new feature, and committed the code to the source code repository. As a result, this allowed unauthorized users to access external services using the API key. To prevent a recurrence of such an incident, the security team has proposed adding a coding rule that instead of hard-coding the secrets including the API, use environment variables that allow the application code to be accessed dynamically. Additionally, the team suggested ____A____ to detect any secrets that might have been missed by this rule before committing code to a publicly accessible repository. Furthermore, to minimize damage in case any secrets still evade detection, he proposed ____B____ . Answer group A B checking logs of APIs used by the adding a rule that mandates regular",
+      "options": {
+        "a": "development team to see if there is rotation of secrets any unauthorized use checking logs of APIs used by the requiring web application developers to",
+        "b": "development team to see if there is use multi-factor-authentication to log in to any unauthorized use the repository integrating automated secret scanning adding a rule that mandates regular",
+        "c": "tools rotation of secrets integrating automated secret scanning requiring the web application developers",
+        "d": "tools to use multi-factor-authentication to log in to the repository running antivirus full scans on adding a rule that mandates regular",
+        "e": "developers’ PCs rotation of secrets running antivirus full scans on requiring web application developers to",
+        "f": "developers’ PCs use multi-factor-authentication to log in to the repository _ _ Company names and product names appearing in the test questions are trademarks or registered trademarks of their respective companies. Note that the ® and ™ symbols are not used within the text."
+      },
+      "stemVisual": false,
+      "answersVisual": true,
+      "visualKind": [
+        "diagram"
+      ]
+    }
+  ]
+}

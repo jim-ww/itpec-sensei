@@ -30,7 +30,7 @@ from pathlib import Path
 
 Q_START = re.compile(r"^\s*Q(\d+)\.\s*(.*)$")
 FOOTER = re.compile(r"^\s*[–-]\s*\d+\s*[–-]\s*$")
-OPT_MARK = re.compile(r"(?<![A-Za-z0-9])([a-d])\)\s*")
+OPT_MARK = re.compile(r"(?<![A-Za-z0-9])([a-j])\)\s*")
 OPT_LINE = re.compile(r"^\s*a\)")
 PREAMBLE_END = "Do not open the exam booklet"
 
@@ -124,7 +124,8 @@ def parse(pdf: Path) -> list[dict]:
         stem = re.sub(r"^Q\d+\.\s*", "", stem)
         options = split_options(block_text[m.start():]) if m else {}
 
-        clean_opts = len(options) == 4 and all(options.get(l) for l in "abcd")
+        letters = "abcdefghij"[:len(options)]
+        clean_opts = len(options) >= 4 and all(options.get(l) for l in letters)
         stem_kinds = region_kinds(stem_lines)
         ans_kinds = region_kinds(ans_lines, detect_tables=False)
 

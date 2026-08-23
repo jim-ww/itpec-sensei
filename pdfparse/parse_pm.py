@@ -33,7 +33,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-Q_START = re.compile(r"^\s*Q(\d+)\.\s*(.*)$")
+Q_START = re.compile(r"^\s*Q(\d+)\.?\s+(?=[A-Z])(.*)$")
 FOOTER = re.compile(r"^\s*[–-]\s*\d+\s*[–-]\s*$")
 SUBQ_HEADER = re.compile(r"^Subquestion(?:\s+(\d+))?$")
 ANSWER_GROUP_HEADER = re.compile(r"^\s*Answer [Gg]roups?\b(?:\s+for\s+(.+?))?\s*:?\s*$")
@@ -110,7 +110,7 @@ def parse(pdf: Path) -> list[dict]:
             if (m := SUBQ_HEADER.match(ln))
         ]
         intro_end = subq_starts[0][0] if subq_starts else len(blk)
-        intro = collapse(re.sub(r"^Q\d+\.\s*", "", "\n".join(blk[:intro_end])))
+        intro = collapse(re.sub(r"^Q\d+\.?\s*", "", "\n".join(blk[:intro_end])))
 
         subquestions = []
         for idx, (start, m) in enumerate(subq_starts):
