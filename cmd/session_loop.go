@@ -219,6 +219,7 @@ questionLoop:
 		}
 
 		if pf.explanations && result.Explanation != nil {
+			readStart := time.Now()
 			fmt.Println()
 			rendered, err := glamour.Render(result.Explanation.Explanation, "dark")
 			if err != nil {
@@ -228,6 +229,11 @@ questionLoop:
 			}
 			fmt.Print("Press Enter to continue...")
 			stdin.ReadString('\n')
+			// The session time limit measures time spent on questions, so push the
+			// deadline out by however long the explanation was on screen.
+			if !sessionDeadline.IsZero() {
+				sessionDeadline = sessionDeadline.Add(time.Since(readStart))
+			}
 		}
 	}
 
