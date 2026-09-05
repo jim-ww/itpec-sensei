@@ -239,6 +239,36 @@
   "2018A_FE-AM#9": [
     "addressing-mode"
   ],
+  "2018A_FE-PM#1": [
+    "password-hashing"
+  ],
+  "2018A_FE-PM#2": [
+    "cache-memory",
+    "lru-algorithm"
+  ],
+  "2018A_FE-PM#3": [
+    "relational-database",
+    "sql-join-query"
+  ],
+  "2018A_FE-PM#4": [
+    "subnetting",
+    "dhcp"
+  ],
+  "2018A_FE-PM#5": [
+    "use-case-diagram",
+    "state-transition-diagram"
+  ],
+  "2018A_FE-PM#6": [
+    "tree-traversal",
+    "graph-representation"
+  ],
+  "2018A_FE-PM#7": [
+    "digit-manipulation"
+  ],
+  "2018A_FE-PM#8": [
+    "oop-concepts",
+    "iterator-pattern"
+  ],
   "2018B_FE-AM#1": [
     "boolean-algebra"
   ],
@@ -479,6 +509,37 @@
   ],
   "2018B_FE-AM#9": [
     "java-servlet"
+  ],
+  "2018B_FE-PM#1": [
+    "symmetric-encryption",
+    "key-distribution"
+  ],
+  "2018B_FE-PM#2": [
+    "paging",
+    "virtual-memory"
+  ],
+  "2018B_FE-PM#3": [
+    "sql-join-query",
+    "sql-group-by"
+  ],
+  "2018B_FE-PM#4": [
+    "dmz",
+    "vlan"
+  ],
+  "2018B_FE-PM#5": [
+    "use-case-diagram",
+    "data-flow-diagram"
+  ],
+  "2018B_FE-PM#6": [
+    "array-indexing",
+    "program-trace"
+  ],
+  "2018B_FE-PM#7": [
+    "caesar-cipher"
+  ],
+  "2018B_FE-PM#8": [
+    "oop-concepts",
+    "polymorphism"
   ],
   "2019A_FE-AM#1": [
     "twos-complement",
@@ -736,6 +797,37 @@
   "2019A_FE-AM#9": [
     "mips-calculation"
   ],
+  "2019A_FE-PM#1": [
+    "hybrid-encryption",
+    "public-key-cryptography"
+  ],
+  "2019A_FE-PM#2": [
+    "virtual-memory",
+    "page-replacement"
+  ],
+  "2019A_FE-PM#3": [
+    "sql-set-operations",
+    "sql-subquery"
+  ],
+  "2019A_FE-PM#4": [
+    "error-correction",
+    "hamming-distance"
+  ],
+  "2019A_FE-PM#5": [
+    "program-trace",
+    "file-organization"
+  ],
+  "2019A_FE-PM#6": [
+    "subarray-sum",
+    "time-complexity"
+  ],
+  "2019A_FE-PM#7": [
+    "divisor-calculation"
+  ],
+  "2019A_FE-PM#8": [
+    "tree-traversal",
+    "file-system"
+  ],
   "2019B_FE-AM#1": [
     "boolean-logic"
   ],
@@ -862,6 +954,9 @@
   "2019B_FE-AM#45": [
     "rootkit"
   ],
+  "2019B_FE-AM#46": [
+    "sql-injection"
+  ],
   "2019B_FE-AM#47": [
     "inheritance"
   ],
@@ -981,6 +1076,36 @@
   "2019B_FE-AM#9": [
     "method-overriding",
     "polymorphism"
+  ],
+  "2019B_FE-PM#1": [
+    "firewall",
+    "packet-filtering"
+  ],
+  "2019B_FE-PM#2": [
+    "boolean-algebra",
+    "propositional-logic"
+  ],
+  "2019B_FE-PM#3": [
+    "er-diagram",
+    "relational-database"
+  ],
+  "2019B_FE-PM#4": [
+    "subnetting",
+    "vlsm"
+  ],
+  "2019B_FE-PM#5": [
+    "decision-table"
+  ],
+  "2019B_FE-PM#6": [
+    "graph-traversal",
+    "topological-sort"
+  ],
+  "2019B_FE-PM#7": [
+    "program-trace"
+  ],
+  "2019B_FE-PM#8": [
+    "oop-concepts",
+    "inheritance"
   ],
   "2020B_FE-AM#1": [
     "binary-representation"
@@ -1234,6 +1359,37 @@
     "recursion",
     "stack"
   ],
+  "2020B_FE-PM#1": [
+    "public-key-cryptography",
+    "email-security"
+  ],
+  "2020B_FE-PM#2": [
+    "logic-circuit",
+    "seven-segment-display"
+  ],
+  "2020B_FE-PM#3": [
+    "sql-join-query",
+    "sql-subquery"
+  ],
+  "2020B_FE-PM#4": [
+    "routing",
+    "subnetting"
+  ],
+  "2020B_FE-PM#5": [
+    "use-case-diagram"
+  ],
+  "2020B_FE-PM#6": [
+    "sorting",
+    "program-trace"
+  ],
+  "2020B_FE-PM#7": [
+    "infix-to-postfix",
+    "stack"
+  ],
+  "2020B_FE-PM#8": [
+    "oop-concepts",
+    "design-pattern"
+  ],
   "2020S_FE-AM#1": [
     "twos-complement",
     "overflow-detection"
@@ -1327,6 +1483,9 @@
   ],
   "2020S_FE-AM#34": [
     "subnetting"
+  ],
+  "2020S_FE-AM#35": [
+    "mime"
   ],
   "2020S_FE-AM#36": [
     "brute-force-attack"
@@ -1486,6 +1645,37 @@
   ],
   "2020S_FE-AM#9": [
     "risc-cisc"
+  ],
+  "2020S_FE-PM#1": [
+    "firewall",
+    "zone-based-policy-firewall"
+  ],
+  "2020S_FE-PM#2": [
+    "deadlock",
+    "resource-allocation-graph"
+  ],
+  "2020S_FE-PM#3": [
+    "sql-subquery",
+    "sql-case-expression"
+  ],
+  "2020S_FE-PM#4": [
+    "subnetting",
+    "routing"
+  ],
+  "2020S_FE-PM#5": [
+    "sequence-diagram"
+  ],
+  "2020S_FE-PM#6": [
+    "deadlock",
+    "bankers-algorithm"
+  ],
+  "2020S_FE-PM#7": [
+    "shortest-path",
+    "graph-traversal"
+  ],
+  "2020S_FE-PM#8": [
+    "backtracking",
+    "recursion"
   ],
   "2021B_FE-AM#1": [
     "hexadecimal",
@@ -1746,6 +1936,36 @@
   "2021B_FE-AM#9": [
     "recursion"
   ],
+  "2021B_FE-PM#1": [
+    "public-key-cryptography",
+    "digital-signature"
+  ],
+  "2021B_FE-PM#2": [
+    "gray-code",
+    "hamming-distance"
+  ],
+  "2021B_FE-PM#3": [
+    "sql-join-query",
+    "sql-subquery"
+  ],
+  "2021B_FE-PM#4": [
+    "nat",
+    "routing"
+  ],
+  "2021B_FE-PM#5": [
+    "use-case-diagram"
+  ],
+  "2021B_FE-PM#6": [
+    "caesar-cipher",
+    "program-trace"
+  ],
+  "2021B_FE-PM#7": [
+    "arithmetic-series"
+  ],
+  "2021B_FE-PM#8": [
+    "oop-concepts",
+    "state-transition-diagram"
+  ],
   "2021S_FE-AM#1": [
     "logic-circuit",
     "boolean-logic"
@@ -1999,6 +2219,36 @@
   ],
   "2021S_FE-AM#9": [
     "recursion"
+  ],
+  "2021S_FE-PM#1": [
+    "risk-assessment",
+    "annual-loss-expectancy"
+  ],
+  "2021S_FE-PM#2": [
+    "cpu-scheduling"
+  ],
+  "2021S_FE-PM#3": [
+    "sql-join-query",
+    "sql-group-by"
+  ],
+  "2021S_FE-PM#4": [
+    "subnetting",
+    "vlsm"
+  ],
+  "2021S_FE-PM#5": [
+    "er-diagram",
+    "relational-database"
+  ],
+  "2021S_FE-PM#6": [
+    "graph-traversal",
+    "shortest-path"
+  ],
+  "2021S_FE-PM#7": [
+    "array-indexing",
+    "polynomial-arithmetic"
+  ],
+  "2021S_FE-PM#8": [
+    "stack"
   ],
   "2022A_FE-AM#1": [
     "logic-circuit",
@@ -2254,6 +2504,37 @@
   "2022A_FE-AM#9": [
     "binary-search"
   ],
+  "2022A_FE-PM#1": [
+    "risk-assessment",
+    "risk-treatment"
+  ],
+  "2022A_FE-PM#2": [
+    "compiler-phases",
+    "bnf-grammar"
+  ],
+  "2022A_FE-PM#3": [
+    "er-diagram",
+    "sql-join-query"
+  ],
+  "2022A_FE-PM#4": [
+    "tcp-handshake",
+    "tcp-ip-protocols"
+  ],
+  "2022A_FE-PM#5": [
+    "state-transition-diagram",
+    "data-flow-diagram"
+  ],
+  "2022A_FE-PM#6": [
+    "bitwise-operations"
+  ],
+  "2022A_FE-PM#7": [
+    "queue",
+    "program-trace"
+  ],
+  "2022A_FE-PM#8": [
+    "string-processing",
+    "hash-table"
+  ],
   "2022B_FE-AM#1": [
     "bitwise-operations"
   ],
@@ -2318,6 +2599,9 @@
   ],
   "2022B_FE-AM#27": [
     "sql-ddl"
+  ],
+  "2022B_FE-AM#28": [
+    "database-index"
   ],
   "2022B_FE-AM#29": [
     "file-design",
@@ -2507,6 +2791,36 @@
   ],
   "2022B_FE-AM#9": [
     "hash-table"
+  ],
+  "2022B_FE-PM#1": [
+    "directory-traversal",
+    "password-attack"
+  ],
+  "2022B_FE-PM#2": [
+    "sequential-circuit",
+    "logic-circuit"
+  ],
+  "2022B_FE-PM#3": [
+    "sql-join-query",
+    "sql-update"
+  ],
+  "2022B_FE-PM#4": [
+    "subnetting",
+    "nat"
+  ],
+  "2022B_FE-PM#5": [
+    "use-case-diagram",
+    "state-transition-diagram"
+  ],
+  "2022B_FE-PM#6": [
+    "counting-sort"
+  ],
+  "2022B_FE-PM#7": [
+    "heap-data-structure",
+    "binary-tree"
+  ],
+  "2022B_FE-PM#8": [
+    "oop-concepts"
   ],
   "2023A_FE-AM#1": [
     "set-theory",
@@ -2768,6 +3082,37 @@
   ],
   "2023A_FE-AM#9": [
     "hash-table"
+  ],
+  "2023A_FE-PM#1": [
+    "ssl-tls",
+    "digital-certificate"
+  ],
+  "2023A_FE-PM#2": [
+    "file-system",
+    "file-organization"
+  ],
+  "2023A_FE-PM#3": [
+    "sql-join-query",
+    "sql-group-by"
+  ],
+  "2023A_FE-PM#4": [
+    "subnetting",
+    "vlan"
+  ],
+  "2023A_FE-PM#5": [
+    "boundary-value-analysis",
+    "test-coverage"
+  ],
+  "2023A_FE-PM#6": [
+    "memory-management",
+    "array-indexing"
+  ],
+  "2023A_FE-PM#7": [
+    "string-processing",
+    "palindrome-check"
+  ],
+  "2023A_FE-PM#8": [
+    "oop-concepts"
   ],
   "2023B_FE-AM#1": [
     "set-theory",
@@ -3033,6 +3378,36 @@
   "2023B_FE-AM#9": [
     "knapsack-problem"
   ],
+  "2023B_FE-PM#1": [
+    "diffie-hellman",
+    "modulo-arithmetic"
+  ],
+  "2023B_FE-PM#2": [
+    "cache-memory"
+  ],
+  "2023B_FE-PM#3": [
+    "relational-database",
+    "er-diagram"
+  ],
+  "2023B_FE-PM#4": [
+    "vlan",
+    "switching-hub"
+  ],
+  "2023B_FE-PM#5": [
+    "white-box-testing",
+    "test-coverage"
+  ],
+  "2023B_FE-PM#6": [
+    "string-matching",
+    "bitwise-operations"
+  ],
+  "2023B_FE-PM#7": [
+    "array-indexing",
+    "program-trace"
+  ],
+  "2023B_FE-PM#8": [
+    "oop-concepts"
+  ],
   "2024A_FE-A#1": [
     "hexadecimal",
     "number-conversion"
@@ -3232,6 +3607,75 @@
   ],
   "2024A_FE-A#9": [
     "disk-access-time"
+  ],
+  "2024A_FE-B#1": [
+    "conditional-branching"
+  ],
+  "2024A_FE-B#10": [
+    "linked-list"
+  ],
+  "2024A_FE-B#11": [
+    "selection-sort"
+  ],
+  "2024A_FE-B#12": [
+    "palindrome-check",
+    "string-processing"
+  ],
+  "2024A_FE-B#13": [
+    "stack",
+    "string-processing"
+  ],
+  "2024A_FE-B#14": [
+    "vector-similarity",
+    "array-indexing"
+  ],
+  "2024A_FE-B#15": [
+    "text-mining",
+    "string-processing"
+  ],
+  "2024A_FE-B#16": [
+    "taylor-series"
+  ],
+  "2024A_FE-B#17": [
+    "phishing"
+  ],
+  "2024A_FE-B#18": [
+    "pki",
+    "digital-certificate"
+  ],
+  "2024A_FE-B#19": [
+    "sql-injection",
+    "waf"
+  ],
+  "2024A_FE-B#2": [
+    "conditional-branching"
+  ],
+  "2024A_FE-B#20": [
+    "firewall",
+    "zone-based-policy-firewall"
+  ],
+  "2024A_FE-B#3": [
+    "modulo-arithmetic"
+  ],
+  "2024A_FE-B#4": [
+    "digit-manipulation"
+  ],
+  "2024A_FE-B#5": [
+    "modulo-arithmetic"
+  ],
+  "2024A_FE-B#6": [
+    "bitwise-operations"
+  ],
+  "2024A_FE-B#7": [
+    "fibonacci-sequence"
+  ],
+  "2024A_FE-B#8": [
+    "stack",
+    "stack-operations"
+  ],
+  "2024A_FE-B#9": [
+    "tree-traversal",
+    "stack"
   ],
   "2024B_FE-A#1": [
     "propositional-logic",
@@ -3436,6 +3880,78 @@
   "2024B_FE-A#9": [
     "cache-memory",
     "average-access-time-calculation"
+  ],
+  "2024B_FE-B#1": [
+    "probability"
+  ],
+  "2024B_FE-B#10": [
+    "linked-list"
+  ],
+  "2024B_FE-B#11": [
+    "insertion-sort"
+  ],
+  "2024B_FE-B#12": [
+    "palindrome-check",
+    "string-processing"
+  ],
+  "2024B_FE-B#13": [
+    "hash-table",
+    "open-addressing"
+  ],
+  "2024B_FE-B#14": [
+    "statistics-calculation"
+  ],
+  "2024B_FE-B#15": [
+    "markov-process",
+    "probability"
+  ],
+  "2024B_FE-B#16": [
+    "hamming-distance",
+    "string-processing"
+  ],
+  "2024B_FE-B#17": [
+    "ransomware",
+    "incident-response"
+  ],
+  "2024B_FE-B#18": [
+    "password-strength",
+    "brute-force-attack"
+  ],
+  "2024B_FE-B#19": [
+    "rsa",
+    "digital-signature"
+  ],
+  "2024B_FE-B#2": [
+    "modulo-arithmetic",
+    "conditional-branching"
+  ],
+  "2024B_FE-B#20": [
+    "web-security",
+    "data-validation-check"
+  ],
+  "2024B_FE-B#3": [
+    "array-indexing"
+  ],
+  "2024B_FE-B#4": [
+    "prime-factorization"
+  ],
+  "2024B_FE-B#5": [
+    "statistics-calculation"
+  ],
+  "2024B_FE-B#6": [
+    "quadratic-equation"
+  ],
+  "2024B_FE-B#7": [
+    "dynamic-programming",
+    "string-processing"
+  ],
+  "2024B_FE-B#8": [
+    "priority-queue",
+    "queue"
+  ],
+  "2024B_FE-B#9": [
+    "graph-traversal",
+    "adjacency-matrix"
   ],
   "2025A_FE-A#1": [
     "bitwise-operations"
@@ -3648,6 +4164,74 @@
     "cpu-registers",
     "stack-pointer"
   ],
+  "2025A_FE-B#1": [
+    "conditional-branching",
+    "modulo-arithmetic"
+  ],
+  "2025A_FE-B#10": [
+    "doubly-linked-list"
+  ],
+  "2025A_FE-B#11": [
+    "counting-sort"
+  ],
+  "2025A_FE-B#12": [
+    "hamming-distance",
+    "string-processing"
+  ],
+  "2025A_FE-B#13": [
+    "maximum-subarray"
+  ],
+  "2025A_FE-B#14": [
+    "taylor-series"
+  ],
+  "2025A_FE-B#15": [
+    "vector-similarity"
+  ],
+  "2025A_FE-B#16": [
+    "probability"
+  ],
+  "2025A_FE-B#17": [
+    "social-engineering",
+    "footprinting"
+  ],
+  "2025A_FE-B#18": [
+    "public-key-cryptography"
+  ],
+  "2025A_FE-B#19": [
+    "information-leakage",
+    "file-permissions"
+  ],
+  "2025A_FE-B#2": [
+    "divisor-calculation"
+  ],
+  "2025A_FE-B#20": [
+    "credential-stuffing",
+    "multi-factor-authentication"
+  ],
+  "2025A_FE-B#3": [
+    "euclidean-algorithm"
+  ],
+  "2025A_FE-B#4": [
+    "number-conversion",
+    "digit-manipulation"
+  ],
+  "2025A_FE-B#5": [
+    "arithmetic-expression-evaluation"
+  ],
+  "2025A_FE-B#6": [
+    "gray-code",
+    "bitwise-operations"
+  ],
+  "2025A_FE-B#7": [
+    "binary-search"
+  ],
+  "2025A_FE-B#8": [
+    "string-processing"
+  ],
+  "2025A_FE-B#9": [
+    "binary-tree",
+    "recursion"
+  ],
   "2025B_FE-A#1": [
     "ieee-754",
     "floating-point"
@@ -3853,6 +4437,80 @@
   "2025B_FE-A#9": [
     "disk-access-time"
   ],
+  "2025B_FE-B#1": [
+    "array-indexing",
+    "modulo-arithmetic"
+  ],
+  "2025B_FE-B#10": [
+    "linked-list"
+  ],
+  "2025B_FE-B#11": [
+    "bubble-sort"
+  ],
+  "2025B_FE-B#12": [
+    "string-matching",
+    "string-processing"
+  ],
+  "2025B_FE-B#13": [
+    "binary-search-tree"
+  ],
+  "2025B_FE-B#14": [
+    "array-indexing",
+    "matrix-operations"
+  ],
+  "2025B_FE-B#15": [
+    "text-mining",
+    "statistics-calculation"
+  ],
+  "2025B_FE-B#16": [
+    "set-theory",
+    "vector-similarity"
+  ],
+  "2025B_FE-B#17": [
+    "backup-methods",
+    "access-control"
+  ],
+  "2025B_FE-B#18": [
+    "patch-management",
+    "availability-management"
+  ],
+  "2025B_FE-B#19": [
+    "encryption-in-transit",
+    "access-control"
+  ],
+  "2025B_FE-B#2": [
+    "statistics-calculation",
+    "array-indexing"
+  ],
+  "2025B_FE-B#20": [
+    "information-leakage",
+    "secrets-management"
+  ],
+  "2025B_FE-B#3": [
+    "subarray-sum"
+  ],
+  "2025B_FE-B#4": [
+    "digit-manipulation"
+  ],
+  "2025B_FE-B#5": [
+    "prime-numbers"
+  ],
+  "2025B_FE-B#6": [
+    "inheritance",
+    "oop-concepts"
+  ],
+  "2025B_FE-B#7": [
+    "linked-list",
+    "recursion"
+  ],
+  "2025B_FE-B#8": [
+    "stack",
+    "stack-operations"
+  ],
+  "2025B_FE-B#9": [
+    "graph-traversal",
+    "adjacency-matrix"
+  ],
   "2026A_FE-A#1": [
     "prefix-notation"
   ],
@@ -4032,5 +4690,73 @@
   ],
   "2026A_FE-A#9": [
     "cpu-registers"
+  ],
+  "2026A_FE-B#1": [
+    "program-trace",
+    "array-indexing"
+  ],
+  "2026A_FE-B#10": [
+    "linked-list"
+  ],
+  "2026A_FE-B#11": [
+    "counting-sort"
+  ],
+  "2026A_FE-B#12": [
+    "string-processing"
+  ],
+  "2026A_FE-B#13": [
+    "string-processing",
+    "string-matching"
+  ],
+  "2026A_FE-B#14": [
+    "statistics-calculation"
+  ],
+  "2026A_FE-B#15": [
+    "text-mining"
+  ],
+  "2026A_FE-B#16": [
+    "bitwise-operations",
+    "character-encoding"
+  ],
+  "2026A_FE-B#17": [
+    "password-attack"
+  ],
+  "2026A_FE-B#18": [
+    "access-control",
+    "cloud-computing"
+  ],
+  "2026A_FE-B#19": [
+    "sql-injection"
+  ],
+  "2026A_FE-B#2": [
+    "conditional-branching"
+  ],
+  "2026A_FE-B#20": [
+    "secrets-management"
+  ],
+  "2026A_FE-B#3": [
+    "vector-similarity"
+  ],
+  "2026A_FE-B#4": [
+    "digit-manipulation",
+    "modulo-arithmetic"
+  ],
+  "2026A_FE-B#5": [
+    "program-trace"
+  ],
+  "2026A_FE-B#6": [
+    "quadratic-equation"
+  ],
+  "2026A_FE-B#7": [
+    "recursion",
+    "linear-search"
+  ],
+  "2026A_FE-B#8": [
+    "queue",
+    "circular-queue"
+  ],
+  "2026A_FE-B#9": [
+    "binary-tree",
+    "recursion"
   ]
 }
