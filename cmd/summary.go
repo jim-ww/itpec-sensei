@@ -59,6 +59,9 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	fmt.Println("\nActivity (last 12 weeks):")
 	termui.PrintHeatmap(summary.Heatmap, 12)
 
+	fmt.Println("\nAccuracy bars below: bar and % are correct \u00f7 answered; (x/y) is correct/answered.")
+	fmt.Println("Counts are attempts \u2014 a question answered twice counts twice.")
+
 	fmt.Println("\nPer-topic accuracy:")
 	printTopicBarsByPart(topicStats, amTopics, pmTopics, otherTopics)
 
