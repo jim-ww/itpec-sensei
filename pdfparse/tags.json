@@ -3852,5 +3852,185 @@
   ],
   "2025B_FE-A#9": [
     "disk-access-time"
+  ],
+  "2026A_FE-A#1": [
+    "prefix-notation"
+  ],
+  "2026A_FE-A#10": [
+    "cache-memory"
+  ],
+  "2026A_FE-A#11": [
+    "data-transfer-rate-calculation"
+  ],
+  "2026A_FE-A#12": [
+    "raid"
+  ],
+  "2026A_FE-A#13": [
+    "capacity-planning"
+  ],
+  "2026A_FE-A#14": [
+    "cpu-utilization-calculation"
+  ],
+  "2026A_FE-A#15": [
+    "round-robin-scheduling"
+  ],
+  "2026A_FE-A#16": [
+    "linker"
+  ],
+  "2026A_FE-A#17": [
+    "logic-circuit"
+  ],
+  "2026A_FE-A#18": [
+    "check-digit-calculation"
+  ],
+  "2026A_FE-A#19": [
+    "relational-model"
+  ],
+  "2026A_FE-A#2": [
+    "number-conversion"
+  ],
+  "2026A_FE-A#20": [
+    "database-normalization"
+  ],
+  "2026A_FE-A#21": [
+    "functional-dependency"
+  ],
+  "2026A_FE-A#22": [
+    "sql-like"
+  ],
+  "2026A_FE-A#23": [
+    "transaction-log"
+  ],
+  "2026A_FE-A#24": [
+    "nat"
+  ],
+  "2026A_FE-A#25": [
+    "flow-control"
+  ],
+  "2026A_FE-A#26": [
+    "dns"
+  ],
+  "2026A_FE-A#27": [
+    "lte"
+  ],
+  "2026A_FE-A#28": [
+    "multi-factor-authentication"
+  ],
+  "2026A_FE-A#29": [
+    "information-security-properties"
+  ],
+  "2026A_FE-A#3": [
+    "queuing-theory"
+  ],
+  "2026A_FE-A#30": [
+    "trojan-horse"
+  ],
+  "2026A_FE-A#31": [
+    "ransomware"
+  ],
+  "2026A_FE-A#32": [
+    "risk-treatment"
+  ],
+  "2026A_FE-A#33": [
+    "csirt"
+  ],
+  "2026A_FE-A#34": [
+    "sql-injection"
+  ],
+  "2026A_FE-A#35": [
+    "use-case-diagram"
+  ],
+  "2026A_FE-A#36": [
+    "adapter-pattern"
+  ],
+  "2026A_FE-A#37": [
+    "encapsulation"
+  ],
+  "2026A_FE-A#38": [
+    "software-maintenance"
+  ],
+  "2026A_FE-A#39": [
+    "agile-development"
+  ],
+  "2026A_FE-A#4": [
+    "regular-expression"
+  ],
+  "2026A_FE-A#40": [
+    "cmmi"
+  ],
+  "2026A_FE-A#41": [
+    "scope-management"
+  ],
+  "2026A_FE-A#42": [
+    "function-point-method"
+  ],
+  "2026A_FE-A#43": [
+    "mission-critical-system"
+  ],
+  "2026A_FE-A#44": [
+    "trend-analysis"
+  ],
+  "2026A_FE-A#45": [
+    "system-audit"
+  ],
+  "2026A_FE-A#46": [
+    "bpr"
+  ],
+  "2026A_FE-A#47": [
+    "in-basket-training"
+  ],
+  "2026A_FE-A#48": [
+    "rfp"
+  ],
+  "2026A_FE-A#49": [
+    "synergy-effect"
+  ],
+  "2026A_FE-A#5": [
+    "postfix-expression"
+  ],
+  "2026A_FE-A#50": [
+    "franchising"
+  ],
+  "2026A_FE-A#51": [
+    "balanced-scorecard"
+  ],
+  "2026A_FE-A#52": [
+    "cost-comparison-calculation"
+  ],
+  "2026A_FE-A#53": [
+    "smart-grid"
+  ],
+  "2026A_FE-A#54": [
+    "machine-learning"
+  ],
+  "2026A_FE-A#55": [
+    "deep-learning"
+  ],
+  "2026A_FE-A#56": [
+    "total-quality-management"
+  ],
+  "2026A_FE-A#57": [
+    "work-sharing"
+  ],
+  "2026A_FE-A#58": [
+    "monte-carlo-analysis"
+  ],
+  "2026A_FE-A#59": [
+    "break-even-calculation"
+  ],
+  "2026A_FE-A#6": [
+    "binary-search-tree"
+  ],
+  "2026A_FE-A#60": [
+    "iso-standards"
+  ],
+  "2026A_FE-A#7": [
+    "euclidean-algorithm"
+  ],
+  "2026A_FE-A#8": [
+    "oop-concepts"
+  ],
+  "2026A_FE-A#9": [
+    "cpu-registers"
   ]
 }

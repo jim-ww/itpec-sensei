@@ -1,0 +1,870 @@
+{
+  "examId": "2026S_FE-A",
+  "source": "2026S_FE-A_Questions.pdf",
+  "questionCount": 60,
+  "questions": [
+    {
+      "globalId": "2026S_FE-A#1",
+      "number": 1,
+      "stem": "Which of the following is the prefix notation for the infix expression ( ( a − b ) / ( c + d ) ) ^ e . Here, the symbols “+,” “−,” “/,” and “^” represent addition, subtraction, division, and exponentiation operators, respectively.",
+      "options": {
+        "a": "^ e / + dc − ba",
+        "b": "^ − ab / + cde",
+        "c": "^ / − ab + cde",
+        "d": "^ e / − ab + cd"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#2",
+      "number": 2,
+      "stem": "What is the decimal equivalent value of the octal number 1234.2?",
+      "options": {
+        "a": "27.0",
+        "b": "668.25",
+        "c": "1542.5",
+        "d": "5346.0"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#3",
+      "number": 3,
+      "stem": "Which of the following is the ratio of the mean arrival rate to the mean service rate in queuing theory?",
+      "options": {
+        "a": "Utilization",
+        "b": "Average inter-arrival time",
+        "c": "Average service time",
+        "d": "Average retention number"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#4",
+      "number": 4,
+      "stem": "In regular expressions (regex), which of the following is the string that correctly matches the pattern ^\\d{2,4}-\\d+-\\d{3,4}$ ? Here, “\\d” represents a decimal digit 0-9, the “+” symbol indicates one or more repetitions, and the “$” symbol denotes the line's end.",
+      "options": {
+        "a": "123-456-12",
+        "b": "1-234-5678",
+        "c": "123-456-7890",
+        "d": "12345-678-910"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#5",
+      "number": 5,
+      "stem": "Which of the following is the postfix notation for the expression a + ( b × c ) + ( d × e ) ?",
+      "options": {
+        "a": "a + bc × de + ×",
+        "b": "abc × + de + ×",
+        "c": "abc × + de × +",
+        "d": "abc + × de × +"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#6",
+      "number": 6,
+      "stem": "In the binary search tree below, when a new node of value 11 is inserted, where will this insertion be made? 14 7 16 3 12 20 10 13 18 23",
+      "options": {
+        "a": "Left child of 16",
+        "b": "Left child of 23",
+        "c": "Right child of 3",
+        "d": "Right child of 10"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "diagram",
+        "table"
+      ]
+    },
+    {
+      "globalId": "2026S_FE-A#7",
+      "number": 7,
+      "stem": "For integers x and y (x > y ≥ 0), a function F(x, y) is defined as below: x (when y = 0) F(x, y) =   F ( y, x mod y) (when y > 0) What is the value F(231, 15)? Here, “x mod y” represents the remainder after division of x by y.",
+      "options": {
+        "a": "2",
+        "b": "3",
+        "c": "5",
+        "d": "7"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "diagram",
+        "table"
+      ]
+    },
+    {
+      "globalId": "2026S_FE-A#8",
+      "number": 8,
+      "stem": "Which of the following is the appropriate description of constructors in Object-Oriented Programming (OOP)?",
+      "options": {
+        "a": "Constructors are invoked only after an object has been fully instantiated.",
+        "b": "In class-based OOP, constructors do not play any role in object creation or initialization.",
+        "c": "Constructors are responsible for initializing objects in class-based OOP.",
+        "d": "Constructors are inherited by subclasses exactly like regular methods in all class-based OOP languages."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#9",
+      "number": 9,
+      "stem": "The figure shows the storage sequence of instructions fetched by a processor. Which of the following corresponds to a? Processor Main Instruction memory a decoder",
+      "options": {
+        "a": "Accumulator",
+        "b": "Data cache",
+        "c": "Instruction register",
+        "d": "Program register (program counter)"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "table"
+      ]
+    },
+    {
+      "globalId": "2026S_FE-A#10",
+      "number": 10,
+      "stem": "Which of the following is an appropriate CPU operation associated with cache memory?",
+      "options": {
+        "a": "When a cache hit occurs, the CPU fetches data from ROM.",
+        "b": "When a cache hit occurs, the CPU fetches data from the main memory.",
+        "c": "When a cache miss occurs, the CPU fetches data from the cache memory.",
+        "d": "When a cache miss occurs, the CPU fetches data from the main memory."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#11",
+      "number": 11,
+      "stem": "What is the theoretical maximum data transfer rate in MB/s for the external bus of a 64- bit microprocessor that uses a 64-bit external data bus driven by a 64 MHz input clock? Here, it takes 4 input clock cycles to complete 1 bus cycle. a ) 12.8",
+      "options": {
+        "b": "128",
+        "c": "512",
+        "d": "1280"
+      },
+      "stemVisual": true,
+      "answersVisual": true,
+      "visualKind": [
+        "table"
+      ]
+    },
+    {
+      "globalId": "2026S_FE-A#12",
+      "number": 12,
+      "stem": "Which of the following is the RAID level that can maximize reliability and fault tolerance for a NAS device equipped with two hard disk drives of identical capacity?",
+      "options": {
+        "a": "RAID 0",
+        "b": "RAID 1",
+        "c": "RAID 5",
+        "d": "RAID 6"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#13",
+      "number": 13,
+      "stem": "The operating status of a system is being continuously monitored. When a new task is applied to the system after several years of operation, which of the following is an appropriate sequence of work items in capacity planning? [Work items in capacity planning] (",
+      "options": {
+        "i": ", (ii)",
+        "a": "(iii), (ii), (iv), (",
+        "b": "(iii), (iv), (ii), (",
+        "c": "(iv), (ii), (",
+        "d": "(iv), (iii), ("
+      },
+      "stemVisual": false,
+      "answersVisual": true,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#14",
+      "number": 14,
+      "stem": "Which of the following is the CPU utilization in percentage rounded to a decimal number when three (3) jobs with 30% average I/O (Input/Output) wait time are running on a single CPU? Here, I/O wait time refers to the percentage of time a job is waiting for its I/O operation to complete.",
+      "options": {
+        "a": "10",
+        "b": "34",
+        "c": "90",
+        "d": "97"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#15",
+      "number": 15,
+      "stem": "There are four processes, namely, P1, P2, P3, and P4, and their corresponding CPU- execution times are shown in the table below. All four (4) processes arrive at time 0, in the given order, and waiting time is the time a process waits before it gets its time slice for execution. Time slice is 5 ms. Which of the following is the average waiting time in milliseconds for the processes to be executed in Round Robin? Process CPU-execution time in milliseconds P1 5 P2 13 P3 4 P4 8",
+      "options": {
+        "a": "7.5",
+        "b": "10",
+        "c": "11.5",
+        "d": "19"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "diagram",
+        "table"
+      ]
+    },
+    {
+      "globalId": "2026S_FE-A#16",
+      "number": 16,
+      "stem": "Which of the following is a program that combines the separately compiled modules of a program into a form suitable for execution in C language?",
+      "options": {
+        "a": "Assembler",
+        "b": "Compiler",
+        "c": "Interpreter",
+        "d": "Linker"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#17",
+      "number": 17,
+      "stem": "Which of the following is the appropriate circuit with two (2) inputs and one (1) output where the output X is 0 only when the two (2) inputs A and B are both 1? A X B",
+      "options": {
+        "a": "AND circuit",
+        "b": "NAND circuit",
+        "c": "OR circuit",
+        "d": "XOR circuit"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "diagram"
+      ]
+    },
+    {
+      "globalId": "2026S_FE-A#18",
+      "number": 18,
+      "stem": "For a given decimal data, the check digit is calculated using the method below and appended to the original data. When the given data is 7394, what is the result? Here, the weight is 1234 and the base number is 11. (1) For each digit of the data, calculate the product with the digit at the same digit position of the weight and sum these products. (2) Calculate the remainder after dividing the total sum by the base number. (3) Subtract the remainder from the base number and let the last digit of the result be the check digit.",
+      "options": {
+        "a": "73940",
+        "b": "73941",
+        "c": "73944",
+        "d": "73947"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#19",
+      "number": 19,
+      "stem": "Which of the following is an appropriate description of the mapping between a relational model and relational database in implementation?",
+      "options": {
+        "a": "A domain is mapped to a character type or a character string type.",
+        "b": "A relation is mapped to a table.",
+        "c": "Attributes and columns are ordered from left to right.",
+        "d": "Neither tuples nor rows have duplicates."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#20",
+      "number": 20,
+      "stem": "In database normalization, which of the following is the most appropriate description of a table in the third normal form? Here, 2NF stands for the second normal form and 3NF stands for the third normal form.",
+      "options": {
+        "a": "A table is in the 3NF if it is in the 2NF and no candidate key exists in the table.",
+        "b": "A table is in the 3NF if it is in the 2NF and no partial dependency exists in the table.",
+        "c": "A table is in the 3NF if it is in the 2NF and no repeating group exists in the table",
+        "d": "A table is in the 3NF if it is in the 2NF and no transitive dependency exists in the table."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#21",
+      "number": 21,
+      "stem": "There is a relation schema A = (P, Q, R, S, T, Y) with functional dependencies below: • P→Q • QR → S • T→R • S→P Which of the following is the candidate keys of A?",
+      "options": {
+        "a": "PT, QT",
+        "b": "PT, QT, ST",
+        "c": "PTY, QTY, QRY",
+        "d": "PTY, QTY, STY"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "table"
+      ]
+    },
+    {
+      "globalId": "2026S_FE-A#22",
+      "number": 22,
+      "stem": "A student’s ID, name, and class ID are recorded in the Student table. Which of the following is the SQL statement that returns records of all students whose names start with A?",
+      "options": {
+        "a": "SELECT * FROM Student WHERE name LIKE ’%A’;",
+        "b": "SELECT * FROM Student WHERE name LIKE ‘%A_’;",
+        "c": "SELECT * FROM Student WHERE name LIKE ‘A_’;",
+        "d": "SELECT * FROM Student WHERE name LIKE ‘A%’;"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#23",
+      "number": 23,
+      "stem": "Which of the following is an appropriate explanation of a log file in DBMS?",
+      "options": {
+        "a": "A copy of the same data is written to another disk or the database of another site at all times to immediately recover the system even in the case of disk failure.",
+        "b": "The contents of the database are copied on a disk-by-disk basis to recover the database in case of disk failure.",
+        "c": "The data updated in the main memory is written to a disk to reduce the recovery processing time of the database when the system goes down.",
+        "d": "The values before and after the update of data are written, and used to perform database recovery."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#24",
+      "number": 24,
+      "stem": "In IPv4, which of the following is a description concerning the NAT function of a router that connects some computers to the Internet?",
+      "options": {
+        "a": "It caches the Internet access to speed up the connections when revisiting the same websites.",
+        "b": "It converts between private and global IP addresses.",
+        "c": "It inspects the IP packets during transmission to detect possible attacks and intrusions from the Internet.",
+        "d": "It only passes the IP packets intended for specific terminals."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#25",
+      "number": 25,
+      "stem": "Which of the following is a data link layer function that enables a receiver to control the amount of data a sender transmits?",
+      "options": {
+        "a": "Congestion control",
+        "b": "Error control",
+        "c": "Flow control",
+        "d": "Media access control"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#26",
+      "number": 26,
+      "stem": "Which of the following is a role played by a DNS in a TCP/IP network?",
+      "options": {
+        "a": "It assigns an unused IP address from the pool of addresses in response to a request from a PC or a printer.",
+        "b": "It associates domain or host names with IP addresses.",
+        "c": "It converts private IP addresses used within a company into global IP addresses and enables access to the Internet.",
+        "d": "It enables a program in a server to be called only by its name without being aware of the IP address of the server."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#27",
+      "number": 27,
+      "stem": "In telecommunication, which of the following is a standard for wireless broadband communication for mobile devices and data terminals?",
+      "options": {
+        "a": "IEEE 802.11",
+        "b": "LTE",
+        "c": "NFC",
+        "d": "UWB"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#28",
+      "number": 28,
+      "stem": "Which of the following is multi-factor authentication?",
+      "options": {
+        "a": "Authentication by answer to a Security Question and other thing the user knows",
+        "b": "Authentication by fingerprint and other biometrics",
+        "c": "Authentication by password and one-time code generated by a smartphone application",
+        "d": "Authentication by username and password"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#29",
+      "number": 29,
+      "stem": "In the context of information security defined by ISO/IEC 27000, which of the following is the property of accuracy and completeness of information assets?",
+      "options": {
+        "a": "Authentication",
+        "b": "Availability",
+        "c": "Confidentiality",
+        "d": "Integrity"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#30",
+      "number": 30,
+      "stem": "Which of the following is an appropriate description of a Trojan horse?",
+      "options": {
+        "a": "A brute force attack software tool",
+        "b": "A malicious computer program that presents itself as legitimate",
+        "c": "A malicious user that steals private information from a system",
+        "d": "A software tool to decrypt an encrypted password"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#31",
+      "number": 31,
+      "stem": "Which of the following is an example of ransomware?",
+      "options": {
+        "a": "A range of different types of software including adware, spyware, and freeware",
+        "b": "Malicious software blocking access to a victimized computer and demanding money to unblock it",
+        "c": "Software that assigns randomized MAC addresses to PCs to ensure user privacy on the Internet",
+        "d": "Software that generates the random numbers required by computer security application software"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#32",
+      "number": 32,
+      "stem": "Company A, a mobile game developer, is developing a new version of its game with a social media plugin that allows users to post their achievements on social media platforms. However, during beta testing, some users point out that posts from the game can bypass their privacy settings, making them visible to the public. Company A understands the risk and decides not to include the social media plugin in their new version of the game. Which of the following is the risk management strategy that Company A is choosing?",
+      "options": {
+        "a": "Risk acceptance",
+        "b": "Risk avoidance",
+        "c": "Risk mitigation",
+        "d": "Risk sharing"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#33",
+      "number": 33,
+      "stem": "Which of the following is an appropriate explanation of CSIRT?",
+      "options": {
+        "a": "A generic term for an organization that is established within a company, organization, or government agency, receiving reports on information security incidents for investigation and response",
+        "b": "A generic term for people or an organization whose aim is to achieve a religious or political goal by utilizing IT",
+        "c": "An organization that creates technical documents concerning the Internet and investigates standardization issues",
+        "d": "An organization that defines the IP-address allocation policy, operating and monitoring DNS root servers and coordinating DNS management on a global scale"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#34",
+      "number": 34,
+      "stem": "An SQL injection attack caused the SQL statement below to be executed. Which of the following does the SQL statement do? Here, the accounts table contains user account information in each row. SELECT * FROM accounts WHERE username='1' or '1'='1'; DROP TABLE accounts;",
+      "options": {
+        "a": "It creates a new user ‘1’.",
+        "b": "It creates a pop-up box that shows the first username in the “accounts” table.",
+        "c": "It selects all the records in the “accounts” table and deletes the “accounts” table from the database.",
+        "d": "It selects one record from the “accounts” table and drops the rest of the records in the table."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#35",
+      "number": 35,
+      "stem": "Among UML 2.x diagrams (including 2.0 and later versions), which of the following is the most appropriate diagram for providing a graphic overview of the actors involved in a system, the different functions those actors need to perform and how these different functions interact?",
+      "options": {
+        "a": "Activity diagram",
+        "b": "Communication diagram",
+        "c": "Interaction overview diagram",
+        "d": "Use case diagram"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#36",
+      "number": 36,
+      "stem": "Which of the following is a structural design pattern that allows classes with incompatible interfaces to work together?",
+      "options": {
+        "a": "Adapter",
+        "b": "Factory",
+        "c": "Iterator",
+        "d": "Singleton"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#37",
+      "number": 37,
+      "stem": "Which of the following is an appropriate explanation of encapsulation in object orientation?",
+      "options": {
+        "a": "Abstraction and grouping of several objects that have common properties",
+        "b": "Bundling of data and procedures operating on the data as a single object and concealing their implementation inside the object",
+        "c": "Creation of a base class by extracting the properties that are common among classes",
+        "d": "Inheritance of the properties of a base class by a subclass"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#38",
+      "number": 38,
+      "stem": "Which of the following is an appropriate category of system maintenance performed for the purpose of modifying the system to cope with changes in the software environment (e.g. DBMS, Operating system)?",
+      "options": {
+        "a": "Adaptive maintenance",
+        "b": "Corrective maintenance",
+        "c": "Perfective maintenance",
+        "d": "Preventive maintenance"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#39",
+      "number": 39,
+      "stem": "Which of the following is a software development model for a small, and cross- functional team to develop a new social shopping platform, including creating user profiles, following friends, sharing products, and personalizing recommendation? Here, this platform constantly evolves, so frequent user feedback on all modules is expected.",
+      "options": {
+        "a": "Agile model",
+        "b": "Prototyping model",
+        "c": "Spiral model",
+        "d": "Waterfall model"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#40",
+      "number": 40,
+      "stem": "According to the Capability Maturity Model Integration, which is the final stage and has the highest level of maturity?",
+      "options": {
+        "a": "Defined",
+        "b": "Managed",
+        "c": "Optimizing",
+        "d": "Quantitatively managed"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#41",
+      "number": 41,
+      "stem": "In project management, which of the following is the subject group with Purpose 1 and Purpose 2? Purpose 1: To clarify the objectives, deliverables, requirements, and boundaries of the project Purpose 2: To maximize positive impact and minimize negative impact to the project occurring as a result of the changes in project objectives and deliverables",
+      "options": {
+        "a": "Communication",
+        "b": "Procurement",
+        "c": "Risk",
+        "d": "Scope"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#42",
+      "number": 42,
+      "stem": "The functional size of a new system was estimated to be 500 function points (FPs). Apart from development, the project requires 10 person-months in total for installation of the system and education of developers. Additionally project management requires 10% of the total person-months of development, installation, and education. How many person-months are required in total for this project? Here, the productivity in development is 10 FPs per person-month.",
+      "options": {
+        "a": "51",
+        "b": "60",
+        "c": "65",
+        "d": "66"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#43",
+      "number": 43,
+      "stem": "Which of the following is an appropriate meaning of a mission-critical system?",
+      "options": {
+        "a": "As with an operating system, it is an indispensable system necessary for operating a business system.",
+        "b": "It is a system that has a significant impact on corporate activities and society when a failure occurs.",
+        "c": "It is a system that is first installed on a trial basis, and if successful, a full-scale installation is implemented.",
+        "d": "It is a system with operating performance close to the limit."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#44",
+      "number": 44,
+      "stem": "As for the activities in capacity management to estimate a service’s capacity, capability, and performance, which of the following is trend analysis?",
+      "options": {
+        "a": "Creating a model that accurately reflects the current performance, as the first phase of modeling",
+        "b": "Generating simulated transactions and predicting the response time and throughput of a service",
+        "c": "Understanding the chronological usage of a specific resource and predicting usage changes in the future",
+        "d": "Using mathematical techniques, such as queueing theory, and predicting the response time and throughput of a service"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#45",
+      "number": 45,
+      "stem": "In an information security audit, which of the following is a check item for confirming availability?",
+      "options": {
+        "a": "Appropriate performance of error checking for data entry",
+        "b": "Database encryption",
+        "c": "Managing and maintaining the level of SLA that defines downtime",
+        "d": "Prohibiting the removal of external storage media from the company without permission"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#46",
+      "number": 46,
+      "stem": "Which of the following is an appropriate description of Business Process Reengineering (BPR)?",
+      "options": {
+        "a": "A management practice used to provide the overall governance of an organization in a business process environment to improve agility and operational performance",
+        "b": "A management strategy used to automate key business processes to help saving time and promote efficiency, ultimately reducing costs to enhance the value of an organization",
+        "c": "A management system used in marketing and business to automate sales activities, such as contact management, order taking and fulfillment, information sharing, inventory monitoring, and sales forecast analysis",
+        "d": "A management technique used to redesign and restructure value-creating processes in an organization to gain significant benefits in productivity, profitability, service, and quality through maximizing the potential of individuals and teams"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#47",
+      "number": 47,
+      "stem": "Which of the following is a method of training in which trainees handle multiple simulated tasks within a set time limit, such as editing a piece of written correspondence, creating purchase orders, and completing travel expense reports?",
+      "options": {
+        "a": "Case study",
+        "b": "Debate",
+        "c": "In-basket",
+        "d": "Role-playing"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#48",
+      "number": 48,
+      "stem": "When an information system is procured through the steps shown in the figure below, which of the following is a word or phrase that should be inserted in the blank B? The orderer indicates the purpose of the systemization and the details A of the business to a vendor, and requests provision of information. The orderer indicates the system that is the target of the procurement B and conditions of the procurement to a vendor, and requests submission of a proposal document. The orderer determines a procurement source on the basis of the C proposal document and capabilities of the vendor. The orderer and the procurement source mutually confirm their roles D and the assignment of responsibilities on a document.",
+      "options": {
+        "a": "Concluding a contract",
+        "b": "RFI",
+        "c": "RFP",
+        "d": "Selecting a provider"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#49",
+      "number": 49,
+      "stem": "Company A (a software company) acquires Company B (a data analytics company). After the acquisition, the resulting company implements the following: • Cross-sells Company A’s software tools to company B’s customers to boost revenue. • Integrates Company B’s algorithms into Company A’s products to enhance functionality. • Cuts redundant office leases to save $3 million annually. Which of the following is the phenomenon that creates greater value than the sum of what each company could have achieved independently?",
+      "options": {
+        "a": "Horizontal integration",
+        "b": "Market penetration",
+        "c": "Synergy effect",
+        "d": "Vertical integration"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "table"
+      ]
+    },
+    {
+      "globalId": "2026S_FE-A#50",
+      "number": 50,
+      "stem": "A company expands into new markets by allowing independent business owners to operate under its brand name and quality standards including store management obligations. These local business owners pay royalties for using the brand name and getting business support from the company while investing in and managing their own stores. From a marketing strategy perspective, which of the following describes this arrangement?",
+      "options": {
+        "a": "Direct distribution",
+        "b": "Franchising",
+        "c": "Licensing",
+        "d": "Wholesaling"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#51",
+      "number": 51,
+      "stem": "Which of the following is an example of the strategic target and key performance indicator from the viewpoint of internal business processes in a Balanced Scorecard (BSC)?",
+      "options": {
+        "a": "Since establishing a continuing relationship with the main customers is the target, the number of complaints is the indicator.",
+        "b": "Since improvement in manufacturing productivity of the product is the target, a reduction in the number of days in manufacturing is the indicator.",
+        "c": "Since improvement in product development capability is the target, time for classroom training on product development areas is the indicator.",
+        "d": "Since sustainable growth is the target, backlog of orders is the indicator."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#52",
+      "number": 52,
+      "stem": "When trial production is performed for components to be loaded into electrical appliances, which of the following is the least expensive development method? Here, the construction time of each process is six (6) months during the creation process, three (3) months during the modification process, and two (2) months during the evaluation process. The cost per one (1) person-month is 6,000 dollars during the creation process and 10,000 dollars for each modification and evaluation process. Costs other than the purchasing, outsourcing, and person-month are not considered. Purchase Outsourci Number of persons per month (persons) Development cost ng cost Creation Modification Evaluation method (dollars) (dollars) process process process Purchasing samples",
+      "options": {
+        "a": "200,000 0 0 4 1 and modifying them in-house Outsourcing in",
+        "b": "0 350,000 0 0 0 batches Modifying in-",
+        "c": "0 0 0 10 3 house assets Creating new",
+        "d": "products in- 0 0 10 0 2 house"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "table"
+      ]
+    },
+    {
+      "globalId": "2026S_FE-A#53",
+      "number": 53,
+      "stem": "Which of the following is an explanation of a smart grid?",
+      "options": {
+        "a": "A system that aims to utilize recyclable energy, supply stable electric power, and optimise demand adjustment through integrated control of power generation and power consumption on the basis of communication and information-processing technology",
+        "b": "A system that can provide ideal health advice to each individual by performing analysis on the basis of similar case reports such as the results of health examinations and medication use",
+        "c": "A system that can search for information on restaurants and entertainment, send and receive traffic information, and communicate the current position at the time of an emergency by using information-processing equipment installed in vehicles",
+        "d": "A system that supports varied work styles by enabling mutual communication between workers with varied working styles, such as home-based employees and senior workers"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#54",
+      "number": 54,
+      "stem": "Which of the following is an appropriate example of utilizing machine learning at a production site?",
+      "options": {
+        "a": "Causes of defect occurrence in a factory are decomposed and arranged in a tree shape for analysts to statistically investigate the cause and solution.",
+        "b": "Instead of programming the working method for the production robot in the factory, the robot itself learns, thus improving work efficiency.",
+        "c": "Production equipment in a factory is connected through high-speed communication so that the host computer can be controlled in real time.",
+        "d": "Productivity of employees in the factory improves each time the cumulative production volume doubles, and the unit cost reduces at a fixed percentage."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#55",
+      "number": 55,
+      "stem": "Which of the following is a case using deep learning in order to improve the performance of an in-car device?",
+      "options": {
+        "a": "An accelerometer detects the vehicle colliding against a wall and causes the air bag to inflate, thus protecting the passenger from injury.",
+        "b": "By acquiring and processing numerous images, the driver assistance system can more reliably distinguish between a pedestrian and a vehicle.",
+        "c": "By installing equipment that automatically performs idling stops, the fuel efficiency improves compared to that of a vehicle operated by a very experienced driver.",
+        "d": "The navigation system updates the software via a mobile phone line and refreshes the map."
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#56",
+      "number": 56,
+      "stem": "Which of the following is part of total quality management?",
+      "options": {
+        "a": "Designing products and services that meet or exceed customers’ expectations",
+        "b": "Focusing on the appointment of staff with long-term work experience in a similar environment",
+        "c": "Prioritizing central decisions rather than empowerment to ensure the quality of products and services",
+        "d": "Promoting the capability of each department to work independently in a competitive manner"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#57",
+      "number": 57,
+      "stem": "Which of the following can secure employment and create employment opportunities across an entire society by shortening work hours per employee?",
+      "options": {
+        "a": "Cafeteria plan",
+        "b": "Free-agent system",
+        "c": "Work sharing",
+        "d": "Work-life balance"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#58",
+      "number": 58,
+      "stem": "A factory manager is planning the costs for the next two years. Instead of using a single estimate, the manager runs thousands of simulations where material prices, customer demand, and labor costs vary randomly within realistic ranges. This creates a probability distribution of possible costs, helping in risk planning and setting contingency budgets. Which of the following is an analytical method that the manager is using?",
+      "options": {
+        "a": "Linear Programming",
+        "b": "Monte Carlo Analysis",
+        "c": "Scenario Analysis",
+        "d": "Sensitivity Analysis"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    },
+    {
+      "globalId": "2026S_FE-A#59",
+      "number": 59,
+      "stem": "When a company wants to earn a profit of $42,000, which of following is the number of units that the company must sell under the conditions shown in the table below? Unit: dollar Selling price per unit 17 Fixed costs General and administrative expense 130,000 Interest expense 10,000 Variable costs per unit General and administrative expense 3 Selling expense 4",
+      "options": {
+        "a": "14,000",
+        "b": "18,200",
+        "c": "26,000",
+        "d": "26,200"
+      },
+      "stemVisual": true,
+      "answersVisual": false,
+      "visualKind": [
+        "table"
+      ]
+    },
+    {
+      "globalId": "2026S_FE-A#60",
+      "number": 60,
+      "stem": "In developing new products that are expected to be employed by government agencies of WTO member countries, which of the following are the appropriate standards to be applied?",
+      "options": {
+        "a": "ANSI standards",
+        "b": "BSI standards",
+        "c": "FCC standards",
+        "d": "ISO standards"
+      },
+      "stemVisual": false,
+      "answersVisual": false,
+      "visualKind": []
+    }
+  ]
+}
