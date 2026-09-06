@@ -10,8 +10,8 @@ import (
 )
 
 // runSummary implements the root command's default action:
-// `itpec-sensei [--topic=...] [--tags=...] [--exam=...] [--part=...] [--period=...] [--weakest-tags=N]`.
-func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, period core.Period, weakestTagsLimit int) error {
+// `itpec-sensei [--topic=...] [--tags=...] [--exam=...] [--part=...] [--period=...] [--weakest-tags=N] [--started-exams]`.
+func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, period core.Period, weakestTagsLimit int, startedExamsOnly bool) error {
 	summary, err := c.GetProgressSummary(ctx, scope, period)
 	if err != nil {
 		return fmt.Errorf("get progress summary: %w", err)
@@ -65,8 +65,14 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	fmt.Println("\nPer-topic accuracy:")
 	printTopicBarsByPart(topicStats, amTopics, pmTopics, otherTopics)
 
+	if startedExamsOnly {
+		examStats = core.StartedExams(examStats)
+	}
 	fmt.Println("\nPer-exam coverage: bar and % are distinct questions seen \u00f7 questions in the exam,")
 	fmt.Println("so a question answered twice still counts once. Accuracy follows as text.")
+	if !startedExamsOnly {
+		fmt.Println("Exams you haven't started are listed at 0% \u2014 pass --started-exams to hide them.")
+	}
 	printExamBars(examStats)
 
 	if weakestTagsLimit != 0 {

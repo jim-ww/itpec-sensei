@@ -445,3 +445,15 @@ func (c *Core) GetExam(ctx context.Context, examID string) (*ExamDetail, error) 
 
 	return detail, nil
 }
+
+// StartedExams drops exams with nothing seen yet, for callers that want only
+// the exams already in progress rather than the full bank.
+func StartedExams(stats []ExamStat) []ExamStat {
+	started := make([]ExamStat, 0, len(stats))
+	for _, s := range stats {
+		if s.QuestionsSeen > 0 {
+			started = append(started, s)
+		}
+	}
+	return started
+}

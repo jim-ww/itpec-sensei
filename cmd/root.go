@@ -38,15 +38,17 @@ func NewRootCmd() *cobra.Command {
 	addScopeFlags(root.Flags(), &topic, &examID, &part, &tags, true)
 	period := root.Flags().String("period", "all", "week | month | all")
 	weakestTags := root.Flags().Int("weakest-tags", 10, "how many of your weakest tags to show (by lowest accuracy, min. 3 attempts each); 0 hides this section")
+	startedExams := root.Flags().Bool("started-exams", false, "in the per-exam coverage chart, list only exams you've already seen at least one question from")
 	root.Example = `  itpec-sensei
   itpec-sensei --exam=2025A_FE-A --period=week
-  itpec-sensei --topic="Networks" --tags=cache-memory --weakest-tags=20`
+  itpec-sensei --topic="Networks" --tags=cache-memory --weakest-tags=20
+  itpec-sensei --started-exams`
 	root.RunE = func(cmd *cobra.Command, args []string) error {
 		scope, err := scopeFromFlags(topic, examID, part, tags)
 		if err != nil {
 			return err
 		}
-		return runSummary(cmd.Context(), app.Core, scope, core.Period(*period), *weakestTags)
+		return runSummary(cmd.Context(), app.Core, scope, core.Period(*period), *weakestTags, *startedExams)
 	}
 
 	root.AddCommand(

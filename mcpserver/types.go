@@ -88,12 +88,13 @@ type undoLastAnswerOut struct {
 }
 
 type getProgressSummaryIn struct {
-	Topic       string   `json:"topic,omitempty" jsonschema:"filter by topic; combines with tags/examId/part"`
-	Tags        []string `json:"tags,omitempty" jsonschema:"filter to questions carrying ANY of these tags; combines with topic/examId/part"`
-	ExamID      string   `json:"examId,omitempty" jsonschema:"filter by exam id; combines with topic/tags/part"`
-	Part        string   `json:"part,omitempty" jsonschema:"am | pm; combines with topic/tags/examId"`
-	Period      string   `json:"period,omitempty" jsonschema:"week | month | all, default all"`
-	WeakestTags int      `json:"weakestTags,omitempty" jsonschema:"how many of the weakest tags to include in tagStats (by lowest accuracy, min. 3 attempts each), sorted weakest first; default (or 0) is 10, pass -1 for unlimited"`
+	Topic            string   `json:"topic,omitempty" jsonschema:"filter by topic; combines with tags/examId/part"`
+	Tags             []string `json:"tags,omitempty" jsonschema:"filter to questions carrying ANY of these tags; combines with topic/examId/part"`
+	ExamID           string   `json:"examId,omitempty" jsonschema:"filter by exam id; combines with topic/tags/part"`
+	Part             string   `json:"part,omitempty" jsonschema:"am | pm; combines with topic/tags/examId"`
+	Period           string   `json:"period,omitempty" jsonschema:"week | month | all, default all"`
+	StartedExamsOnly bool     `json:"startedExamsOnly,omitempty" jsonschema:"if true, examStats lists only exams with at least one question seen, instead of every exam in the bank"`
+	WeakestTags      int      `json:"weakestTags,omitempty" jsonschema:"how many of the weakest tags to include in tagStats (by lowest accuracy, min. 3 attempts each), sorted weakest first; default (or 0) is 10, pass -1 for unlimited"`
 }
 
 type partStatOut struct {

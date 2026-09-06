@@ -17,7 +17,7 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_progress_summary",
-		Description: "Return accuracy/streak/review-queue plus per-part (AM/PM), per-topic, and per-exam breakdowns, so the AI can meaningfully reference progress in conversation. AM and PM are never blended into one accuracy/timing number since they test very different material. Per-exam rows carry both accuracy (attempt-based) and coverage (distinct questions seen out of the exam's total), and list every exam in scope, including untouched ones.",
+		Description: "Return accuracy/streak/review-queue plus per-part (AM/PM), per-topic, and per-exam breakdowns, so the AI can meaningfully reference progress in conversation. AM and PM are never blended into one accuracy/timing number since they test very different material. Per-exam rows carry both accuracy (attempt-based) and coverage (distinct questions seen out of the exam's total), and list every exam in scope, including untouched ones (pass startedExamsOnly to omit those).",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, in getProgressSummaryIn) (*mcp.CallToolResult, getProgressSummaryOut, error) {
 		scope := core.ScopeFilter{Topic: in.Topic, Tags: in.Tags, ExamID: in.ExamID, Part: in.Part}
 		period := core.Period(cmp.Or(in.Period, "all"))
@@ -32,6 +32,9 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 		examStats, err := c.GetExamStats(ctx, scope)
 		if err != nil {
 			return nil, getProgressSummaryOut{}, err
+		}
+		if in.StartedExamsOnly {
+			examStats = core.StartedExams(examStats)
 		}
 		amTopics, pmTopics, _, err := c.ListTopicsByPart(ctx)
 		if err != nil {

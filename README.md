@@ -40,6 +40,7 @@ On first run, itpec-sensei asks for consent to download the question bank
 
     itpec-sensei
     itpec-sensei --topic "Databases" --period week   # combine --topic/--tags/--exam/--part to narrow the summary
+    itpec-sensei --started-exams                     # hide exams you haven't seen a single question from
 
 Show progress summary: streaks, review-queue count, per-topic accuracy, per-exam coverage (distinct questions seen out of each exam's total) plus its accuracy.
 
