@@ -71,6 +71,33 @@ func TestGetExamStats(t *testing.T) {
 	assert.Equal(t, 1, byExam["2020A_FE-A"].Correct)
 	assert.Equal(t, 2, byExam["2020A_FE-B"].Answered)
 	assert.Equal(t, 0, byExam["2020A_FE-B"].Correct)
+
+	// Coverage counts distinct questions, so pmQ answered twice is still 1/1.
+	assert.Equal(t, 1, byExam["2020A_FE-A"].QuestionsSeen)
+	assert.Equal(t, 2, byExam["2020A_FE-A"].TotalQuestions)
+	assert.InDelta(t, 0.5, byExam["2020A_FE-A"].Coverage, 0.001)
+	assert.Equal(t, 1, byExam["2020A_FE-B"].QuestionsSeen)
+	assert.Equal(t, 1, byExam["2020A_FE-B"].TotalQuestions)
+	assert.InDelta(t, 1.0, byExam["2020A_FE-B"].Coverage, 0.001)
+}
+
+func TestGetExamStatsIncludesUnattemptedExams(t *testing.T) {
+	ctx := context.Background()
+	bank := newTestBank(t)
+	c := core.New(bank, newTestRepo(t))
+
+	stats, err := c.GetExamStats(ctx, core.ScopeFilter{})
+	require.NoError(t, err)
+
+	byExam := map[string]core.ExamStat{}
+	for _, s := range stats {
+		byExam[s.ExamID] = s
+	}
+	require.Len(t, byExam, 2)
+	assert.Equal(t, 0, byExam["2020A_FE-A"].Answered)
+	assert.Equal(t, 0, byExam["2020A_FE-A"].QuestionsSeen)
+	assert.Equal(t, 2, byExam["2020A_FE-A"].TotalQuestions)
+	assert.Zero(t, byExam["2020A_FE-A"].Coverage)
 }
 
 func TestGetProgressSummary(t *testing.T) {

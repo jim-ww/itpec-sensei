@@ -103,11 +103,18 @@ type TagStat struct {
 }
 
 // ExamStat is one row of per-exam aggregate stats, mirroring TopicStat.
+// Answered/Correct count attempts (a question answered twice counts twice),
+// while QuestionsSeen/TotalQuestions describe coverage: how many distinct
+// questions of the exam have been answered at least once, out of how many
+// the exam has in scope.
 type ExamStat struct {
-	ExamID   string  `json:"examId"`
-	Answered int     `json:"answered"`
-	Correct  int     `json:"correct"`
-	Accuracy float64 `json:"accuracy"`
+	ExamID         string  `json:"examId"`
+	Answered       int     `json:"answered"`
+	Correct        int     `json:"correct"`
+	Accuracy       float64 `json:"accuracy"`
+	QuestionsSeen  int     `json:"questionsSeen"`
+	TotalQuestions int     `json:"totalQuestions"`
+	Coverage       float64 `json:"coverage"` // QuestionsSeen / TotalQuestions
 }
 
 // ExamDetail is the readable "get_exam" view: exam metadata plus the user's
@@ -123,6 +130,8 @@ type ExamDetail struct {
 	Answered                 int     `json:"answered"`
 	Correct                  int     `json:"correct"`
 	Accuracy                 float64 `json:"accuracy"`
+	QuestionsSeen            int     `json:"questionsSeen"`       // distinct questions of this exam answered at least once
+	Coverage                 float64 `json:"coverage"`            // QuestionsSeen / TotalQuestions
 	AvgTimeMs                float64 `json:"avgTimeMs,omitempty"` // your own average answer time on this exam's questions
 }
 

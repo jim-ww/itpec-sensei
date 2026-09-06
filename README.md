@@ -10,7 +10,7 @@ assistant (Claude Code, Codex CLI, or any other) to run a practice session throu
 
 - Timed practice sessions with per-question or whole-session limits
 - Review mode (revisit questions you got wrong) and weak-topic-weighted mode
-- Progress tracking: streaks, per-topic/per-exam accuracy, activity heatmap — stored locally
+- Progress tracking: streaks, per-topic accuracy, per-exam coverage, activity heatmap — stored locally
 - MCP server so an AI assistant can run practice sessions with you conversationally
 
 ## Installation
@@ -41,7 +41,7 @@ On first run, itpec-sensei asks for consent to download the question bank
     itpec-sensei
     itpec-sensei --topic "Databases" --period week   # combine --topic/--tags/--exam/--part to narrow the summary
 
-Show progress summary: streaks, review-queue count, per-topic/per-exam accuracy.
+Show progress summary: streaks, review-queue count, per-topic accuracy, per-exam coverage (distinct questions seen out of each exam's total) plus its accuracy.
 
     itpec-sensei practice
     itpec-sensei practice --part am --limit 5   # practice 5 FE questions (Morning part)

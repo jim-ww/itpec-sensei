@@ -49,7 +49,8 @@ func newExamCmd(app *App) *cobra.Command {
 				fmt.Printf("Pacing target:   %ds/question (real exam time pressure)\n", detail.TargetSecondsPerQuestion)
 			}
 			if detail.Answered > 0 {
-				fmt.Printf("Your progress:   %d/%d answered, %.0f%% correct\n", detail.Answered, detail.TotalQuestions, detail.Accuracy*100)
+				fmt.Printf("Your coverage:   %d/%d questions seen (%.0f%%)\n", detail.QuestionsSeen, detail.TotalQuestions, detail.Coverage*100)
+				fmt.Printf("Your accuracy:   %.0f%% correct (%d/%d attempts)\n", detail.Accuracy*100, detail.Correct, detail.Answered)
 				if detail.AvgTimeMs > 0 {
 					verdict := "on pace"
 					if detail.TargetSecondsPerQuestion > 0 && detail.AvgTimeMs/1000 > float64(detail.TargetSecondsPerQuestion) {
@@ -58,7 +59,7 @@ func newExamCmd(app *App) *cobra.Command {
 					fmt.Printf("Your avg time:   %.1fs/question (%s)\n", detail.AvgTimeMs/1000, verdict)
 				}
 			} else {
-				fmt.Println("Your progress:   not attempted yet")
+				fmt.Println("Your coverage:   not attempted yet")
 			}
 			return nil
 		},

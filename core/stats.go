@@ -315,7 +315,11 @@ func WeakestTags(stats []TagStat, limit, minAttempts int) []TagStat {
 	return eligible
 }
 
-// GetExamStats returns per-exam answered/correct/accuracy for scope, mirroring GetTopicStats.
+// GetExamStats returns per-exam stats for scope, mirroring GetTopicStats:
+// attempt-based answered/correct/accuracy, plus coverage (distinct questions
+// answered at least once, out of the exam's in-scope question count). Every
+// exam with questions in scope is returned, including ones never attempted
+// (coverage 0), so untouched exams are visible as gaps rather than missing.
 func (c *Core) GetExamStats(ctx context.Context, scope ScopeFilter) ([]ExamStat, error) {
 	ids, err := c.scopeQuestionIDs(scope)
 	if err != nil {
@@ -326,29 +330,62 @@ func (c *Core) GetExamStats(ctx context.Context, scope ScopeFilter) ([]ExamStat,
 		return nil, err
 	}
 
-	type acc struct{ answered, correct int }
+	type acc struct {
+		answered, correct int
+		total             int
+		seen              map[string]struct{}
+	}
 	byExam := make(map[string]*acc)
+	get := func(examID string) *acc {
+		e := byExam[examID]
+		if e == nil {
+			e = &acc{seen: make(map[string]struct{})}
+			byExam[examID] = e
+		}
+		return e
+	}
+
+	// Denominators: the whole bank when unscoped, otherwise only the
+	// questions the scope selected.
+	if ids == nil {
+		for _, examID := range c.Bank.Exams() {
+			get(examID).total = c.Bank.ExamQuestionCount(examID)
+		}
+	} else {
+		for id := range ids {
+			if q := c.Bank.Question(id); q != nil {
+				get(q.ExamID).total++
+			}
+		}
+	}
+
 	for _, a := range rows {
-		examID := "Unknown"
+		examID := "Unknown" // attempt on a question no longer in the bank
 		if q := c.Bank.Question(a.QuestionID); q != nil {
 			examID = q.ExamID
 		}
-		e := byExam[examID]
-		if e == nil {
-			e = &acc{}
-			byExam[examID] = e
-		}
+		e := get(examID)
 		e.answered++
 		if a.Correct {
 			e.correct++
 		}
+		e.seen[a.QuestionID] = struct{}{}
 	}
 
 	var stats []ExamStat
 	for examID, a := range byExam {
-		s := ExamStat{ExamID: examID, Answered: a.answered, Correct: a.correct}
+		s := ExamStat{
+			ExamID:         examID,
+			Answered:       a.answered,
+			Correct:        a.correct,
+			QuestionsSeen:  len(a.seen),
+			TotalQuestions: a.total,
+		}
 		if a.answered > 0 {
 			s.Accuracy = float64(a.correct) / float64(a.answered)
+		}
+		if a.total > 0 {
+			s.Coverage = float64(len(a.seen)) / float64(a.total)
 		}
 		stats = append(stats, s)
 	}
@@ -379,10 +416,15 @@ func (c *Core) GetExam(ctx context.Context, examID string) (*ExamDetail, error) 
 	if err != nil {
 		return nil, err
 	}
-	if len(stats) > 0 {
-		detail.Answered = stats[0].Answered
-		detail.Correct = stats[0].Correct
-		detail.Accuracy = stats[0].Accuracy
+	for _, s := range stats {
+		if s.ExamID != examID {
+			continue
+		}
+		detail.Answered = s.Answered
+		detail.Correct = s.Correct
+		detail.Accuracy = s.Accuracy
+		detail.QuestionsSeen = s.QuestionsSeen
+		detail.Coverage = s.Coverage
 	}
 
 	ids, err := c.scopeQuestionIDs(ScopeFilter{ExamID: examID})

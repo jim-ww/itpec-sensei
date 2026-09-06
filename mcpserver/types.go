@@ -121,10 +121,13 @@ type tagStatOut struct {
 }
 
 type examStatOut struct {
-	ExamID   string  `json:"examId"`
-	Answered int     `json:"answered"`
-	Correct  int     `json:"correct"`
-	Accuracy float64 `json:"accuracy" jsonschema:"correct/answered for this exam — not how much of the exam's question pool you've covered"`
+	ExamID         string  `json:"examId"`
+	Answered       int     `json:"answered" jsonschema:"attempts on this exam's questions — a question answered twice counts twice"`
+	Correct        int     `json:"correct"`
+	Accuracy       float64 `json:"accuracy" jsonschema:"correct/answered for this exam — not how much of the exam's question pool you've covered, see coverage"`
+	QuestionsSeen  int     `json:"questionsSeen" jsonschema:"distinct questions of this exam answered at least once — repeats of the same question count once"`
+	TotalQuestions int     `json:"totalQuestions" jsonschema:"questions this exam has in the current scope; 0 for the Unknown bucket (attempts on questions no longer in the bank)"`
+	Coverage       float64 `json:"coverage" jsonschema:"questionsSeen/totalQuestions — how much of the exam has been worked through; exams never attempted are included with coverage 0"`
 }
 
 type getProgressSummaryOut struct {
@@ -209,9 +212,11 @@ type getExamOut struct {
 	Part            string  `json:"part,omitempty"`
 	DurationMinutes int     `json:"durationMinutes,omitempty"`
 	TotalQuestions  int     `json:"totalQuestions"`
-	Answered        int     `json:"answered"`
+	Answered        int     `json:"answered" jsonschema:"attempts on this exam's questions — a question answered twice counts twice"`
 	Correct         int     `json:"correct"`
-	Accuracy        float64 `json:"accuracy"`
+	Accuracy        float64 `json:"accuracy" jsonschema:"correct/answered — not how much of the exam has been covered, see coverage"`
+	QuestionsSeen   int     `json:"questionsSeen" jsonschema:"distinct questions of this exam answered at least once"`
+	Coverage        float64 `json:"coverage" jsonschema:"questionsSeen/totalQuestions — how much of the exam has been worked through"`
 }
 
 type getSessionsIn struct {

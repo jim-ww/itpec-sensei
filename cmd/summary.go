@@ -65,7 +65,8 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 	fmt.Println("\nPer-topic accuracy:")
 	printTopicBarsByPart(topicStats, amTopics, pmTopics, otherTopics)
 
-	fmt.Println("\nPer-exam accuracy:")
+	fmt.Println("\nPer-exam coverage: bar and % are distinct questions seen \u00f7 questions in the exam,")
+	fmt.Println("so a question answered twice still counts once. Accuracy follows as text.")
 	printExamBars(examStats)
 
 	if weakestTagsLimit != 0 {

@@ -187,6 +187,14 @@ func (b *Bank) ExamInfo(examID string) (ExamInfo, bool) {
 	return info, ok
 }
 
+// ExamQuestionCount returns how many questions the bank holds for examID —
+// the denominator for "how much of this exam have I covered", which is the
+// parsed question set rather than ExamInfo.TotalQuestions (they agree today,
+// but only the parsed ones can actually be answered).
+func (b *Bank) ExamQuestionCount(examID string) int {
+	return len(b.byExam[examID])
+}
+
 // Exams returns all known exam IDs, sorted.
 func (b *Bank) Exams() []string {
 	return b.exams

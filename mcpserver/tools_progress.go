@@ -17,7 +17,7 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_progress_summary",
-		Description: "Return accuracy/streak/review-queue plus per-part (AM/PM), per-topic, and per-exam breakdowns, so the AI can meaningfully reference progress in conversation. AM and PM are never blended into one accuracy/timing number since they test very different material.",
+		Description: "Return accuracy/streak/review-queue plus per-part (AM/PM), per-topic, and per-exam breakdowns, so the AI can meaningfully reference progress in conversation. AM and PM are never blended into one accuracy/timing number since they test very different material. Per-exam rows carry both accuracy (attempt-based) and coverage (distinct questions seen out of the exam's total), and list every exam in scope, including untouched ones.",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, in getProgressSummaryIn) (*mcp.CallToolResult, getProgressSummaryOut, error) {
 		scope := core.ScopeFilter{Topic: in.Topic, Tags: in.Tags, ExamID: in.ExamID, Part: in.Part}
 		period := core.Period(cmp.Or(in.Period, "all"))
@@ -76,6 +76,7 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 		for _, e := range examStats {
 			out.ExamStats = append(out.ExamStats, examStatOut{
 				ExamID: e.ExamID, Answered: e.Answered, Correct: e.Correct, Accuracy: e.Accuracy,
+				QuestionsSeen: e.QuestionsSeen, TotalQuestions: e.TotalQuestions, Coverage: e.Coverage,
 			})
 		}
 		for _, tg := range core.WeakestTags(tagStats, weakestTagsLimit, core.MinTagAttempts) {
@@ -167,7 +168,7 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_exam",
-		Description: "Return readable metadata (name, date, duration, question count) for one exam plus the user's own progress on it.",
+		Description: "Return readable metadata (name, date, duration, question count) for one exam plus the user's own progress on it — both accuracy (attempt-based) and coverage (distinct questions seen out of the exam's total).",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, in getExamIn) (*mcp.CallToolResult, getExamOut, error) {
 		detail, err := c.GetExam(ctx, in.ExamID)
 		if err != nil {
@@ -183,6 +184,8 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 			Answered:        detail.Answered,
 			Correct:         detail.Correct,
 			Accuracy:        detail.Accuracy,
+			QuestionsSeen:   detail.QuestionsSeen,
+			Coverage:        detail.Coverage,
 		}, nil
 	})
 }
