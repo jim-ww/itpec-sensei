@@ -149,16 +149,17 @@ type PartStat struct {
 
 // AttemptRecord is one past attempt, joined with question metadata, for history views.
 type AttemptRecord struct {
-	QuestionID  string    `json:"questionId"`
-	ExamID      string    `json:"examId"`
-	Topic       string    `json:"topic"`
-	Tags        []string  `json:"tags,omitempty"`
-	Answer      string    `json:"answer"`
-	Correct     bool      `json:"correct"`
-	Score       float64   `json:"score"`
-	TimedOut    bool      `json:"timedOut"`
-	TimeTakenMs int       `json:"timeTakenMs,omitempty"`
-	AnsweredAt  time.Time `json:"answeredAt"`
+	QuestionID    string    `json:"questionId"`
+	ExamID        string    `json:"examId"`
+	Topic         string    `json:"topic"`
+	Tags          []string  `json:"tags,omitempty"`
+	Answer        string    `json:"answer"`
+	CorrectAnswer string    `json:"correctAnswer,omitempty"`
+	Correct       bool      `json:"correct"`
+	Score         float64   `json:"score"`
+	TimedOut      bool      `json:"timedOut"`
+	TimeTakenMs   int       `json:"timeTakenMs,omitempty"`
+	AnsweredAt    time.Time `json:"answeredAt"`
 }
 
 // ProgressSummary is the aggregate progress view. Per-part correctness and

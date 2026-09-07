@@ -18,6 +18,7 @@ func newHistoryCmd(app *App) *cobra.Command {
 	var limit int
 	var undo bool
 	var session int64
+	var showCorrect bool
 
 	cmd := &cobra.Command{
 		Use:   "history",
@@ -74,12 +75,20 @@ func newHistoryCmd(app *App) *cobra.Command {
 				if r.TimeTakenMs > 0 {
 					timeTaken = fmt.Sprintf("%.1fs", float64(r.TimeTakenMs)/1000)
 				}
+				answer := r.Answer
+				if showCorrect {
+					answer = fmt.Sprintf("%s (%s)", r.Answer, r.CorrectAnswer)
+				}
 				rows[i] = []string{
 					r.AnsweredAt.Local().Format("2006-01-02 15:04:05"),
-					r.ExamID, r.Topic, strings.Join(r.Tags, ", "), r.Answer, result, timeTaken, r.QuestionID,
+					r.ExamID, r.Topic, strings.Join(r.Tags, ", "), answer, result, timeTaken, r.QuestionID,
 				}
 			}
-			termui.PrintTable([]string{"Answered At", "Exam", "Topic", "Tags", "Answer", "Result", "Time", "Question"}, rows)
+			answerHeader := "Answer"
+			if showCorrect {
+				answerHeader = "Answer (Correct)"
+			}
+			termui.PrintTable([]string{"Answered At", "Exam", "Topic", "Tags", answerHeader, "Result", "Time", "Question"}, rows)
 			fmt.Println("\n(* = answered after the per-question time limit)")
 
 			return nil
@@ -91,5 +100,6 @@ func newHistoryCmd(app *App) *cobra.Command {
 	cmd.Flags().IntVar(&limit, "limit", 20, "max attempts to show (0 = all)")
 	cmd.Flags().BoolVar(&undo, "undo", false, "delete the most recent attempt instead of listing history")
 	cmd.Flags().Int64Var(&session, "session", 0, "with --undo, only consider this session id (default 0 = most recent across all sessions)")
+	cmd.Flags().BoolVar(&showCorrect, "show-correct", false, "show the correct answer letter alongside the given answer")
 	return cmd
 }

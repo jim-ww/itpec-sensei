@@ -34,6 +34,7 @@ func (c *Core) GetHistory(ctx context.Context, scope ScopeFilter, order HistoryO
 			r.ExamID = q.ExamID
 			r.Topic = q.Topic()
 			r.Tags = q.Tags
+			r.CorrectAnswer = AnswerLabel(q)
 		}
 		records[i] = r
 	}
