@@ -16,13 +16,13 @@ import (
 	"github.com/jim-ww/itpec-sensei/core"
 )
 
-// tagsSuffix formats a question's tags, if any, as a trailing ", tag1, tag2"
-// fragment for the question header line — empty string when untagged.
-func tagsSuffix(q *core.Question) string {
+// printTags prints a question's tags, if any. Tags often give the answer away,
+// so they are only shown once the answer has been revealed.
+func printTags(q *core.Question) {
 	if len(q.Tags) == 0 {
-		return ""
+		return
 	}
-	return ", " + strings.Join(q.Tags, ", ")
+	fmt.Printf("Tags: %s\n", strings.Join(q.Tags, ", "))
 }
 
 // executeSession runs the answer loop over ordered. If existingSessionID is 0,
@@ -67,8 +67,8 @@ func executeSession(ctx context.Context, c *core.Core, pf practiceFlags, ordered
 
 questionLoop:
 	for i, q := range ordered {
-		fmt.Printf("\nQuestion %d of %d  (%s, q%d, %s%s)  [%s %s]\n",
-			i+1, len(ordered), q.ExamID, q.ID, q.Topic(), tagsSuffix(q),
+		fmt.Printf("\nQuestion %d of %d  (%s, q%d, %s)  [%s %s]\n",
+			i+1, len(ordered), q.ExamID, q.ID, q.Topic(),
 			color.New(color.FgGreen, color.Bold).Sprintf("%d✓", correct),
 			color.New(color.FgRed, color.Bold).Sprintf("%d✗", answered-correct))
 		killExternalViewer(&lastExternalImage)
@@ -212,6 +212,7 @@ questionLoop:
 		default:
 			color.New(color.FgRed, color.Bold).Printf("✗ Incorrect. Correct answer: %s\n", result.CorrectAnswer)
 		}
+		printTags(q)
 		if lateFired {
 			timedOut++
 		} else {
@@ -279,13 +280,14 @@ func runAnswerReveal(c *core.Core, pf practiceFlags, ordered []*core.Question) e
 	defer killExternalViewer(&lastExternalImage)
 
 	for i, q := range ordered {
-		fmt.Printf("\nQuestion %d of %d  (%s, q%d, %s%s)\n", i+1, len(ordered), q.ExamID, q.ID, q.Topic(), tagsSuffix(q))
+		fmt.Printf("\nQuestion %d of %d  (%s, q%d, %s)\n", i+1, len(ordered), q.ExamID, q.ID, q.Topic())
 		killExternalViewer(&lastExternalImage)
 		if err := renderImage(c, q, pf.imageViewer, pf.dark, &lastExternalImage); err != nil {
 			fmt.Printf("[image unavailable: %v]\n", err)
 		}
 
 		fmt.Printf("Correct answer: %s\n", core.AnswerLabel(q))
+		printTags(q)
 		if q.Explanation != nil {
 			fmt.Println()
 			rendered, err := glamour.Render(q.Explanation.Explanation, "dark")
