@@ -16,11 +16,11 @@ import (
 // "sessions", which rejects topic/tag scope (see core.validateSessionScope).
 func addScopeFlags(fs *pflag.FlagSet, topic, examID, part *string, tags *[]string, topicSupported bool) {
 	if topicSupported {
-		fs.StringVar(topic, "topic", "", "filter to one topic (see \"itpec-sensei topics\" for valid names)")
+		fs.StringVarP(topic, "topic", "t", "", "filter to one topic (see \"itpec-sensei topics\" for valid names)")
 		fs.StringSliceVar(tags, "tags", nil, "filter to questions carrying any of these tags (comma-separated, or repeat the flag; see \"itpec-sensei tags\" for valid names)")
 	}
 	fs.StringVarP(examID, "exam", "e", "", "filter to one exam id")
-	fs.StringVar(part, "part", "", "am | pm — which exam session to scope to")
+	fs.StringVarP(part, "part", "p", "", "am | pm — which exam session to scope to")
 }
 
 // scopeFromFlags validates --part and builds the combined core.ScopeFilter.

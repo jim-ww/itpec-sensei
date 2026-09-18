@@ -59,7 +59,7 @@ func newDataCmd(app *App) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().BoolVar(&yes, "yes", false, "skip the confirmation prompt before downloading")
+	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "skip the confirmation prompt before downloading")
 	return cmd
 }
 

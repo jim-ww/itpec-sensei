@@ -138,7 +138,7 @@ func newPracticeCmd(app *App) *cobra.Command {
 	flags := cmd.Flags()
 	flags.StringVar(&examType, "exam-type", "fe", "fe | itpassport")
 	flags.StringVarP(&examID, "exam", "e", "", "scope to one exam id")
-	flags.StringVar(&part, "part", "all", "am | pm | all — which exam session to practice (e.g. FE-AM/FE-A vs FE-PM/FE-B); ignored if --exam is set")
+	flags.StringVarP(&part, "part", "p", "all", "am | pm | all — which exam session to practice (e.g. FE-AM/FE-A vs FE-PM/FE-B); ignored if --exam is set")
 	flags.StringVarP(&topic, "topic", "t", "", "filter to one topic; combines with --exam/--part (see \"itpec-sensei topics\" for valid names)")
 	flags.StringSliceVar(&tags, "tags", nil, "filter to questions carrying any of these tags (comma-separated, or repeat the flag); combines with --exam/--part/--topic (see \"itpec-sensei tags\" for valid names)")
 	flags.IntVarP(&question, "question", "q", 0, "practice only this specific question number within --exam")

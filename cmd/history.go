@@ -96,8 +96,8 @@ func newHistoryCmd(app *App) *cobra.Command {
 	}
 
 	addScopeFlags(cmd.Flags(), &topic, &examID, &part, &tags, true)
-	cmd.Flags().StringVar(&order, "order", "newest", "newest | oldest")
-	cmd.Flags().IntVar(&limit, "limit", 20, "max attempts to show (0 = all)")
+	cmd.Flags().StringVarP(&order, "order", "o", "newest", "newest | oldest")
+	cmd.Flags().IntVarP(&limit, "limit", "l", 20, "max attempts to show (0 = all)")
 	cmd.Flags().BoolVar(&undo, "undo", false, "delete the most recent attempt instead of listing history")
 	cmd.Flags().Int64Var(&session, "session", 0, "with --undo, only consider this session id (default 0 = most recent across all sessions)")
 	cmd.Flags().BoolVar(&showCorrect, "show-correct", false, "show the correct answer letter alongside the given answer")

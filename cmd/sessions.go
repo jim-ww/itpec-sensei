@@ -88,11 +88,11 @@ func newSessionsCmd(app *App) *cobra.Command {
 	}
 
 	addScopeFlags(cmd.Flags(), nil, &examID, &part, nil, false)
-	cmd.Flags().StringVar(&order, "order", "newest", "newest | oldest")
-	cmd.Flags().IntVar(&limit, "limit", 20, "max sessions to show (0 = all)")
+	cmd.Flags().StringVarP(&order, "order", "o", "newest", "newest | oldest")
+	cmd.Flags().IntVarP(&limit, "limit", "l", 20, "max sessions to show (0 = all)")
 	cmd.Flags().BoolVar(&incomplete, "incomplete", false, "only show sessions that never finished cleanly (interrupted, or killed before it could mark completion) — use to find an id for \"practice --continue\"")
 	cmd.Flags().Int64Var(&deleteID, "delete", 0, "permanently delete this session and its attempts, instead of listing")
-	cmd.Flags().BoolVar(&yes, "yes", false, "with --delete, skip the confirmation prompt")
+	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "with --delete, skip the confirmation prompt")
 	return cmd
 }
 
