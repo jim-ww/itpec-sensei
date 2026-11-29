@@ -54,7 +54,7 @@ func TestOrderQuestionsSequential(t *testing.T) {
 	pool := []*core.Question{q2, q1} // deliberately reversed
 
 	c := core.New(bank, newPlanningTestRepo(t))
-	ordered, err := orderQuestions(context.Background(), c, pool, "sequential")
+	ordered, err := orderQuestions(context.Background(), c, pool, "sequential", core.SourceReal)
 	require.NoError(t, err)
 	require.Len(t, ordered, 2)
 	assert.Equal(t, 1, ordered[0].ID)
@@ -68,7 +68,7 @@ func TestOrderQuestionsRandomPreservesSet(t *testing.T) {
 	pool := []*core.Question{q1, q2}
 
 	c := core.New(bank, newPlanningTestRepo(t))
-	ordered, err := orderQuestions(context.Background(), c, pool, "random")
+	ordered, err := orderQuestions(context.Background(), c, pool, "random", core.SourceReal)
 	require.NoError(t, err)
 	assert.ElementsMatch(t, pool, ordered)
 }
@@ -90,7 +90,7 @@ func TestOrderQuestionsFailCount(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	ordered, err := orderQuestions(ctx, c, pool, "fail-count")
+	ordered, err := orderQuestions(ctx, c, pool, "fail-count", core.SourceReal)
 	require.NoError(t, err)
 	require.Len(t, ordered, 2)
 	// Higher fail count sorts first.
@@ -113,7 +113,7 @@ func TestOrderQuestionsWeak(t *testing.T) {
 	_, err = c.SubmitAnswer(ctx, sessionID, q1.GlobalID(), "A", false, 0)
 	require.NoError(t, err)
 
-	ordered, err := orderQuestions(ctx, c, pool, "weak")
+	ordered, err := orderQuestions(ctx, c, pool, "weak", core.SourceReal)
 	require.NoError(t, err)
 	require.Len(t, ordered, 2)
 	assert.Equal(t, q2.GlobalID(), ordered[0].GlobalID(), "never-attempted topic should surface before a 100%%-accuracy one")
@@ -122,7 +122,7 @@ func TestOrderQuestionsWeak(t *testing.T) {
 func TestOrderQuestionsUnknownStrategy(t *testing.T) {
 	bank := newPlanningTestBank(t)
 	c := core.New(bank, newPlanningTestRepo(t))
-	_, err := orderQuestions(context.Background(), c, nil, "bogus")
+	_, err := orderQuestions(context.Background(), c, nil, "bogus", core.SourceReal)
 	assert.Error(t, err)
 }
 

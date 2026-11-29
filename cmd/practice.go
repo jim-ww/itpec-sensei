@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"strings"
@@ -27,6 +28,7 @@ type practiceFlags struct {
 	dark              bool
 	explanations      bool
 	unanswered        bool
+	source            string // core.SourceReal or core.SourceGenerated
 	// highlight overrides the default syntax highlighting of text
 	// questions (on, except in a full-exam simulation); nil keeps it.
 	highlight *bool
@@ -35,11 +37,11 @@ type practiceFlags struct {
 // poolFlagNames are the flags that plan a fresh question pool — they're
 // meaningless (and rejected) alongside --continue/--repeat, which instead
 // reuse an existing session's params.
-var poolFlagNames = []string{"exam-type", "exam", "part", "topic", "tags", "question", "limit", "order", "time-limit", "question-time-limit", "unanswered"}
+var poolFlagNames = []string{"exam-type", "exam", "part", "topic", "tags", "question", "limit", "order", "time-limit", "question-time-limit", "unanswered", "source"}
 
 // newPracticeCmd implements `itpec-sensei practice ...`.
 func newPracticeCmd(app *App) *cobra.Command {
-	var examType, examID, part, topic, order, imageViewer string
+	var examType, examID, part, topic, order, imageViewer, source string
 	var tags []string
 	var question, limit int
 	var timeLimit, questionTimeLimit time.Duration
@@ -112,6 +114,14 @@ func newPracticeCmd(app *App) *cobra.Command {
 				}
 			}
 
+			src, err := core.ParseSource(source)
+			if err != nil {
+				return err
+			}
+			if core.IsGenerated(examID) {
+				src = core.SourceGenerated
+			}
+
 			partVal := strings.ToLower(part)
 			switch partVal {
 			case "am", "pm":
@@ -139,6 +149,7 @@ func newPracticeCmd(app *App) *cobra.Command {
 				explanations:      explanations,
 				unanswered:        unanswered,
 				highlight:         hl,
+				source:            src,
 			}
 			return runPracticeSession(ctx, c, pf)
 		},
@@ -159,6 +170,7 @@ func newPracticeCmd(app *App) *cobra.Command {
 	flags.BoolVar(&showAnswer, "answer", false, "reveal the correct answer/explanation immediately per question instead of grading input; no DB writes in this mode")
 	flags.BoolVar(&dark, "dark", true, "invert question image colors, for dark terminal themes (default on; pass --dark=false to see original colors)")
 	flags.BoolVar(&explanations, "explanations", true, "show topic + explanation after each graded answer (default on; pass --explanations=false to skip)")
+	flags.StringVar(&source, "source", "real", "real | generated — real exam questions, or generated Subject B batches (see \"itpec-sensei gen list\"); never mixed")
 	flags.BoolVar(&highlight, "highlight", true, "syntax highlighting of text questions' programs (default on, off in a timed sequential run of a generated batch; pass to override)")
 	flags.BoolVar(&unanswered, "unanswered", false, "restrict the pool to questions you've never answered in any session")
 	flags.Int64Var(&continueID, "continue", 0, "resume a not-completed session exactly where it left off: bare --continue resumes the most recent not-completed session, or pass --continue=<id> for a specific one (see \"itpec-sensei sessions --incomplete\")")
@@ -275,6 +287,7 @@ func practiceFlagsFromParams(p core.SessionParams, imageViewer string, showAnswe
 		dark:         dark,
 		explanations: explanations,
 		unanswered:   p.Unanswered,
+		source:       cmp.Or(p.Source, core.SourceReal),
 	}
 	if p.TimeLimitSeconds != nil {
 		pf.timeLimit = time.Duration(*p.TimeLimitSeconds) * time.Second

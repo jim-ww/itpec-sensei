@@ -193,6 +193,7 @@ func (r *Repository) InsertSession(ctx context.Context, p core.SessionParams) (i
 		QuestionLimit:            nullableInt64(p.QuestionLimit),
 		QuestionNumber:           nullableInt64(p.QuestionNumber),
 		Unanswered:               p.Unanswered,
+		Source:                   cmp.Or(p.Source, core.SourceReal),
 	})
 	if err != nil {
 		return 0, fmt.Errorf("start session: %w", err)
@@ -249,6 +250,7 @@ func (r *Repository) SessionParamsByID(ctx context.Context, sessionID int64) (co
 		QuestionLimit:  int(row.QuestionLimit.Int64),
 		QuestionNumber: int(row.QuestionNumber.Int64),
 		Unanswered:     row.Unanswered,
+		Source:         row.Source,
 	}
 	if row.TimeLimitSeconds.Valid {
 		v := int(row.TimeLimitSeconds.Int64)
@@ -278,6 +280,7 @@ func (r *Repository) ListSessions(ctx context.Context, order core.HistoryOrder) 
 			Mode:          row.Mode,
 			OrderStrategy: row.OrderStrategy,
 			ExitReason:    row.ExitReason.String,
+			Source:        row.Source,
 			Answered:      int(row.Answered),
 			Correct:       toInt(row.Correct),
 			TimeTakenMs:   int64(toInt(row.TimeTakenMs)),

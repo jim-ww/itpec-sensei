@@ -194,7 +194,7 @@ func TestSessionLifecycle(t *testing.T) {
 		ExamType: "fe", ExamID: "examA", Topic: "Networks", Part: "am",
 		Mode: "normal", OrderStrategy: "random",
 		QuestionLimit: 5, QuestionNumber: 0,
-		TimeLimitSeconds: &tl, QuestionTimeLimitSeconds: &qtl,
+		TimeLimitSeconds: &tl, QuestionTimeLimitSeconds: &qtl, Source: "generated",
 	}
 
 	id, err := repo.InsertSession(ctx, params)

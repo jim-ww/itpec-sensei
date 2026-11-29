@@ -54,6 +54,7 @@ func planPool(ctx context.Context, c *core.Core, pf practiceFlags) ([]*core.Ques
 	default:
 		planned = c.Bank.QuestionsForExams(c.Bank.ExamsByPart(pf.part))
 	}
+	planned = core.FilterBySource(planned, cmp.Or(pf.source, core.SourceReal))
 	if pf.topic != "" {
 		planned = filterByTopic(planned, pf.topic)
 	}
@@ -87,7 +88,7 @@ func planPool(ctx context.Context, c *core.Core, pf practiceFlags) ([]*core.Ques
 	if len(planned) == 0 {
 		return nil, nil
 	}
-	return orderQuestions(ctx, c, planned, orderStrategy)
+	return orderQuestions(ctx, c, planned, orderStrategy, pf.source)
 }
 
 // reviewFiltered narrows pool to questions currently due under the
@@ -132,7 +133,7 @@ func filterByTopic(pool []*core.Question, topic string) []*core.Question {
 	return filtered
 }
 
-func orderQuestions(ctx context.Context, c *core.Core, pool []*core.Question, order string) ([]*core.Question, error) {
+func orderQuestions(ctx context.Context, c *core.Core, pool []*core.Question, order, source string) ([]*core.Question, error) {
 	ordered := make([]*core.Question, len(pool))
 	copy(ordered, pool)
 
@@ -163,7 +164,7 @@ func orderQuestions(ctx context.Context, c *core.Core, pool []*core.Question, or
 		// attempted yet (default weight below any known accuracy) — unlike
 		// fail-count this is topic-level, not tied to a specific
 		// question having been seen before.
-		topicStats, err := c.GetTopicStats(ctx, core.ScopeFilter{})
+		topicStats, err := c.GetTopicStats(ctx, core.ScopeFilter{Source: source})
 		if err != nil {
 			return nil, err
 		}

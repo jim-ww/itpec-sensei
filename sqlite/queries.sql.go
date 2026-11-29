@@ -305,8 +305,8 @@ func (q *Queries) InsertAttempt(ctx context.Context, arg InsertAttemptParams) er
 const insertSession = `-- name: InsertSession :one
 
 INSERT INTO sessions (started_at, exam_type, exam_id, topic, part, mode, order_strategy,
-                       time_limit_seconds, question_time_limit_seconds, question_limit, question_number, tags, unanswered)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       time_limit_seconds, question_time_limit_seconds, question_limit, question_number, tags, unanswered, source)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id
 `
 
@@ -324,6 +324,7 @@ type InsertSessionParams struct {
 	QuestionNumber           sql.NullInt64
 	Tags                     sql.NullString
 	Unanswered               bool
+	Source                   string
 }
 
 // Sessions --
@@ -342,6 +343,7 @@ func (q *Queries) InsertSession(ctx context.Context, arg InsertSessionParams) (i
 		arg.QuestionNumber,
 		arg.Tags,
 		arg.Unanswered,
+		arg.Source,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -596,7 +598,7 @@ func (q *Queries) ListQuestionReports(ctx context.Context) ([]QuestionReport, er
 
 const listSessions = `-- name: ListSessions :many
 SELECT s.id, s.started_at, s.ended_at, s.exam_type, s.exam_id, s.topic, s.mode, s.order_strategy,
-       s.time_limit_seconds, s.question_time_limit_seconds, s.exit_reason,
+       s.time_limit_seconds, s.question_time_limit_seconds, s.exit_reason, s.source,
        COUNT(a.id) AS answered, COALESCE(SUM(CASE WHEN a.correct THEN 1 ELSE 0 END), 0) AS correct,
        COALESCE(SUM(a.time_taken_ms), 0) AS time_taken_ms
 FROM sessions s
@@ -616,6 +618,7 @@ type ListSessionsRow struct {
 	TimeLimitSeconds         sql.NullInt64
 	QuestionTimeLimitSeconds sql.NullInt64
 	ExitReason               sql.NullString
+	Source                   string
 	Answered                 int64
 	Correct                  interface{}
 	TimeTakenMs              interface{}
@@ -644,6 +647,7 @@ func (q *Queries) ListSessions(ctx context.Context) ([]ListSessionsRow, error) {
 			&i.TimeLimitSeconds,
 			&i.QuestionTimeLimitSeconds,
 			&i.ExitReason,
+			&i.Source,
 			&i.Answered,
 			&i.Correct,
 			&i.TimeTakenMs,
@@ -664,7 +668,7 @@ func (q *Queries) ListSessions(ctx context.Context) ([]ListSessionsRow, error) {
 const sessionParamsByID = `-- name: SessionParamsByID :one
 SELECT exam_type, exam_id, topic, part, mode, order_strategy,
        time_limit_seconds, question_time_limit_seconds,
-       question_limit, question_number, tags, unanswered
+       question_limit, question_number, tags, unanswered, source
 FROM sessions WHERE id = ?
 `
 
@@ -681,6 +685,7 @@ type SessionParamsByIDRow struct {
 	QuestionNumber           sql.NullInt64
 	Tags                     sql.NullString
 	Unanswered               bool
+	Source                   string
 }
 
 func (q *Queries) SessionParamsByID(ctx context.Context, id int64) (SessionParamsByIDRow, error) {
@@ -699,6 +704,7 @@ func (q *Queries) SessionParamsByID(ctx context.Context, id int64) (SessionParam
 		&i.QuestionNumber,
 		&i.Tags,
 		&i.Unanswered,
+		&i.Source,
 	)
 	return i, err
 }

@@ -19,6 +19,7 @@ func (c *Core) scopeQuestionIDs(filter ScopeFilter) (map[string]struct{}, error)
 
 	pool := c.Bank.Questions(filter.Topic, filter.ExamID)
 	pool = FilterByTags(pool, filter.Tags)
+	pool = FilterBySource(pool, filter.EffectiveSource())
 	if part != "" {
 		var filtered []*Question
 		for _, q := range pool {
@@ -80,4 +81,64 @@ func questionIDList(ids map[string]struct{}) []string {
 		list = append(list, id)
 	}
 	return list
+}
+
+// Question sources: real exam questions and generated ones never share
+// statistics (see docs/generated-subject-b.md).
+const (
+	SourceReal      = "real"
+	SourceGenerated = "generated"
+)
+
+// ParseSource validates a --source value; "" means real.
+func ParseSource(s string) (string, error) {
+	switch strings.ToLower(s) {
+	case "", SourceReal:
+		return SourceReal, nil
+	case SourceGenerated:
+		return SourceGenerated, nil
+	}
+	return "", fmt.Errorf("invalid source %q, expected real or generated", s)
+}
+
+// EffectiveSource is f.Source, defaulting to generated for a generated
+// exam and real otherwise.
+func (f ScopeFilter) EffectiveSource() string {
+	if f.Source != "" {
+		return f.Source
+	}
+	if IsGenerated(f.ExamID) {
+		return SourceGenerated
+	}
+	return SourceReal
+}
+
+// SourceOf returns the source of a question or exam id.
+func SourceOf(id string) string {
+	if IsGenerated(id) {
+		return SourceGenerated
+	}
+	return SourceReal
+}
+
+// FilterBySource narrows pool to questions from source.
+func FilterBySource(pool []*Question, source string) []*Question {
+	var out []*Question
+	for _, q := range pool {
+		if SourceOf(q.ExamID) == source {
+			out = append(out, q)
+		}
+	}
+	return out
+}
+
+// keepSource narrows attempt rows to questions from source.
+func keepSource(rows []AttemptRow, source string) []AttemptRow {
+	out := rows[:0:0]
+	for _, a := range rows {
+		if SourceOf(a.QuestionID) == source {
+			out = append(out, a)
+		}
+	}
+	return out
 }

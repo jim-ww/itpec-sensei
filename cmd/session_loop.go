@@ -207,6 +207,7 @@ questionLoop:
 					TimeLimitSeconds:         timeLimitSec,
 					QuestionTimeLimitSeconds: qTimeLimitSec,
 					Unanswered:               pf.unanswered,
+					Source:                   pf.source,
 				})
 				if err != nil {
 					fmt.Printf("error starting session: %v\n", err)

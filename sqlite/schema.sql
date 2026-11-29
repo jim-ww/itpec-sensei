@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS sessions (
   question_limit               INTEGER,
   question_number              INTEGER,
   tags                         TEXT,
-  unanswered                   BOOLEAN NOT NULL DEFAULT FALSE
+  unanswered                   BOOLEAN NOT NULL DEFAULT FALSE,
+  source                       TEXT NOT NULL DEFAULT 'real'
 );
 
 CREATE TABLE IF NOT EXISTS attempts (

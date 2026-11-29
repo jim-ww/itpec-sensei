@@ -33,6 +33,9 @@ type QuestionFilter struct {
 	// Unanswered restricts the pool to questions never answered in any
 	// session, not just the current one.
 	Unanswered bool
+	// Source is SourceReal or SourceGenerated; "" means real, or generated
+	// when ExamID is a generated batch.
+	Source string
 }
 
 // Scope is the single-dimension "all"/"topic:<name>"/"tag:<name>"/
@@ -57,6 +60,9 @@ type ScopeFilter struct {
 	Tags   []string // match-any, like QuestionFilter.Tags
 	ExamID string
 	Part   string // "am" | "pm" | ""
+	// Source is SourceReal or SourceGenerated; "" means real, or generated
+	// when ExamID is a generated batch. Views never mix the two.
+	Source string
 }
 
 // IsEmpty reports whether filter narrows nothing (equivalent to the old

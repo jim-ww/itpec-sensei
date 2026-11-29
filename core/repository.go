@@ -51,6 +51,7 @@ type SessionRecord struct {
 	TimeLimitSeconds         *int       `json:"timeLimitSeconds,omitempty"`
 	QuestionTimeLimitSeconds *int       `json:"questionTimeLimitSeconds,omitempty"`
 	ExitReason               string     `json:"exitReason,omitempty"`
+	Source                   string     `json:"source,omitempty"`
 	Answered                 int        `json:"answered"`
 	Correct                  int        `json:"correct"`
 	TimeTakenMs              int64      `json:"timeTakenMs,omitempty"` // sum of TimeTakenMs across the session's attempts — active answering time, unaffected by AFK gaps between StartedAt and EndedAt
@@ -73,7 +74,8 @@ type SessionParams struct {
 	QuestionNumber           int // 0 = not a single-question session
 	TimeLimitSeconds         *int
 	QuestionTimeLimitSeconds *int
-	Unanswered               bool // restrict pool to questions never answered (any session)
+	Unanswered               bool   // restrict pool to questions never answered (any session)
+	Source                   string // SourceReal or SourceGenerated; "" is real
 }
 
 // Repository is the progress store's persistence boundary: every SQL

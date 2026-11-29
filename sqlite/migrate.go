@@ -32,6 +32,9 @@ var migrations = []string{
 	   reason      TEXT NOT NULL,
 	   created_at  TIMESTAMP NOT NULL
 	 );`,
+	// 6: sessions.source - real or generated questions; a session never
+	// mixes them.
+	`ALTER TABLE sessions ADD COLUMN source TEXT NOT NULL DEFAULT 'real';`,
 }
 
 // migrate brings db up to the latest schema. Tracked via SQLite's built-in

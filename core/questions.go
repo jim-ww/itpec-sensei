@@ -27,6 +27,8 @@ import (
 func (c *Core) GetNextQuestion(ctx context.Context, filter QuestionFilter) (*Question, error) {
 	pool := c.Bank.Questions(filter.Topic, filter.ExamID)
 	pool = FilterByTags(pool, filter.Tags)
+	source := ScopeFilter{ExamID: filter.ExamID, Source: filter.Source}.EffectiveSource()
+	pool = FilterBySource(pool, source)
 	pool, err := c.WithoutReported(ctx, pool)
 	if err != nil {
 		return nil, err
@@ -120,7 +122,7 @@ func (c *Core) GetNextQuestion(ctx context.Context, filter QuestionFilter) (*Que
 		return stripAnswer(pool[rand.IntN(len(pool))]), nil
 
 	case strings.EqualFold(filter.Mode, "weak"):
-		topicStats, err := c.GetTopicStats(ctx, ScopeFilter{})
+		topicStats, err := c.GetTopicStats(ctx, ScopeFilter{Source: source})
 		if err != nil {
 			return nil, err
 		}

@@ -1,6 +1,7 @@
 package core
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"strings"
@@ -15,9 +16,13 @@ func (c *Core) GetHistory(ctx context.Context, scope ScopeFilter, order HistoryO
 	if err != nil {
 		return nil, err
 	}
-	rows, err := c.Repo.ListAttempts(ctx, AttemptFilter{QuestionIDs: questionIDList(ids)}, order, limit)
+	rows, err := c.Repo.ListAttempts(ctx, AttemptFilter{QuestionIDs: questionIDList(ids)}, order, 0)
 	if err != nil {
 		return nil, err
+	}
+	rows = keepSource(rows, scope.EffectiveSource())
+	if limit > 0 && limit < len(rows) {
+		rows = rows[:limit]
 	}
 
 	records := make([]AttemptRecord, len(rows))
@@ -77,12 +82,12 @@ func validateSessionScope(scope ScopeFilter) error {
 }
 
 func filterSessionsByScope(records []SessionRecord, scope ScopeFilter) []SessionRecord {
-	if scope.IsEmpty() {
-		return records
-	}
 	part := strings.ToLower(scope.Part)
 	var filtered []SessionRecord
 	for _, r := range records {
+		if cmp.Or(r.Source, SourceReal) != scope.EffectiveSource() {
+			continue
+		}
 		if scope.ExamID != "" && r.ExamID != scope.ExamID {
 			continue
 		}

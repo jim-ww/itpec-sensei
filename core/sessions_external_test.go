@@ -78,7 +78,7 @@ func TestIncompleteSessionsRespectsLimit(t *testing.T) {
 
 func TestGetSessionParams(t *testing.T) {
 	ctx := context.Background()
-	want := core.SessionParams{ExamType: "fe", ExamID: "2020A_FE-A", Mode: "normal", OrderStrategy: "random"}
+	want := core.SessionParams{ExamType: "fe", ExamID: "2020A_FE-A", Mode: "normal", OrderStrategy: "random", Source: core.SourceReal}
 	c := core.New(newTestBank(t), newTestRepo(t))
 
 	id, err := c.StartSession(ctx, want)

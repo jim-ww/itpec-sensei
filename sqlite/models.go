@@ -52,4 +52,5 @@ type Session struct {
 	QuestionNumber           sql.NullInt64
 	Tags                     sql.NullString
 	Unanswered               bool
+	Source                   string
 }
