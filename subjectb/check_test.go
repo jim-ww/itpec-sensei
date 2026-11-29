@@ -13,11 +13,10 @@ func TestCheckRealQuestions(t *testing.T) {
 	d := loadTestBatch(t)
 	batch, reports := CheckBatch(d)
 	assert.Empty(t, batch)
-	for _, r := range reports[:3] {
+	for _, r := range reports {
 		assert.True(t, r.OK(), r.Describe())
 		assert.Len(t, r.Matching, 1, r.Describe())
 	}
-	assert.Equal(t, []string{"b", "c", "d", "e"}, reports[3].Matching, "without a line limit, every option that compares far enough matches")
 	stack := reports[0]
 	assert.Equal(t, "b", stack.Matching[0])
 	assert.Contains(t, stack.Options[0].Reason, "returned")
@@ -96,4 +95,18 @@ func TestSameText(t *testing.T) {
 	assert.True(t, sameText("{1, 2.0}", "{1, 2.0}"))
 	assert.False(t, sameText("{1, 2}", "{1, 3}"))
 	assert.False(t, sameText("a 1", "b 1"))
+}
+
+func TestCheckLineLimit(t *testing.T) {
+	d := loadTestBatch(t)
+	r := CheckQuestion(&d.Questions[3])
+	require.True(t, r.OK(), r.Describe())
+	assert.Equal(t, `isPalindrome("ABBA") runs "while (" 4 times, the minimum is 3`, r.Options[2].Reason)
+
+	q := d.Questions[3]
+	q.Text.Verify.LineLimit = []examdata.LineLimit{{Call: `isPalindrome("ABBA")`, Pattern: "while ("}}
+	q.Text.Verify.Reference = q.Text.Program()
+	q.Text.Verify.Reference, _, _ = Fill(q.Text.Verify.Reference, map[string]string{"A": "i < (len ÷ 2) + 1"})
+	r = CheckQuestion(&q)
+	assert.True(t, r.OK(), "without max, the reference's count is the limit: "+r.Describe())
 }

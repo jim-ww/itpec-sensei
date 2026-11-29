@@ -52,7 +52,7 @@ func CheckQuestion(q *examdata.Question) Report {
 		want result
 	}
 	var checks []check
-	if len(v.Checks) > 0 || v.Random != nil {
+	if len(v.Checks) > 0 || v.Random != nil || len(v.LineLimit) > 0 {
 		if v.Reference == "" {
 			r.errorf("checks need a hidden reference program")
 			return r
@@ -105,6 +105,14 @@ func CheckQuestion(q *examdata.Question) Report {
 		return r
 	}
 
+	// line limits measured on the reference, unless a fixed max is given
+	refLines := make([]int, len(v.LineLimit))
+	for i, ll := range v.LineLimit {
+		if ll.Max == 0 {
+			refLines[i] = run(v.Reference, opts, ll.Call, nil, ll.Pattern).Lines
+		}
+	}
+
 	for _, o := range t.Options {
 		rep := examdata.OptionReport{Label: o.Label, Matches: true}
 		fail := func(format string, args ...any) {
@@ -140,6 +148,18 @@ func CheckQuestion(q *examdata.Question) Report {
 						break
 					}
 				}
+			}
+		}
+		for i, ll := range v.LineLimit {
+			if !rep.Matches {
+				break
+			}
+			limit := ll.Max
+			if limit == 0 {
+				limit = refLines[i]
+			}
+			if n := run(src, opts, ll.Call, nil, ll.Pattern).Lines; n > limit {
+				fail("%s runs %q %d times, the minimum is %d", callLabel(ll.Call), ll.Pattern, n, limit)
 			}
 		}
 		for _, d := range v.Derive {

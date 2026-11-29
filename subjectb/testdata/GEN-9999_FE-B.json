@@ -130,7 +130,11 @@
             {"call": "isPalindrome(\"ABCA\")"}
           ],
           "reference": "○isPalindrome(string: str)\n  integer: k\n  string: r ← \"\"\n  for (increase k from 1 to number of characters in str by 1)\n    prepend the k-th character of string str to r\n  endfor\n  if (r = str)\n    output str, \" is a palindrome.\"\n  else\n    output str, \" is not a palindrome.\"\n  endif",
-          "random": {"call": "isPalindrome(randstring(randint(1, 7), \"AB\"))", "cases": 100, "seed": 3}
+          "random": {"call": "isPalindrome(randstring(randint(1, 7), \"AB\"))", "cases": 100, "seed": 3},
+          "lineLimit": [
+            {"call": "isPalindrome(\"ABBA\")", "pattern": "while (", "max": 3},
+            {"call": "isPalindrome(\"MADAM\")", "pattern": "while (", "max": 3}
+          ]
         },
         "status": "verified"
       }
