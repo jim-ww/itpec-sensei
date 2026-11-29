@@ -1,7 +1,7 @@
 /* 2026A FE-B Q14, answer f: A = n, B = (count ÷ (n - 1)) × 100. The stem's example {25, 50, 100, 75, 0} implies real division. */
 ○real []: calculatePercentile(integer []: arr)
   integer: n ← the number of elements of arr
-  real []: percentiles ← {elements comprising n 0}
+  real []: percentiles ← {n zeros}
   integer: i, j, count
   for (increase i from 1 to n by 1)
     count ← 0

@@ -30,7 +30,9 @@
 //	exit the for block marked α    leaves the loop whose first line ends with the comment "// α"
 //	return [expr]
 //	output a, b              one line; items joined by a space unless one of the pair is a string
-//	append x to [the end of] a     also "add x to the end of a"
+//	append x to [the end of] a     also "add x to the end of a", "append the value of x at the end of a",
+//	                         "add the return value of f(…) to the end of a"; a may be a string variable
+//	prepend x to a           adds x at the start of an array or string variable
 //	swap a and b             also "swap the values of a[i] and a[i + 1]"
 //	f(args), obj.method(args)
 //
@@ -60,12 +62,14 @@
 //
 // Expressions: integer, real, "string" ('…' and “…” too), true, false,
 // undefined, {1, 2, 3}, {{1}, {2}}, {}, {elements comprising 1000 {undefined}},
+// {n zeros}, {100 undefined},
 // a[i], m[i][j], m[i, j], obj.field, f(…), obj.m(…), and the phrases
 //
 //	[the] number of elements in a     [the] number of characters in s
 //	[the] length of s                 [the] integer part of x
 //	the i-th character of string s    the k-th element of a
 //	x is undefined, x is not undefined, x is [not] equal to y
+//	x exists in a                     element of an array, or substring of a string
 //	[the] square root of x            [the] absolute value of x
 //	x raised to the power of y        x squared, x², 10⁻⁷, xᵏ
 //	π, ∞ (-∞ may initialize an integer variable as a running maximum)

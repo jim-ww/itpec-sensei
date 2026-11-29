@@ -406,16 +406,27 @@ func (p *parser) parseStmt() Stmt {
 		p.expectWord("and")
 		sw.B = p.assignable(p.parsePostfix())
 		s = sw
-	case p.isWord("append", "add") && !p.callOrAssign():
-		// "append x to a", "append x to the end of a", "add x to the end of a"
+	case p.isWord("append", "add", "prepend") && !p.callOrAssign():
+		// "append x to a", "append x to the end of a", "add x to the end of a",
+		// "add the return value of f(…) to the end of a",
+		// "append the value of s at the end of a", "prepend x to s"
+		a := &AppendStmt{Pos: pos, Front: p.isWord("prepend")}
 		p.next()
-		a := &AppendStmt{Pos: pos, Value: p.parseExpr()}
-		p.expectWord("to")
+		if p.isWord("the") && isWord(p.peek(1), "value", "return") {
+			p.next()
+			p.acceptWord("return")
+			p.expectWord("value")
+			p.expectWord("of")
+		}
+		a.Value = p.parseExpr()
+		if !p.acceptWord("to") {
+			p.expectWord("at")
+		}
 		if p.acceptWord("the") {
 			p.expectWord("end")
 			p.expectWord("of")
 		}
-		a.Target = p.parsePostfix()
+		a.Target = p.assignable(p.parsePostfix())
 		s = a
 	default:
 		x := p.parseExpr()
@@ -569,7 +580,7 @@ func (p *parser) parseCounting(pos Pos, name string, down bool) *ForStmt {
 //
 //	or
 //	and
-//	= ≠ < ≤ > ≥, "is [not] undefined", "is [not] equal to"
+//	= ≠ < ≤ > ≥, "is [not] undefined", "is [not] equal to", "exists in"
 //	+ -
 //	× ÷ mod
 //	not, unary + and -
@@ -599,6 +610,11 @@ func (p *parser) parseRel() Expr {
 	if op, ok := relOps[p.tok().kind]; ok {
 		p.next()
 		return &Binary{Op: op, L: x, R: p.parseAdd()}
+	}
+	if p.isWord("exists") && isWord(p.peek(1), "in") {
+		p.next()
+		p.next()
+		return &Binary{Op: "exists in", L: x, R: p.parseAdd()}
 	}
 	if p.acceptWord("is") {
 		op := "="
@@ -744,7 +760,8 @@ func (p *parser) parsePrimary() Expr {
 	return nil
 }
 
-// parseArrayLit parses "{a, b, ...}", "{}" and "{elements comprising N V}".
+// parseArrayLit parses "{a, b, ...}", "{}", "{elements comprising N V}",
+// "{N zeros}" and "{N undefined}".
 func (p *parser) parseArrayLit() Expr {
 	p.expect(tokLBrace)
 	if p.isWord("elements") && isWord(p.peek(1), "comprising") {
@@ -757,6 +774,15 @@ func (p *parser) parseArrayLit() Expr {
 	lit := &ArrayLit{}
 	for !p.at(tokRBrace) {
 		lit.Elems = append(lit.Elems, p.parseExpr())
+		if len(lit.Elems) == 1 && p.isWord("zeros", "undefined") {
+			// {n zeros}, {7 undefined}
+			f := &FillArray{Count: lit.Elems[0], Elem: &IntLit{0}}
+			if p.next().text != "zeros" {
+				f.Elem = &UndefinedLit{}
+			}
+			p.expect(tokRBrace)
+			return f
+		}
 		if !p.accept(tokComma) {
 			break
 		}

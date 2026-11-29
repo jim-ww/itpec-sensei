@@ -30,6 +30,9 @@ func TestParseExprPrecedence(t *testing.T) {
 		{"f(1, {2, 3}, {})", "f(1, {2, 3}, {})"},
 		{"{{1, 2}, {3}}", "{{1, 2}, {3}}"},
 		{"{Elements comprising 1000 {undefined}}", "{elements comprising 1000 {undefined}}"},
+		{"{n zeros}", "{elements comprising n 0}"},
+		{"{7 undefined}", "{elements comprising 7 undefined}"},
+		{"getChar(s, i) exists in validChars", "(getChar(s, i) exists in validChars)"},
 		{"the number of elements in data", "the number of elements in data"},
 		{"number of characters in str", "the number of elements in str"},
 		{"integer part of ((low + high) ÷ 2)", "integer part of ((low + high) ÷ 2)"},
@@ -186,7 +189,8 @@ func TestParseFunctionBodyEndsAtDedent(t *testing.T) {
 }
 
 func TestParseAppend(t *testing.T) {
-	for _, src := range []string{"append 5 to a", "append 5 to the end of a", "add 5 to the end of a"} {
+	for _, src := range []string{"append 5 to a", "append 5 to the end of a", "add 5 to the end of a",
+		"add the return value of 5 to the end of a", "append the value of 5 at the end of a", "prepend 5 to a"} {
 		prog, err := Parse(src)
 		require.NoError(t, err, src)
 		a := prog.Top[0].(*AppendStmt)

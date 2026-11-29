@@ -1,0 +1,24 @@
+/* 2026A FE-B Q11, answer d: A = count[k] > 0, B = i ← i + 1. The exam's parameter "integer M" lacks the colon. */
+○integer []: countSort(integer []: arr, integer: M)
+  integer []: count ← {M zeros}
+  integer: i, j, k
+  integer: n ← the number of elements of arr
+  integer []: result ← {n zeros}
+
+  // counting each element of arr
+  for (increase i from 1 to n by 1)
+    k ← arr[i]
+    count[k] ← count[k] + 1
+  endfor
+
+  // forming array result from each key value and its count
+  i ← 1
+  for (increase k from 1 to M by 1)
+    if (count[k] > 0)
+      for (increase j from 1 to count[k] by 1)
+        result[i] ← k
+        i ← i + 1
+      endfor
+    endif
+  endfor
+  return result   // sorted array

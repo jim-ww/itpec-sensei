@@ -1,0 +1,28 @@
+/* 2025A FE-B Q8, answer f: A = 0, B = retvar ← stack[sp] then sp ← sp - 1 */
+global: character []: stack ← {100 undefined}
+global: integer: sp ← 0
+
+○string: reverse(string: inputStr)
+  integer: n ← length of inputStr
+  integer: i
+  character: x, v
+  string: outputStr ← ""
+  for (increase i from 1 to n by 1)
+    x ← the i-th character of string inputStr
+    push(x)
+  endfor
+  while (sp ≠ 0)
+    v ← pop()
+    append v to outputStr
+  endwhile
+  return outputStr
+
+○push(character: x)
+   sp ← sp + 1
+   stack[sp] ← x
+
+○character: pop()
+  character: retvar
+  retvar ← stack[sp]
+  sp ← sp - 1
+  return retvar

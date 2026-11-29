@@ -71,6 +71,14 @@ func TestExamPrograms(t *testing.T) {
 			"4 7\nNo subarray found\n", nil},
 		{"2025b_q15_idf.pseudo", []string{`{calcIDF("ITPEC", ` + corpus + `), abs(calcIDF("many", ` + corpus + `) - 0.405465) < 0.000001}`}, "",
 			[]any{0.0, true}},
+		{"2025a_q08_reverse_stack.pseudo", []string{`{reverse("ITPEC"), reverse("A"), reverse("")}`}, "", []any{"CEPTI", "A", ""}},
+		{"2026a_q11_counting_sort.pseudo", []string{"countSort({3, 6, 1, 5, 3, 4, 5}, 6)"}, "",
+			[]any{int64(1), int64(3), int64(3), int64(4), int64(5), int64(5), int64(6)}},
+		{"2024b_q14_quantiles.pseudo", []string{"summarize({0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1})"}, "",
+			[]any{0.1, 0.3, 0.5, 0.7, 1.0}},
+		{"2026a_q13_extract_emails.pseudo", []string{
+			`{extractEmails("Contact us at john.doe@example.com or jane_smith@test.org for support."), extractEmails("a@b@c"), extractEmails("@x y@")}`}, "",
+			[]any{[]any{"john.doe@example.com", "jane_smith@test.org"}, []any{"a@b", "b@c"}, []any{}}},
 		{"algorithms.pseudo", []string{"{sorted({5, 2, 9, 1, 5, 6}, false), sorted({5, 2, 9, 1, 5, 6}, true), sorted({}, true), sorted({1}, false)}"}, "",
 			[]any{
 				[]any{int64(1), int64(2), int64(5), int64(5), int64(6), int64(9)},

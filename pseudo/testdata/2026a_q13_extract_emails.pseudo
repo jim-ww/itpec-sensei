@@ -1,0 +1,40 @@
+/* 2026A FE-B Q13, answer a: decrease i from atIndex - 1 to index.
+   The exam's validChars is the character array {alphanumeric characters, ".", "_", "-"};
+   written here as a string, which "exists in" accepts too. */
+○string []: extractEmails(string: txt)
+  string: validChars ← "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-"
+  string []: results ← {}
+  integer: index ← 1
+  integer: atIndex, i, count
+  string: candidate
+  while (true)
+    atIndex ← findSubstring(txt, "@", index)
+    if (atIndex = 0)
+      exit the while block
+    endif
+    candidate ← ""
+    for (decrease i from atIndex - 1 to index by 1)
+      if (getChar(txt, i) exists in validChars)
+        prepend getChar(txt, i) to candidate
+      else
+        exit the for block
+      endif
+    endfor
+    count ← 0
+    if (length(candidate) > 0)
+      append "@" to candidate
+      for (increase i from atIndex + 1 to length(txt) by 1)
+        if (getChar(txt, i) exists in validChars)
+          append getChar(txt, i) to candidate
+          count ← count + 1
+        else
+          exit the for block
+        endif
+      endfor
+      if (count > 0)
+        append the value of candidate at the end of results
+      endif
+    endif
+    index ← atIndex + 1
+  endwhile
+  return results

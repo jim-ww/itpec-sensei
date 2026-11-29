@@ -1,0 +1,16 @@
+/* 2024B FE-B Q14, answer e: {0.1, 0.3, 0.5, 0.7, 1} */
+○real: findRank(real []: sortedData, real: q)
+  integer: j
+  j ← floor(q × (the number of elements in sortedData - 1))
+    // floor returns the closest integer less than or equal to a given
+    // number, e.g. floor(7.75) returns 7.
+  return sortedData[j + 1]
+
+○real []: summarize(real []: sortedData)
+  real []: rankData ← {}   /* array with 0 elements */
+  real []: q ← {0, 0.25, 0.5, 0.75, 1}
+  integer: i
+  for (increase i from 1 to the number of elements in q by 1)
+    add the return value of findRank(sortedData, q[i]) to the end of rankData
+  endfor
+  return rankData

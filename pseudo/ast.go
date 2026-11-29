@@ -142,10 +142,13 @@ type (
 		Pos
 		A, B Expr
 	}
+	// AppendStmt adds Value to the end (or with Front, the start) of the
+	// array or string Target.
 	AppendStmt struct {
 		Pos
 		Value  Expr
 		Target Expr
+		Front  bool
 	}
 )
 

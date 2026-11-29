@@ -72,6 +72,10 @@ func TestEvalExpressions(t *testing.T) {
 		{"integer part of the square root of 10", int64(3)},
 		{"integer part of (π × 100)", int64(314)},
 		{"-∞ < -1000000 and ∞ > 1000000", true},
+		{"{3 zeros}", &Array{Elems: []Value{int64(0), int64(0), int64(0)}}},
+		{"{2 undefined}", &Array{Elems: []Value{nil, nil}}},
+		{"2 exists in {1, 2}", true},
+		{`"c" exists in "abc" and not ("d" exists in "abc")`, true},
 		{`split("to be  or")`, &Array{Elems: []Value{"to", "be", "or"}}},
 		{`{length("abc"), length({1, 2})}`, &Array{Elems: []Value{int64(3), int64(2)}}},
 		{`getChar("abc", 2)`, "b"},
@@ -259,6 +263,22 @@ output n`,
 			want: []any{int64(11), int64(1)},
 		},
 		{
+			name: "append and prepend to strings and arrays",
+			src: `○test()
+  string: s ← "b"
+  integer array: a ← {2}
+  append "c" to s
+  prepend "a" to s
+  prepend 1 to a
+  add the return value of f() to the end of a
+  append the value of s at the end of a
+  output s, a
+○integer: f()
+  return 3`,
+			call: "test()",
+			out:  "abc{1, 2, 3, \"abc\"}\n",
+		},
+		{
 			name: "program functions take precedence over built-ins",
 			src: `○integer: max(integer: a, integer: b)
   return 0`,
@@ -336,6 +356,8 @@ func TestRuntimeErrors(t *testing.T) {
 		{"sqrt of negative", "output sqrt(-1)", "", "line 1: square root of negative number -1"},
 		{"builtin arity", "output pow(2)", "", "line 1: pow expects 2 arguments, got 1"},
 		{"builtin argument type", `output abs("x")`, "", `line 1: abs: argument is string "x", not a number`},
+		{"append undefined to string", "string: s ← \"\"\ncharacter: c\nappend c to s", "", "line 3: cannot append c to string s: it is undefined, not a string"},
+		{"exists in a number", "output 1 exists in 2", "", "line 1: cannot compute (1 exists in 2): 1 is integer, 2 is integer"},
 		{"getChar out of range", `output getChar("ab", 3)`, "", "index 3 out of range for getChar string (length 2"},
 		{"break outside loop", "exit the while block", "", "line 1: exit/break outside of a loop"},
 	}

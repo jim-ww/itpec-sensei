@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"slices"
 	"strings"
 )
 
@@ -208,14 +209,7 @@ func (in *Interp) exec(s Stmt) ctrl {
 		in.assign(s.A, b)
 		in.assign(s.B, a)
 	case *AppendStmt:
-		v := in.eval(s.Value)
-		arr, name := in.evalNamed(s.Target)
-		a, ok := arr.(*Array)
-		if !ok {
-			in.failf("cannot append to %s: it is %s, not an array", name, typeName(arr))
-		}
-		a.Elems = append(a.Elems, v)
-		in.record(Change{Name: fmt.Sprintf("%s[%d]", name, len(a.Elems)), New: v, Created: true})
+		in.execAppend(s)
 	case *ReturnStmt:
 		f := in.top()
 		f.ret = nil
@@ -283,6 +277,36 @@ func (in *Interp) endLoop(r ctrl, label string) (ctrl, bool) {
 		return r, true
 	}
 	return ctrlNone, false
+}
+
+// execAppend adds an element to an array in place, or a character or
+// string to a string variable.
+func (in *Interp) execAppend(s *AppendStmt) {
+	v := in.eval(s.Value)
+	target, name := in.evalNamed(s.Target)
+	switch t := target.(type) {
+	case string:
+		add, ok := v.(string)
+		if !ok {
+			in.failf("cannot append %s to string %s: it is %s, not a string", s.Value, name, typeName(v))
+		}
+		if s.Front {
+			in.assign(s.Target, add+t)
+		} else {
+			in.assign(s.Target, t+add)
+		}
+	case *Array:
+		i := len(t.Elems)
+		if s.Front {
+			t.Elems = slices.Insert(t.Elems, 0, v)
+			i = 0
+		} else {
+			t.Elems = append(t.Elems, v)
+		}
+		in.record(Change{Name: fmt.Sprintf("%s[%d]", name, i+1), New: v, Created: true})
+	default:
+		in.failf("cannot append to %s: it is %s, not an array or string", name, typeName(target))
+	}
 }
 
 func (in *Interp) execDecl(d *DeclStmt, scope map[string]*variable) {
@@ -618,8 +642,25 @@ func (in *Interp) binary(e *Binary) Value {
 		return !equal(l, r)
 	case "<", "≤", ">", "≥":
 		return in.compare(e.Op, l, r, e.L, e.R)
+	case "exists in":
+		return in.contains(l, r, e)
 	}
 	return in.arith(e.Op, l, r, e.L, e.R)
+}
+
+// contains reports whether x is an element of the array c, or a substring
+// of the string c.
+func (in *Interp) contains(x, c Value, e *Binary) bool {
+	switch c := c.(type) {
+	case *Array:
+		return slices.ContainsFunc(c.Elems, func(v Value) bool { return equal(x, v) })
+	case string:
+		if s, ok := x.(string); ok {
+			return strings.Contains(c, s)
+		}
+	}
+	in.failf("cannot compute %s: %s", e, describePair(x, c, e.L, e.R))
+	return false
 }
 
 // equal compares numbers by value (1 = 1.0), arrays and objects by
