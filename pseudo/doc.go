@@ -27,6 +27,7 @@
 //	for (increase i from 1 to n by 1) … endfor     also "i increases from", "decrease"/"decreases"; "by" defaults to 1
 //	for (each x in a) … endfor
 //	exit the while block     any "exit …" line, or break, leaves the innermost loop; continue
+//	exit the for block marked α    leaves the loop whose first line ends with the comment "// α"
 //	return [expr]
 //	output a, b              one line; items joined by a space unless one of the pair is a string
 //	append x to [the end of] a     also "add x to the end of a"

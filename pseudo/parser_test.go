@@ -160,6 +160,17 @@ func TestParseForForms(t *testing.T) {
 	assert.Equal(t, "a", fe.In.String())
 }
 
+func TestParseLoopLabels(t *testing.T) {
+	prog, err := Parse("for (each x in a)   // α\n  do  // β\n    exit the for block marked α\n  while (true)\n  while (x)  // a comment\n  endwhile\nendfor")
+	require.NoError(t, err)
+	f := prog.Top[0].(*ForEachStmt)
+	assert.Equal(t, "α", f.Label)
+	d := f.Body[0].(*DoWhileStmt)
+	assert.Equal(t, "β", d.Label)
+	assert.Equal(t, "α", d.Body[0].(*BreakStmt).Label)
+	assert.Empty(t, f.Body[1].(*WhileStmt).Label)
+}
+
 func TestParseASCIIMarker(t *testing.T) {
 	prog, err := Parse("O integer: f(integer: n)\n  return n\no g()\n  output 1\n")
 	require.NoError(t, err)
@@ -195,6 +206,8 @@ func TestParseErrors(t *testing.T) {
 		{"unclosed paren", "x ← (1 + 2", "line 1: expected ), found end of file"},
 		{"duplicate function", "○f()\n  return\n○f()\n  return", "line 3: function f is defined twice"},
 		{"reserved name", "integer: if", "line 1: \"if\" is a reserved word"},
+		{"unknown loop label", "while (true)   // α\n  exit the while block marked β\nendwhile", "line 2: no enclosing loop is marked β"},
+		{"swap without and", "swap a b", "line 1: expected \"and\", found \"b\""},
 		{"bad for", "for (i = 1)\nendfor", "line 1: unrecognized for-loop control, expected e.g. \"for (increase i from 1 to n by 1)\""},
 	}
 	for _, tt := range tests {

@@ -1,0 +1,25 @@
+/* 2025B FE-B Q15, answer f: A = words[j] = term, B = isContainsTerm = true */
+○real: calcIDF(string: term, string []: corpus)
+  integer: i, j, numDocs, numWords, termCount
+  boolean: isContainsTerm
+  real: idf
+  string []: words
+  termCount ← 0
+  numDocs ← the number of elements in corpus
+  for (increase i from 1 to numDocs by 1)
+    isContainsTerm ← false
+    words ← split(corpus[i])
+    numWords ← the number of elements in words
+    for (increase j from 1 to numWords by 1)   // α
+      if (words[j] = term)
+        isContainsTerm ← true
+        exit the for block marked α
+      endif
+    endfor
+    if (isContainsTerm = true)
+      termCount ← termCount + 1
+    endif
+  endfor
+  idf ← log(numDocs ÷ (1 + termCount)) /* Division is performed
+                                           in data type real */
+  return idf

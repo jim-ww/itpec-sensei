@@ -29,6 +29,7 @@ type Interp struct {
 	ran     bool
 	steps   int
 	objects int
+	exitTo  string // label of the loop a running "exit … marked" leaves
 }
 
 type variable struct {
@@ -225,6 +226,7 @@ func (in *Interp) exec(s Stmt) ctrl {
 		return ctrlReturn
 	case *BreakStmt:
 		in.emitLine(s.Line, nil)
+		in.exitTo = s.Label
 		return ctrlBreak
 	case *ContinueStmt:
 		in.emitLine(s.Line, nil)
@@ -238,18 +240,14 @@ func (in *Interp) exec(s Stmt) ctrl {
 			if !c {
 				return ctrlNone
 			}
-			if r := in.execBlock(s.Body); r == ctrlBreak {
-				return ctrlNone
-			} else if r == ctrlReturn {
+			if r, stop := in.endLoop(in.execBlock(s.Body), s.Label); stop {
 				return r
 			}
 			in.step(s.Line)
 		}
 	case *DoWhileStmt:
 		for {
-			if r := in.execBlock(s.Body); r == ctrlBreak {
-				return ctrlNone
-			} else if r == ctrlReturn {
+			if r, stop := in.endLoop(in.execBlock(s.Body), s.Label); stop {
 				return r
 			}
 			in.step(s.CondLine)
@@ -268,6 +266,23 @@ func (in *Interp) exec(s Stmt) ctrl {
 	}
 	in.emitLine(s.line(), nil)
 	return ctrlNone
+}
+
+// endLoop handles how a loop body ended: it reports whether the loop
+// labelled label stops, and what the loop statement returns. A break
+// marked with another label leaves this loop and continues outward.
+func (in *Interp) endLoop(r ctrl, label string) (ctrl, bool) {
+	switch r {
+	case ctrlBreak:
+		if in.exitTo != "" && in.exitTo != label {
+			return ctrlBreak, true
+		}
+		in.exitTo = ""
+		return ctrlNone, true
+	case ctrlReturn:
+		return r, true
+	}
+	return ctrlNone, false
 }
 
 func (in *Interp) execDecl(d *DeclStmt, scope map[string]*variable) {
@@ -322,9 +337,7 @@ func (in *Interp) execFor(s *ForStmt) ctrl {
 		if !c {
 			return ctrlNone
 		}
-		if r := in.execBlock(s.Body); r == ctrlBreak {
-			return ctrlNone
-		} else if r == ctrlReturn {
+		if r, stop := in.endLoop(in.execBlock(s.Body), s.Label); stop {
 			return r
 		}
 		in.step(s.Line)
@@ -355,9 +368,7 @@ func (in *Interp) execForEach(s *ForEachStmt) ctrl {
 		}
 		in.assign(&Ident{s.Var}, item)
 		in.emitLine(s.Line, nil)
-		if r := in.execBlock(s.Body); r == ctrlBreak {
-			return ctrlNone
-		} else if r == ctrlReturn {
+		if r, stop := in.endLoop(in.execBlock(s.Body), s.Label); stop {
 			return r
 		}
 	}

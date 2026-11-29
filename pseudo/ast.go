@@ -90,16 +90,20 @@ type (
 		Clauses []IfClause // if, then elseifs
 		Else    []Stmt
 	}
+	// Loops carry the label of a "// α" comment on their first line, for
+	// "exit the for block marked α".
 	WhileStmt struct {
 		Pos
-		Cond Expr
-		Body []Stmt
+		Cond  Expr
+		Body  []Stmt
+		Label string
 	}
 	DoWhileStmt struct {
 		Pos
 		Body     []Stmt
 		Cond     Expr
 		CondLine int
+		Label    string
 	}
 	// ForStmt is a counting loop: Var runs from From to To by Step,
 	// upward unless Down is set.
@@ -109,19 +113,25 @@ type (
 		From, To, Step Expr
 		Down           bool
 		Body           []Stmt
+		Label          string
 	}
 	// ForEachStmt iterates over the elements of an array or string.
 	ForEachStmt struct {
 		Pos
-		Var  string
-		In   Expr
-		Body []Stmt
+		Var   string
+		In    Expr
+		Body  []Stmt
+		Label string
 	}
 	ReturnStmt struct {
 		Pos
 		Value Expr // nil for a bare return
 	}
-	BreakStmt    struct{ Pos }
+	// BreakStmt leaves the innermost loop, or the loop marked Label.
+	BreakStmt struct {
+		Pos
+		Label string
+	}
 	ContinueStmt struct{ Pos }
 	OutputStmt   struct {
 		Pos

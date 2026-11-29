@@ -39,7 +39,7 @@ func TestLex(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			toks, err := lex(tt.src)
+			toks, _, err := lex(tt.src)
 			require.NoError(t, err)
 			assert.Equal(t, tt.want, kinds(toks))
 		})
@@ -47,7 +47,7 @@ func TestLex(t *testing.T) {
 }
 
 func TestLexPositionsAndText(t *testing.T) {
-	toks, err := lex("a\n  bb ← \"x y\"")
+	toks, _, err := lex("a\n  bb ← \"x y\"")
 	require.NoError(t, err)
 	require.Len(t, toks, 6)
 	assert.Equal(t, token{kind: tokIdent, text: "bb", line: 2, col: 3}, toks[2])
@@ -64,7 +64,7 @@ func TestLexErrors(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := lex(tt.src)
+			_, _, err := lex(tt.src)
 			require.Error(t, err)
 			assert.Equal(t, tt.want, err.Error())
 		})

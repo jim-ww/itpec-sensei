@@ -98,18 +98,19 @@ func isSuperscript(r rune) bool {
 	return ok
 }
 
-// lex splits src into tokens. Newlines inside (), [] and {} are dropped so
-// long argument lists and array literals may span lines, and a newline
-// directly followed by ← is dropped so an initializer may continue on the
-// next line, as exam programs sometimes do.
-func lex(src string) ([]token, error) {
-	l := &lexer{src: []rune(src), line: 1, col: 1}
+// lex splits src into tokens and returns the text of each line's // comment
+// by line number (comments mark loops: "for (…)  // α"). Newlines inside
+// (), [] and {} are dropped so long argument lists and array literals may
+// span lines, and a newline directly followed by ← is dropped so an
+// initializer may continue on the next line, as exam programs sometimes do.
+func lex(src string) ([]token, map[int]string, error) {
+	l := &lexer{src: []rune(src), line: 1, col: 1, comments: map[int]string{}}
 	var toks []token
 	depth := 0
 	for {
 		t, err := l.next()
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		switch t.kind {
 		case tokLParen, tokLBracket, tokLBrace:
@@ -129,7 +130,7 @@ func lex(src string) ([]token, error) {
 		}
 		toks = append(toks, t)
 		if t.kind == tokEOF {
-			return toks, nil
+			return toks, l.comments, nil
 		}
 	}
 }
@@ -138,6 +139,7 @@ type lexer struct {
 	src       []rune
 	pos       int
 	line, col int
+	comments  map[int]string
 }
 
 func (l *lexer) peek(off int) rune {
@@ -188,9 +190,11 @@ func (l *lexer) next() (token, error) {
 		case unicode.IsSpace(r):
 			l.advance()
 		case l.hasPrefix("//"):
+			line, start := l.line, l.pos+2
 			for l.pos < len(l.src) && l.peek(0) != '\n' {
 				l.advance()
 			}
+			l.comments[line] = strings.TrimSpace(string(l.src[start:l.pos]))
 		case l.hasPrefix("/*"):
 			start := l.line
 			l.advance()

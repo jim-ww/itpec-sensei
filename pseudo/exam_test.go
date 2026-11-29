@@ -14,6 +14,7 @@ import (
 // Subject B questions with the correct answer filled into the blanks; the
 // expected results are the ones the official answer implies.
 func TestExamPrograms(t *testing.T) {
+	const corpus = `{"ITPEC includes members from 6 countries", "many students prepare for the exam", "The ITPEC exam is essential for IT professionals"}`
 	tests := []struct {
 		file  string
 		calls []string // evaluated in order after the top level ran
@@ -66,6 +67,10 @@ func TestExamPrograms(t *testing.T) {
 			[]any{int64(1), int64(2), int64(6), int64(7), int64(8), int64(9), int64(11), int64(12), int64(14), int64(18)}},
 		{"2024a_q15_ngrams.pseudo", []string{`NGRAMS(2, "ITPEC includes members from 6 countries")`, `NGRAMS(3, "a b c")`},
 			"ITPEC includes \nincludes members \nmembers from \nfrom 6 \n6 countries \na b c \n", nil},
+		{"2025b_q03_subarray_sum.pseudo", []string{"subArraySum({6, 3, 2, 5, 1, 1, 7, 3}, 14)", "subArraySum({6, 3}, 4)"},
+			"4 7\nNo subarray found\n", nil},
+		{"2025b_q15_idf.pseudo", []string{`{calcIDF("ITPEC", ` + corpus + `), abs(calcIDF("many", ` + corpus + `) - 0.405465) < 0.000001}`}, "",
+			[]any{0.0, true}},
 		{"algorithms.pseudo", []string{"{sorted({5, 2, 9, 1, 5, 6}, false), sorted({5, 2, 9, 1, 5, 6}, true), sorted({}, true), sorted({1}, false)}"}, "",
 			[]any{
 				[]any{int64(1), int64(2), int64(5), int64(5), int64(6), int64(9)},
@@ -86,6 +91,7 @@ func TestExamPrograms(t *testing.T) {
 		"2024b_q05_geometric_mean.pseudo": {RealDivision: true},
 		"2025a_q15_minkowski.pseudo":      {RealDivision: true},
 		"2026a_q14_percentile.pseudo":     {RealDivision: true},
+		"2025b_q15_idf.pseudo":            {RealDivision: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.file+" "+strings.Join(tt.calls, "; "), func(t *testing.T) {

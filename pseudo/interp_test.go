@@ -236,6 +236,29 @@ output n`,
 			want: []any{[]any{int64(3), int64(8), int64(1)}, int64(2), int64(7)},
 		},
 		{
+			name: "exit the loop marked by a comment",
+			src: `○integer array: test()
+  integer array: out ← {}
+  integer: i, j
+  for (increase i from 1 to 3 by 1)   // α
+    j ← 0
+    while (true)   // β
+      j ← j + 1
+      if (j = 2)
+        exit the while block marked β
+      endif
+      if (i = 2)
+        exit the for block marked α
+      endif
+      append i × 10 + j to out
+    endwhile
+    append i to out
+  endfor
+  return out`,
+			call: "test()",
+			want: []any{int64(11), int64(1)},
+		},
+		{
 			name: "program functions take precedence over built-ins",
 			src: `○integer: max(integer: a, integer: b)
   return 0`,

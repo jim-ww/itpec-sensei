@@ -3,17 +3,19 @@ package pseudo
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // Parse parses a pseudocode source file.
 func Parse(src string) (prog *Program, err error) {
-	toks, err := lex(src)
+	toks, comments, err := lex(src)
 	if err != nil {
 		return nil, err
 	}
-	p := &parser{toks: toks}
+	p := &parser{toks: toks, comments: comments}
 	defer p.recover(&err)
 	prog = &Program{
 		Funcs:   map[string]*FuncDecl{},
@@ -45,7 +47,7 @@ func Parse(src string) (prog *Program, err error) {
 
 // ParseExpr parses a single expression, such as the call "f(5, {3, 1, 2})".
 func ParseExpr(src string) (e Expr, err error) {
-	toks, err := lex(src)
+	toks, _, err := lex(src)
 	if err != nil {
 		return nil, err
 	}
@@ -60,8 +62,10 @@ func ParseExpr(src string) (e Expr, err error) {
 }
 
 type parser struct {
-	toks []token
-	pos  int
+	toks     []token
+	pos      int
+	comments map[int]string // // comments by line
+	loops    []string       // labels of the enclosing loops, innermost last
 }
 
 // reserved words can't be used as variable names in expressions.
@@ -335,9 +339,11 @@ func (p *parser) parseStmt() Stmt {
 		return p.parseIf()
 	case p.isWord("while"):
 		p.next()
-		w := &WhileStmt{Pos: pos, Cond: p.parseExpr()}
+		w := &WhileStmt{Pos: pos, Cond: p.parseExpr(), Label: p.label(line)}
 		p.endStmt()
+		p.loops = append(p.loops, w.Label)
 		w.Body = p.parseNested("endwhile")
+		p.loops = p.loops[:len(p.loops)-1]
 		p.next()
 		s = w
 	case p.isWord("do") && (p.peek(1).kind == tokNewline || p.peek(1).kind == tokEOF):
@@ -345,9 +351,12 @@ func (p *parser) parseStmt() Stmt {
 		// being indented no deeper than "do"
 		col := p.next().col
 		p.endStmt()
-		d := &DoWhileStmt{Pos: pos, Body: p.parseBlock(func() bool {
+		d := &DoWhileStmt{Pos: pos, Label: p.label(line)}
+		p.loops = append(p.loops, d.Label)
+		d.Body = p.parseBlock(func() bool {
 			return p.atMarker() || (p.isWord("while") && p.tok().col <= col)
-		})}
+		})
+		p.loops = p.loops[:len(p.loops)-1]
 		if !p.isWord("while") {
 			p.fail("expected \"while (condition)\" closing the do block, found %s", p.tok())
 		}
@@ -363,12 +372,19 @@ func (p *parser) parseStmt() Stmt {
 			r.Value = p.parseExpr()
 		}
 		s = r
-	case p.isWord("exit", "break") && p.peek(1).kind != tokAssign && p.peek(1).kind != tokLParen:
-		// "exit the while block", "exit the for loop", "break"
+	case p.isWord("exit", "break") && !p.callOrAssign():
+		// "exit the while block", "exit the for loop", "break",
+		// "exit the for block marked α"
+		b := &BreakStmt{Pos: pos}
 		for !p.at(tokNewline) && !p.at(tokEOF) {
-			p.next()
+			if p.next().text == "marked" {
+				b.Label = p.next().text
+				if !slices.Contains(p.loops, b.Label) {
+					p.failAt(line, "no enclosing loop is marked %s", b.Label)
+				}
+			}
 		}
-		s = &BreakStmt{pos}
+		s = b
 	case p.isWord("continue") && (p.peek(1).kind == tokNewline || p.peek(1).kind == tokEOF):
 		p.next()
 		s = &ContinueStmt{pos}
@@ -414,6 +430,16 @@ func (p *parser) parseStmt() Stmt {
 	}
 	p.endStmt()
 	return s
+}
+
+// label returns the label a loop header on line carries: a // comment of
+// one word, as in "for (…)  // α".
+func (p *parser) label(line int) string {
+	c := p.comments[line]
+	if c == "" || strings.ContainsFunc(c, unicode.IsSpace) {
+		return ""
+	}
+	return c
 }
 
 // callOrAssign reports whether the word at the current position is used as
@@ -487,6 +513,7 @@ func (p *parser) parseIf() Stmt {
 // "by STEP" is optional and defaults to 1.
 func (p *parser) parseFor() Stmt {
 	pos := Pos{p.next().line}
+	label := p.label(pos.Line)
 	p.expect(tokLParen)
 	var s Stmt
 	switch {
@@ -512,14 +539,16 @@ func (p *parser) parseFor() Stmt {
 	}
 	p.expect(tokRParen)
 	p.endStmt()
+	p.loops = append(p.loops, label)
 	body := p.parseNested("endfor")
+	p.loops = p.loops[:len(p.loops)-1]
 	p.next()
 	p.endStmt()
 	switch f := s.(type) {
 	case *ForStmt:
-		f.Body = body
+		f.Body, f.Label = body, label
 	case *ForEachStmt:
-		f.Body = body
+		f.Body, f.Label = body, label
 	}
 	return s
 }

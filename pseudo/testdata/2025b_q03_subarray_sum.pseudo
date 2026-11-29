@@ -1,0 +1,17 @@
+/* 2025B FE-B Q3, answer b: A = N, B = sum + arr[end] */
+○subArraySum(integer []: arr, integer: targetSum)
+  integer: sum, start, end
+  integer: N ← the number of elements in arr
+  for (increase start from 1 to N by 1)
+    sum ← 0
+    for (increase end from start to N by 1)    // α
+      sum ← sum + arr[end]
+      if (sum = targetSum)
+        output start, end
+        return
+      elseif (sum > targetSum)
+        exit the for block marked α
+      endif
+    endfor
+  endfor
+  output "No subarray found"
