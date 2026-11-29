@@ -47,6 +47,9 @@ func (a *App) setup(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("load question bank: %w", err)
 	}
+	if err := bank.LoadGenerated(filepath.Join(a.DataDir, core.GeneratedDirName)); err != nil {
+		return fmt.Errorf("load generated questions: %w", err)
+	}
 
 	dbPath, err := core.DefaultDBPath()
 	if err != nil {

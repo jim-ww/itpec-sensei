@@ -16,6 +16,8 @@ type (
 	Question    = examdata.Question
 	ExamInfo    = examdata.ExamInfo
 	ExamData    = examdata.ExamData
+	Text        = examdata.Text
+	Generated   = examdata.Generated
 )
 
 // QuestionFilter narrows GetNextQuestion selection.
