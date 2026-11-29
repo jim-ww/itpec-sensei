@@ -61,6 +61,9 @@ func TestExamPrograms(t *testing.T) {
 			[]any{10.0, 6.0}},
 		{"2026a_q14_percentile.pseudo", []string{"calculatePercentile({30, 60, 80, 72, 15})"}, "",
 			[]any{25.0, 50.0, 100.0, 75.0, 0.0}},
+		{"2024b_q11_insertion_sort.pseudo", []string{"sort({5, 2, 9, 1, 5, 6})", "sort({2, 1})"}, "{1, 2, 5, 5, 6, 9}\n{1, 2}\n", nil},
+		{"2025b_q11_bubble_sort.pseudo", []string{"quickBubble({18, 1, 8, 6, 2, 9, 12, 14, 7, 11})"}, "",
+			[]any{int64(1), int64(2), int64(6), int64(7), int64(8), int64(9), int64(11), int64(12), int64(14), int64(18)}},
 		{"algorithms.pseudo", []string{"{sorted({5, 2, 9, 1, 5, 6}, false), sorted({5, 2, 9, 1, 5, 6}, true), sorted({}, true), sorted({1}, false)}"}, "",
 			[]any{
 				[]any{int64(1), int64(2), int64(5), int64(5), int64(6), int64(9)},

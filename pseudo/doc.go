@@ -30,6 +30,7 @@
 //	return [expr]
 //	output a, b              one line; items joined by a space unless one of the pair is a string
 //	append x to [the end of] a     also "add x to the end of a"
+//	swap a and b             also "swap the values of a[i] and a[i + 1]"
 //	f(args), obj.method(args)
 //
 // Functions and procedures start with ○ (〇 ◯, or an ASCII "o"/"O" followed

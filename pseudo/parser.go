@@ -379,8 +379,18 @@ func (p *parser) parseStmt() Stmt {
 			o.Args = append(o.Args, p.parseExpr())
 		}
 		s = o
-	case p.isWord("append", "add") && p.peek(1).kind != tokAssign && p.peek(1).kind != tokLParen &&
-		p.peek(1).kind != tokLBracket && p.peek(1).kind != tokDot:
+	case p.isWord("swap") && !p.callOrAssign():
+		// "swap a and b", "swap the values of a and b"
+		p.next()
+		if p.acceptWord("the") {
+			p.expectWord("values")
+			p.expectWord("of")
+		}
+		sw := &SwapStmt{Pos: pos, A: p.assignable(p.parsePostfix())}
+		p.expectWord("and")
+		sw.B = p.assignable(p.parsePostfix())
+		s = sw
+	case p.isWord("append", "add") && !p.callOrAssign():
 		// "append x to a", "append x to the end of a", "add x to the end of a"
 		p.next()
 		a := &AppendStmt{Pos: pos, Value: p.parseExpr()}
@@ -394,12 +404,7 @@ func (p *parser) parseStmt() Stmt {
 	default:
 		x := p.parseExpr()
 		if p.accept(tokAssign) {
-			switch x.(type) {
-			case *Ident, *Index, *Field:
-			default:
-				p.failAt(line, "cannot assign to %s", x)
-			}
-			s = &AssignStmt{Pos: pos, Target: x, Value: p.parseExpr()}
+			s = &AssignStmt{Pos: pos, Target: p.assignable(x), Value: p.parseExpr()}
 		} else {
 			if _, ok := x.(*Call); !ok {
 				p.failAt(line, "expression %s is not a statement", x)
@@ -409,6 +414,26 @@ func (p *parser) parseStmt() Stmt {
 	}
 	p.endStmt()
 	return s
+}
+
+// callOrAssign reports whether the word at the current position is used as
+// a variable or function name rather than as a statement keyword.
+func (p *parser) callOrAssign() bool {
+	switch p.peek(1).kind {
+	case tokAssign, tokLParen, tokLBracket, tokDot:
+		return true
+	}
+	return false
+}
+
+// assignable checks that x can be assigned to.
+func (p *parser) assignable(x Expr) Expr {
+	switch x.(type) {
+	case *Ident, *Index, *Field:
+		return x
+	}
+	p.fail("cannot assign to %s", x)
+	return nil
 }
 
 func (p *parser) isDecl() bool {

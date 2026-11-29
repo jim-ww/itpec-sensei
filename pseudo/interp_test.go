@@ -219,6 +219,18 @@ output n`,
 			want: int64(10),
 		},
 		{
+			name: "swap",
+			src: `○integer array: test()
+  integer array: a ← {1, 2, 3}
+  integer: x ← 7, y ← 8
+  swap a[1] and a[3]
+  swap the values of x and y
+  swap x and a[2]
+  return {a, x, y}`,
+			call: "test()",
+			want: []any{[]any{int64(3), int64(8), int64(1)}, int64(2), int64(7)},
+		},
+		{
 			name: "program functions take precedence over built-ins",
 			src: `○integer: max(integer: a, integer: b)
   return 0`,

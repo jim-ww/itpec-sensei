@@ -1,0 +1,15 @@
+/* 2024B FE-B Q11, answer f: A = swap A[k] and A[k - 1], B = k ← k - 1 */
+○sort(integer []: arg)
+  integer []: A ← arg
+  integer: i, k
+  for (increase i from 2 to the number of elements in A by 1)
+    k ← i
+    while (k > 1)
+      if (A[k - 1] ≤ A[k])
+        exit the while block
+      endif
+      swap A[k] and A[k - 1]
+      k ← k - 1
+    endwhile
+  endfor
+  output A

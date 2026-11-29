@@ -127,6 +127,11 @@ type (
 		Pos
 		Args []Expr
 	}
+	// SwapStmt is "swap a and b" / "swap the values of a and b".
+	SwapStmt struct {
+		Pos
+		A, B Expr
+	}
 	AppendStmt struct {
 		Pos
 		Value  Expr

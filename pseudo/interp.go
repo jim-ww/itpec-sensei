@@ -199,6 +199,10 @@ func (in *Interp) exec(s Stmt) ctrl {
 		}
 		in.top().output = sb.String()
 		fmt.Fprintln(in.opts.Output, sb.String())
+	case *SwapStmt:
+		a, b := in.eval(s.A), in.eval(s.B)
+		in.assign(s.A, b)
+		in.assign(s.B, a)
 	case *AppendStmt:
 		v := in.eval(s.Value)
 		arr, name := in.evalNamed(s.Target)

@@ -1,0 +1,18 @@
+/* 2025B FE-B Q11, answer a: A = maxIdx > 0, B = exchange = true */
+○integer []: quickBubble(integer []: array)
+  integer []: arraySorted ← array
+  boolean: exchange
+  integer: maxIdx, i
+  exchange ← true
+  maxIdx ← (the number of elements in arraySorted) - 1
+  while (maxIdx > 0 and exchange = true)
+    exchange ← false
+    for (increase i from 1 to maxIdx by 1)
+      if (arraySorted[i] > arraySorted[i + 1])
+        exchange ← true
+        swap the values of arraySorted[i] and arraySorted[i + 1]
+      endif
+    endfor
+    maxIdx ← maxIdx - 1
+  endwhile
+  return arraySorted
