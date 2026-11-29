@@ -46,6 +46,13 @@ func CheckQuestion(q *examdata.Question) Report {
 	}
 	opts := runOpts(t)
 	program := t.Program()
+	withPrelude := func(s string) string {
+		if v.Prelude == "" {
+			return s
+		}
+		return v.Prelude + "\n" + s
+	}
+	ref := withPrelude(v.Reference)
 
 	type check struct {
 		examdata.Check
@@ -70,7 +77,7 @@ func CheckQuestion(q *examdata.Question) Report {
 		}
 		stem := stemText(t)
 		for _, c := range all {
-			want := run(v.Reference, opts, c.Call, v.Compare, "")
+			want := run(ref, opts, c.Call, v.Compare, "")
 			if want.Err != "" {
 				r.errorf("reference: %s: %s", callLabel(c.Call), want.Err)
 				continue
@@ -109,7 +116,7 @@ func CheckQuestion(q *examdata.Question) Report {
 	refLines := make([]int, len(v.LineLimit))
 	for i, ll := range v.LineLimit {
 		if ll.Max == 0 {
-			refLines[i] = run(v.Reference, opts, ll.Call, nil, ll.Pattern).Lines
+			refLines[i] = run(ref, opts, ll.Call, nil, ll.Pattern).Lines
 		}
 	}
 
@@ -127,7 +134,7 @@ func CheckQuestion(q *examdata.Question) Report {
 			if err != nil {
 				fail("%v", err)
 			}
-			src = filled
+			src = withPrelude(filled)
 		}
 		for _, c := range checks {
 			if !rep.Matches {
@@ -168,7 +175,7 @@ func CheckQuestion(q *examdata.Question) Report {
 			}
 			on := src
 			if on == "" {
-				on = v.Reference
+				on = ref
 			}
 			val, err := derive(on, opts, d)
 			if err != nil {

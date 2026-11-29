@@ -110,3 +110,21 @@ func TestCheckLineLimit(t *testing.T) {
 	r = CheckQuestion(&q)
 	assert.True(t, r.OK(), "without max, the reference's count is the limit: "+r.Describe())
 }
+
+func TestCheckPrelude(t *testing.T) {
+	q := examdata.Question{ID: 1, SimpleAnswer: "a", Tags: []string{"linked-list", "arith-none"},
+		Explanation: &examdata.Explanation{Topic: "Linked List", Explanation: "x"},
+		Text: &examdata.Text{Kind: "code", Type: "fill-program", Difficulty: 1,
+			Instruction: "From the answer group below, select the correct answer to be inserted into ⟦A⟧ in the program. Here, the array index starts at 1.",
+			Blocks:      []examdata.Block{{ClassTable: &examdata.ClassTable{Class: "Node"}}, {Program: "○integer: second(Node: n)\n  return ⟦A⟧"}},
+			Blanks:      []string{"A"},
+			Options: []examdata.Option{{Label: "a", Fill: map[string]string{"A": "n.next.val"}}, {Label: "b", Fill: map[string]string{"A": "n.val"}},
+				{Label: "c", Fill: map[string]string{"A": "n.next.next.val"}}, {Label: "d", Fill: map[string]string{"A": "n.next"}}},
+			Verify: &examdata.Verify{
+				Prelude:   "class Node\n  integer: val\n  Node: next\nendclass",
+				Reference: "○integer: second(Node: n)\n  Node: m ← n.next\n  return m.val",
+				Checks:    []examdata.Check{{Call: "second(Node(1, Node(2, Node(3))))", Expect: "2"}},
+			}}}
+	r := CheckQuestion(&q)
+	assert.True(t, r.OK(), r.Describe())
+}

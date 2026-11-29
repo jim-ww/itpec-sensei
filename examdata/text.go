@@ -115,6 +115,7 @@ type Option struct {
 type Verify struct {
 	Checks    []Check     `json:"checks,omitempty"`
 	Reference string      `json:"reference,omitempty"` // hidden independent solution
+	Prelude   string      `json:"prelude,omitempty"`   // hidden code, such as class declarations, put before the program and the reference
 	Random    *Random     `json:"random,omitempty"`
 	Derive    []Derive    `json:"derive,omitempty"`  // trace/mixed/compute: how description blanks get their values
 	Compare   []string    `json:"compare,omitempty"` // globals compared after each check
