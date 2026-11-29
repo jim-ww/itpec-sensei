@@ -25,7 +25,7 @@ func newGenCmd(app *App) *cobra.Command {
 			return app.resolveDataDir()
 		},
 	}
-	cmd.AddCommand(newGenCheckCmd(app), newGenImportCmd(app), newGenListCmd(app), newGenPromptCmd(app), newGenShowCmd(app))
+	cmd.AddCommand(newGenCheckCmd(app), newGenImportCmd(app), newGenListCmd(app), newGenPromptCmd(app), newGenShowCmd(app), newGenReviewCmd(app))
 	return cmd
 }
 
