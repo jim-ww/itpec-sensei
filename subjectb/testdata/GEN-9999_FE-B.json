@@ -1,0 +1,143 @@
+{
+  "examId": "GEN-9999_FE-B",
+  "examInfo": {"exam": "Real FE-B questions rewritten in the generated schema", "totalQuestions": 4, "durationMinutes": 20},
+  "generated": {"format": 1, "createdAt": "2026-11-29", "generator": "transcription", "briefVersion": 1, "phase": "code"},
+  "questions": [
+    {
+      "id": 1,
+      "answer": "b",
+      "explanation": {"topic": "Stack", "explanation": "2024A FE-B Q8. The stack is full once index has moved past max; push stores then increments, pop decrements then reads."},
+      "tags": ["stack", "arith-none"],
+      "text": {
+        "kind": "code",
+        "type": "fill-program",
+        "difficulty": 1,
+        "instruction": "From the answer group below, select the correct combination of answers to be inserted into ⟦A⟧ through ⟦C⟧ in the program. Here, the array index starts at 1.",
+        "blocks": [
+          {"para": "The following program implements a stack of at most max integers on the array content. The function push stores i on top of the stack and returns true, or returns false when the stack is full. The function pop removes the top element and returns it, or returns -1 when the stack is empty."},
+          {"para": "For example, after push(1) and push(2), pop() returns 2."},
+          {"program": "global: integer []: content ← {undefined, undefined, undefined, undefined}\nglobal: integer: index ← 1\nglobal: integer: max ← 4\n\n○boolean: empty()\n  if (index = 1)\n    return true\n  else\n    return false\n  endif\n\n○boolean: full()\n  if (⟦A⟧)\n    return true\n  else\n    return false\n  endif\n\n○boolean: push(integer: i)\n  if (not full())\n    content[index] ← i\n    index ← ⟦B⟧\n    return true\n  else\n    return false\n  endif\n\n○integer: pop()\n  if (not empty())\n    index ← ⟦C⟧\n    return content[index]\n  else\n    return -1\n  endif"}
+        ],
+        "blanks": ["A", "B", "C"],
+        "options": [
+          {"label": "a", "fill": {"A": "index > max", "B": "index + 1", "C": "index + 1"}},
+          {"label": "b", "fill": {"A": "index > max", "B": "index + 1", "C": "index - 1"}},
+          {"label": "c", "fill": {"A": "index > max", "B": "index - 1", "C": "index + 1"}},
+          {"label": "d", "fill": {"A": "index > max", "B": "index - 1", "C": "index - 1"}},
+          {"label": "e", "fill": {"A": "index = max", "B": "index + 1", "C": "index + 1"}},
+          {"label": "f", "fill": {"A": "index = max", "B": "index + 1", "C": "index - 1"}},
+          {"label": "g", "fill": {"A": "index = max", "B": "index - 1", "C": "index + 1"}},
+          {"label": "h", "fill": {"A": "index = max", "B": "index - 1", "C": "index - 1"}}
+        ],
+        "verify": {
+          "checks": [
+            {"call": "{push(1), push(2), pop()}", "stem": true},
+            {"call": "{push(1), push(2), push(3), push(4), push(5), pop(), pop(), pop(), pop(), pop(), empty()}",
+             "expect": "{true, true, true, true, false, 4, 3, 2, 1, -1, true}"},
+            {"call": "pop()", "expect": "-1"}
+          ],
+          "reference": "global: integer []: content ← {undefined, undefined, undefined, undefined}\nglobal: integer: count ← 0\n\n○boolean: empty()\n  return count = 0\n\n○boolean: push(integer: i)\n  if (count = 4)\n    return false\n  endif\n  count ← count + 1\n  content[count] ← i\n  return true\n\n○integer: pop()\n  integer: v\n  if (count = 0)\n    return -1\n  endif\n  v ← content[count]\n  count ← count - 1\n  return v"
+        },
+        "status": "verified"
+      }
+    },
+    {
+      "id": 2,
+      "answer": "f",
+      "explanation": {"topic": "Sorting", "explanation": "2024B FE-B Q11. Insertion sort moves A[k] left by swapping with A[k - 1] while it is smaller."},
+      "tags": ["insertion-sort", "arith-none"],
+      "text": {
+        "kind": "code",
+        "type": "fill-program",
+        "difficulty": 2,
+        "instruction": "From the answer group below, select the correct combination of answers to be inserted into ⟦A⟧ and ⟦B⟧ in the program. Here, the array index starts at 1.",
+        "blocks": [
+          {"para": "The procedure sort sorts the elements of the integer array arg in ascending order by insertion sort and outputs the result."},
+          {"program": "○sort(integer []: arg)\n  integer []: A ← arg\n  integer: i, k\n  for (increase i from 2 to the number of elements in A by 1)\n    k ← i\n    while (k > 1)\n      if (A[k - 1] ≤ A[k])\n        exit the while block\n      endif\n      ⟦A⟧\n      ⟦B⟧\n    endwhile\n  endfor\n  output A"}
+        ],
+        "blanks": ["A", "B"],
+        "options": [
+          {"label": "a", "fill": {"A": "A[k] ← A[k - 1]", "B": "k ← k + 1"}},
+          {"label": "b", "fill": {"A": "A[k] ← A[k - 1]", "B": "k ← k - 1"}},
+          {"label": "c", "fill": {"A": "swap A[k] and A[k + 1]", "B": "k ← k + 1"}},
+          {"label": "d", "fill": {"A": "swap A[k] and A[k + 1]", "B": "k ← k - 1"}},
+          {"label": "e", "fill": {"A": "swap A[k] and A[k - 1]", "B": "k ← k + 1"}},
+          {"label": "f", "fill": {"A": "swap A[k] and A[k - 1]", "B": "k ← k - 1"}}
+        ],
+        "verify": {
+          "checks": [
+            {"call": "sort({5, 2, 9, 1, 5, 6})", "output": "{1, 2, 5, 5, 6, 9}"}
+          ],
+          "reference": "○sort(integer []: arg)\n  integer []: A ← arg\n  integer: i, j, m\n  for (increase i from 1 to the number of elements in A by 1)\n    m ← i\n    for (increase j from i + 1 to the number of elements in A by 1)\n      if (A[j] < A[m])\n        m ← j\n      endif\n    endfor\n    swap A[i] and A[m]\n  endfor\n  output A",
+          "random": {"call": "sort(randarray(randint(1, 8), 0, 9))", "cases": 50, "seed": 1}
+        },
+        "status": "verified"
+      }
+    },
+    {
+      "id": 3,
+      "answer": "c",
+      "explanation": {"topic": "Recursion", "explanation": "2025A FE-B Q7. 7 is larger than every element, so the search moves right three times (mid 3, 5, 6) before low > high."},
+      "tags": ["binary-search", "recursion", "arith-light"],
+      "text": {
+        "kind": "code",
+        "type": "trace",
+        "difficulty": 3,
+        "instruction": "From the answer group below, select the correct answer to be inserted into ⟦A⟧ in the description. Here, the array index starts at 1.",
+        "blocks": [
+          {"para": "The function binarySearch searches the sorted array arr for target between the indexes low and high, and returns its index, or -1 if it is not found."},
+          {"para": "When the function is called as binarySearch({1, 2, 3, 4, 5, 6}, 7, 1, 6), the number of times the string “call” is output is ⟦A⟧."},
+          {"program": "○integer: binarySearch(integer []: arr, integer: target,\n                       integer: low, integer: high)\n  integer: mid\n  if (low > high)\n    return -1\n  endif\n  mid ← integer part of ((low + high) ÷ 2)\n  if (arr[mid] > target)\n    output \"call\"\n    return binarySearch(arr, target, low, mid - 1)\n  elseif (arr[mid] < target)\n    output \"call\"\n    return binarySearch(arr, target, mid + 1, high)\n  else\n    return mid\n  endif"}
+        ],
+        "blanks": ["A"],
+        "options": [
+          {"label": "a", "fill": {"A": "1"}},
+          {"label": "b", "fill": {"A": "2"}},
+          {"label": "c", "fill": {"A": "3"}},
+          {"label": "d", "fill": {"A": "4"}}
+        ],
+        "verify": {
+          "derive": [{"blank": "A", "call": "binarySearch({1, 2, 3, 4, 5, 6}, 7, 1, 6)", "take": "count", "match": "call"}]
+        },
+        "status": "verified"
+      }
+    },
+    {
+      "id": 4,
+      "answer": "b",
+      "explanation": {"topic": "String Processing", "explanation": "2024A FE-B Q12. Comparing up to the middle is enough; going further repeats comparisons, which the minimum-iterations rule forbids."},
+      "tags": ["palindrome", "arith-light"],
+      "text": {
+        "kind": "code",
+        "type": "fill-program",
+        "difficulty": 2,
+        "instruction": "From the answer group below, select the correct answer to be inserted into ⟦A⟧ in the program. Here, the array index starts at 1.",
+        "blocks": [
+          {"para": "The procedure isPalindrome outputs whether the string str reads the same forwards and backwards. The procedure should use the minimum number of iterations for any number of characters in the string."},
+          {"program": "○isPalindrome(string: str)\n  integer: i, j, len\n  boolean: flag\n  flag ← true\n  len ← number of characters in str\n  i ← 1\n  j ← len\n  while (⟦A⟧)\n    if (the i-th character of string str ≠ the j-th character of string str)\n      flag ← false\n      exit the while block\n    endif\n    i ← i + 1\n    j ← j - 1\n  endwhile\n  if (flag)\n    output str, \" is a palindrome.\"\n  else\n    output str, \" is not a palindrome.\"\n  endif"}
+        ],
+        "blanks": ["A"],
+        "options": [
+          {"label": "a", "fill": {"A": "i < len ÷ 2"}},
+          {"label": "b", "fill": {"A": "i < (len ÷ 2) + 1"}},
+          {"label": "c", "fill": {"A": "i < len"}},
+          {"label": "d", "fill": {"A": "i ≤ len"}},
+          {"label": "e", "fill": {"A": "i ≤ (len ÷ 2) + 1"}}
+        ],
+        "verify": {
+          "checks": [
+            {"call": "isPalindrome(\"ABBA\")", "output": "ABBA is a palindrome."},
+            {"call": "isPalindrome(\"ABCA\")"}
+          ],
+          "reference": "○isPalindrome(string: str)\n  integer: k\n  string: r ← \"\"\n  for (increase k from 1 to number of characters in str by 1)\n    prepend the k-th character of string str to r\n  endfor\n  if (r = str)\n    output str, \" is a palindrome.\"\n  else\n    output str, \" is not a palindrome.\"\n  endif",
+          "random": {"call": "isPalindrome(randstring(randint(1, 7), \"AB\"))", "cases": 100, "seed": 3},
+          "lineLimit": [
+            {"call": "isPalindrome(\"ABBA\")", "pattern": "while (", "max": 3},
+            {"call": "isPalindrome(\"MADAM\")", "pattern": "while (", "max": 3}
+          ]
+        },
+        "status": "verified"
+      }
+    }
+  ]
+}
