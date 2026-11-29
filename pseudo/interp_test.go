@@ -72,6 +72,11 @@ func TestEvalExpressions(t *testing.T) {
 		{"integer part of the square root of 10", int64(3)},
 		{"integer part of (π × 100)", int64(314)},
 		{"-∞ < -1000000 and ∞ > 1000000", true},
+		{`split("to be  or")`, &Array{Elems: []Value{"to", "be", "or"}}},
+		{`{length("abc"), length({1, 2})}`, &Array{Elems: []Value{int64(3), int64(2)}}},
+		{`getChar("abc", 2)`, "b"},
+		{`{findSubstring("a@b@c", "@", 1), findSubstring("a@b@c", "@", 3), findSubstring("a@b@c", "@", 5), findSubstring("abc", "bc", 1)}`,
+			&Array{Elems: []Value{int64(2), int64(4), int64(0), int64(2)}}},
 		// short-circuit: the out-of-range index is never evaluated
 		{"false and {1}[5] = 1", false},
 		{"true or {1}[5] = 1", true},
@@ -308,6 +313,7 @@ func TestRuntimeErrors(t *testing.T) {
 		{"sqrt of negative", "output sqrt(-1)", "", "line 1: square root of negative number -1"},
 		{"builtin arity", "output pow(2)", "", "line 1: pow expects 2 arguments, got 1"},
 		{"builtin argument type", `output abs("x")`, "", `line 1: abs: argument is string "x", not a number`},
+		{"getChar out of range", `output getChar("ab", 3)`, "", "index 3 out of range for getChar string (length 2"},
 		{"break outside loop", "exit the while block", "", "line 1: exit/break outside of a loop"},
 	}
 	for _, tt := range tests {

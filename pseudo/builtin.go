@@ -2,6 +2,7 @@ package pseudo
 
 import (
 	"math"
+	"strings"
 )
 
 // builtin is a function exam programs use without defining it; questions
@@ -12,12 +13,23 @@ type builtin struct {
 	fn    func(in *Interp, args []Value) Value
 }
 
-var builtins = map[string]builtin{
-	"pow":   {2, biPow},
-	"sqrt":  {1, biSqrt},
-	"abs":   {1, biAbs},
-	"floor": {1, biFloor},
-	"log":   {1, biLog},
+var builtins map[string]builtin
+
+// init fills builtins; a plain initializer would be an initialization cycle
+// (built-ins evaluate expressions, which call built-ins).
+func init() {
+	builtins = map[string]builtin{
+		"pow":   {2, biPow},
+		"sqrt":  {1, biSqrt},
+		"abs":   {1, biAbs},
+		"floor": {1, biFloor},
+		"log":   {1, biLog},
+
+		"split":         {1, biSplit},
+		"length":        {1, biLength},
+		"getChar":       {2, biGetChar},
+		"findSubstring": {3, biFindSubstring},
+	}
 }
 
 // callBuiltin runs the named built-in, reporting false if there is none.
@@ -121,3 +133,61 @@ func (in *Interp) power(e *Pow) Value {
 	}
 	return math.Pow(fx, fy)
 }
+
+// str returns v as a string, failing if it isn't one.
+func (in *Interp) str(fn string, v Value) string {
+	s, ok := v.(string)
+	if !ok {
+		in.failf("%s: argument is %s %s, not a string", fn, typeName(v), Format(v))
+	}
+	return s
+}
+
+// biSplit returns the words of a string separated by spaces.
+func biSplit(in *Interp, args []Value) Value {
+	words := strings.Fields(in.str("split", args[0]))
+	arr := &Array{Elems: make([]Value, len(words))}
+	for i, w := range words {
+		arr.Elems[i] = w
+	}
+	return arr
+}
+
+// biLength returns the number of characters of a string or elements of an
+// array.
+func biLength(in *Interp, args []Value) Value {
+	return in.eval(&Length{X: &valueExpr{args[0]}})
+}
+
+// biGetChar returns the character at a position of a string.
+func biGetChar(in *Interp, args []Value) Value {
+	s := in.str("getChar", args[0])
+	v, _ := in.indexValue(s, &valueExpr{args[1]}, "getChar string")
+	return v
+}
+
+// biFindSubstring returns the position of the first occurrence of substr
+// in str at or after position start, or base - 1 (0 for 1-based arrays) if
+// there is none.
+func biFindSubstring(in *Interp, args []Value) Value {
+	str := []rune(in.str("findSubstring", args[0]))
+	sub := in.str("findSubstring", args[1])
+	start, ok := args[2].(int64)
+	if !ok {
+		in.failf("findSubstring: start is %s %s, not an integer", typeName(args[2]), Format(args[2]))
+	}
+	base := in.base()
+	n := len([]rune(sub))
+	for i := max(int(start-base), 0); i+n <= len(str); i++ {
+		if string(str[i:i+n]) == sub {
+			return base + int64(i)
+		}
+	}
+	return base - 1
+}
+
+// valueExpr wraps an already evaluated value, so built-ins can reuse the
+// evaluation of phrases such as "the number of elements in".
+type valueExpr struct{ v Value }
+
+func (e *valueExpr) String() string { return Format(e.v) }

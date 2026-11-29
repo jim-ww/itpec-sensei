@@ -78,6 +78,11 @@
 //	floor(x)       integer, the closest integer ≤ x
 //	log(x)         real natural logarithm
 //	max(…), min(…) of numbers or of one array of numbers
+//	split(s)       string array, the words of s separated by spaces
+//	length(x)      number of characters of a string or elements of an array
+//	getChar(s, i)  character at position i of s
+//	findSubstring(s, sub, start)  position of the first sub in s at or
+//	               after start; 0 (with 0-based arrays, -1) if none
 //
 // Powers written with superscripts or words are integer when both
 // operands are integers and the exponent isn't negative, real otherwise.

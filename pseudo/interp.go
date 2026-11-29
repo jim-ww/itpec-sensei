@@ -142,6 +142,9 @@ func (in *Interp) recover(err *error) {
 	in.frames = in.frames[:1]
 }
 
+// base is the index of the first array element.
+func (in *Interp) base() int64 { return 1 }
+
 func (in *Interp) top() *frame { return in.frames[len(in.frames)-1] }
 
 // failf aborts execution with a runtime error at the current line.
@@ -544,6 +547,8 @@ func (in *Interp) eval(e Expr) Value {
 		in.failf("cannot take the number of elements of %s: it is %s", name, typeName(v))
 	case *Pow:
 		return in.power(e)
+	case *valueExpr:
+		return e.v
 	case *IntPart:
 		switch v := in.eval(e.X).(type) {
 		case int64:

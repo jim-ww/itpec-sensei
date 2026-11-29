@@ -64,6 +64,8 @@ func TestExamPrograms(t *testing.T) {
 		{"2024b_q11_insertion_sort.pseudo", []string{"sort({5, 2, 9, 1, 5, 6})", "sort({2, 1})"}, "{1, 2, 5, 5, 6, 9}\n{1, 2}\n", nil},
 		{"2025b_q11_bubble_sort.pseudo", []string{"quickBubble({18, 1, 8, 6, 2, 9, 12, 14, 7, 11})"}, "",
 			[]any{int64(1), int64(2), int64(6), int64(7), int64(8), int64(9), int64(11), int64(12), int64(14), int64(18)}},
+		{"2024a_q15_ngrams.pseudo", []string{`NGRAMS(2, "ITPEC includes members from 6 countries")`, `NGRAMS(3, "a b c")`},
+			"ITPEC includes \nincludes members \nmembers from \nfrom 6 \n6 countries \na b c \n", nil},
 		{"algorithms.pseudo", []string{"{sorted({5, 2, 9, 1, 5, 6}, false), sorted({5, 2, 9, 1, 5, 6}, true), sorted({}, true), sorted({1}, false)}"}, "",
 			[]any{
 				[]any{int64(1), int64(2), int64(5), int64(5), int64(6), int64(9)},

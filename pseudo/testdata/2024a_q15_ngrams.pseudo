@@ -1,0 +1,14 @@
+/* 2024A FE-B Q15, answer i: A = length - n + 1, B = i + n - 1 */
+○NGRAMS(integer: n, string: text)
+  string []: words ← split(text)
+  string: s
+  integer: i, j, length
+  length ← the number of elements in words
+  for (increase i from 1 to (length - n + 1) by 1)
+    s ← ""
+    for (increase j from i to (i + n - 1) by 1)
+      s ← s + words[j] + " "
+    endfor
+
+    output s
+  endfor
