@@ -1,6 +1,7 @@
 package pseudo
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -33,4 +34,12 @@ func TestTokensUnterminated(t *testing.T) {
 	toks := Tokens("x ← \"abc")
 	assert.Equal(t, TokenOther, toks[2].Kind)
 	assert.Equal(t, TokenIdent, toks[3].Kind)
+}
+
+func TestNotation(t *testing.T) {
+	n := Notation()
+	assert.True(t, strings.HasPrefix(n, "# Notation"))
+	assert.Contains(t, n, "# Semantics")
+	assert.Contains(t, n, "for (increase i from 1 to n by 1)")
+	assert.NotContains(t, n, "# Not supported")
 }

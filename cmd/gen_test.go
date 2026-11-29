@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/jim-ww/itpec-sensei/examdata"
 	"github.com/jim-ww/itpec-sensei/subjectb"
 )
 
@@ -57,4 +58,14 @@ func TestImportedBatchKeepsReport(t *testing.T) {
 	assert.Equal(t, "verified", q.Text.Status)
 	require.Len(t, q.Text.Report, 8)
 	assert.True(t, q.Text.Report[1].Matches)
+}
+
+func TestBatchIDs(t *testing.T) {
+	n, err := batchNumber("GEN-0012_FE-B")
+	require.NoError(t, err)
+	assert.Equal(t, 12, n)
+	_, err = batchNumber("GEN-12_FE-B")
+	assert.Error(t, err)
+	assert.Equal(t, "GEN-0001_FE-B", nextBatchID(nil))
+	assert.Equal(t, "GEN-0004_FE-B", nextBatchID([]*examdata.ExamData{{ExamID: "GEN-0003_FE-B"}, {ExamID: "GEN-0001_FE-B"}}))
 }
