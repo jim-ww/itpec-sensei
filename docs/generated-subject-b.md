@@ -72,6 +72,22 @@ Security slots (phase 2): one authentication/passwords, one cryptography/keys,
 one web attack or secrets handling, one incident response or access
 control; at least one with a table and one with a diagram rendered as text.
 
+### Difficulty
+
+Difficulty is tagged by question type, not derived from the user's past
+answers (there are too few answers per question for that). Rules, first
+match wins:
+
+| Difficulty | Question type |
+|---|---|
+| 1 (easy) | parity or divisibility checks (`x mod 2 = 0`, `mod … = 0` as the whole condition); tag `parity-check` |
+| 3 (hard) | any math: arithmetic to trace (`arith-light`, `arith-heavy`), factorial, sin/cos, series, statistics, or other math terms in the stem; topics Math & Numbers and Math & Data Science |
+| 1 (easy) | Stack, Queue, Linked List |
+| 2 | everything else |
+
+A batch mixes all three like a real exam; the slot plan already fixes
+most of it (slots 4–6 and 14–16 are hard).
+
 ### Storage
 
 One JSON file per batch in `<dataDir>/generated/`. Not inside
@@ -134,7 +150,7 @@ Fields of `text`:
 |---|---|
 | `kind` | `code` or `security` |
 | `type` | `fill-program`, `trace` (blanks in the description, values come from running), `mixed`, `compute` (no visible program; hidden reference computes the answer), `security` |
-| `difficulty` | 1–3, set by the generator, later compared with real accuracy |
+| `difficulty` | 1–3, from the question type (see [Difficulty](#difficulty)); the checker recomputes it from topic and tags and rejects a mismatch |
 | `arrayBase` | 1 or 0 (real exams use 0 in 3/80); the checker runs the interpreter with `ZeroBased` for 0, and the instruction line says "Here, the array index starts at 0." |
 | `realDivision` | the stem says "division is performed in data type real"; the checker runs the interpreter with `RealDivision` |
 | `instruction` | the "From the answer group below …" line |
@@ -245,7 +261,15 @@ gen prompt ──► Claude Opus writes GEN-0004_FE-B.json ──► gen check �
   `pseudo/testdata`, FE-B only), and an avoid-list for dedup.
 - A Claude Code skill `.claude/skills/generate-subject-b/SKILL.md` runs the
   loop: get the prompt, write the file, run `gen check`, regenerate only the
-  failing questions, repeat until all pass, then `gen import`.
+  failing questions, repeat until all pass, run one blind-review pass,
+  then `gen import`.
+- Blind review of code questions (phase 1): `gen review <file>` prints
+  each question as the user sees it (text and options, no answer,
+  explanation, reference or report). A fresh Claude Opus session, which
+  never sees the generator's reasoning, answers each one and names any
+  second defensible option or missing clue. A different letter or a
+  defensible alternative sends that question back to a generator session.
+  Verdict import and statuses are phase 2.
 - `gen import` re-runs the checker and copies the file to
   `<dataDir>/generated/`. `gen list` shows batches, status counts and
   calibration flags.
@@ -301,7 +325,11 @@ gen prompt ──► Claude Opus writes GEN-0004_FE-B.json ──► gen check �
 Generated questions share no statistics with real ones anywhere. An
 attempt at a generated question never enters a real number (accuracy,
 timing, coverage, topic or tag stats, SRS review queue, weak-topic
-ranking), and real attempts never enter generated numbers.
+ranking), and real attempts never enter generated numbers. Concretely:
+generated answers never add to the AM, PM or overall summary percentages
+or to any topic view; generated questions get their own summary section,
+and the topics listed there count generated attempts only. Calibration
+(below) reads real stats, which is fine, since it writes nothing back.
 
 - `ScopeFilter` and `QuestionFilter` get `Source` (`real` or
   `generated`), defaulting to `real` everywhere. Every existing view
@@ -336,8 +364,9 @@ subtraction. Many of these questions can be answered either by computing
 values or by recognising the structure (loop bounds, which variable
 accumulates, which formula the program implements, off-by-one patterns).
 
-Every generated Math & Numbers and Math & Data Science question gets a tag
-for the mental arithmetic it needs to answer:
+Math and arithmetic-heavy questions stay in every batch: they are a real
+part of the exam. Every generated code question gets a tag for the mental
+arithmetic it needs to answer:
 
 | Tag | Meaning |
 |---|---|
@@ -346,11 +375,22 @@ for the mental arithmetic it needs to answer:
 | `arith-heavy` | tracing values through several steps, multi-digit arithmetic, real numbers |
 
 The generator sets the tag and the checker sanity-checks it (a `trace`
-question with a numeric answer cannot be `arith-none`). The generated
-summary shows accuracy and timing per tag, so the user can see which kind
-works for them and choose a strategy (for example skip `arith-heavy`
-questions in the real exam, or practise recognising the structure). The
-strategy itself is not decided here; see open questions.
+question with a numeric answer cannot be `arith-none`).
+
+Strategy: answer by elimination instead of calculation where possible.
+The explanation of every `arith-light` and `arith-heavy` question has a
+section `### Without calculating` that shows how to rule out options from
+the code alone: unused or consumed variables, loop bounds and direction,
+which variable accumulates, types (an integer blank cannot take a real
+expression), structure of the formula in the stem, off-by-one patterns,
+options that break a stated constraint. When no option can be ruled out
+that way, the question gets the tag `skip-candidate` and the section says
+so; practising these teaches recognising a question to skip fast in the
+real exam. The checker rejects an `arith-light`/`arith-heavy` question
+without the section.
+
+The generated summary shows accuracy and timing per arithmetic tag and
+for `skip-candidate`, so the user sees which kind works for them.
 
 ## MCP
 
@@ -399,18 +439,18 @@ Phase 1 (code questions):
 8. `subjectb`: dedup fingerprints; wire into `gen check`.
 9. `gen import` and `gen list`.
 10. `gen prompt` (brief, slot plan, exemplars, avoid-list, arithmetic-load tags).
-11. Claude Code skill `generate-subject-b`.
-12. First batch `GEN-0001_FE-B` (content commit; 16 code questions).
-13. `termui`: text question renderer (blocks, tables, answer grid).
-14. `termui`: pseudocode highlighter; `--highlight` flag and `h` toggle.
-15. Practice loop: text questions, `c?` fill preview.
-16. Migration `attempts.assisted`; `c!` run and `c!!` trace preview.
-17. `x` report, `question_reports` table, exclusion from selection and stats.
-18. `Source` in `ScopeFilter`/`QuestionFilter`, default `real` in every existing view, review queue and weak mode.
-19. Summary "Generated Subject B" section, its own review queue and weak mode, batch calibration flags, arithmetic-load breakdown.
-20. `--source` for history, sessions, topics, tags, reset.
-21. MCP: text payload and `source` in `get_next_question`/`get_question`.
-22. MCP: `preview_option`, `report_question`, `optionReport`, generated summary.
+11. `gen review` blind-review prompt for code questions; Claude Code skill `generate-subject-b`.
+12. `termui`: text question renderer (blocks, tables, answer grid).
+13. `termui`: pseudocode highlighter; `--highlight` flag and `h` toggle.
+14. Practice loop: text questions, `c?` fill preview.
+15. Migration `attempts.assisted`; `c!` run and `c!!` trace preview.
+16. `x` report, `question_reports` table, exclusion from selection and stats.
+17. `Source` in `ScopeFilter`/`QuestionFilter`, default `real` in every existing view, review queue and weak mode.
+18. Summary "Generated Subject B" section, its own review queue and weak mode, batch calibration flags, arithmetic-load breakdown.
+19. `--source` for history, sessions, topics, tags, reset.
+20. MCP: text payload and `source` in `get_next_question`/`get_question`.
+21. MCP: `preview_option`, `report_question`, `optionReport`, generated summary.
+22. First batch `GEN-0001_FE-B` (16 code questions), generated through the pipeline and imported with `gen import`; local only, not committed.
 
 Phase 2 (security, after phase 1 is complete):
 
@@ -421,7 +461,10 @@ Phase 2 (security, after phase 1 is complete):
 27. `gen prompt --phase security`; fill Q17–Q20 of existing batches; duration becomes 100 min.
 28. MCP: security text payload with status marker.
 
-## Open questions
+## Decided
 
-1. Explanations written by the generating session plus the automatic per-option report — enough, or should explanations also go through the review session?
-2. Strategy for Math & Numbers questions given unreliable mental arithmetic (skip `arith-heavy`, practise structure recognition, something else): to be decided by the user from the per-tag stats.
+- Explanations: written by the generating session, plus the automatic
+  per-option report. No second review session for code explanations for
+  now (token budget).
+- Math & Numbers strategy: see
+  [Math & Numbers and mental arithmetic](#math--numbers-and-mental-arithmetic).
