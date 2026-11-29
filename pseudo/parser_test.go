@@ -42,6 +42,8 @@ func TestParseExprPrecedence(t *testing.T) {
 		{"p is not undefined", "(p ≠ undefined)"},
 		{"q.size() is not equal to 0", "(q.size() ≠ 0)"},
 		{"3.5", "3.5"},
+		{"a | b ^ c & d << 1 + 2", "(a | (b ^ (c & (d << (1 + 2)))))"},
+		{"x & 1 = 0 and y >> 2 ≠ 1", "(((x & 1) = 0) and ((y >> 2) ≠ 1))"},
 		{`"a" + 'b'`, `("a" + "b")`},
 	}
 	for _, tt := range tests {

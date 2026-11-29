@@ -1,0 +1,9 @@
+/* 2025A FE-B Q6, answer h: A = >>, B = y ^ z */
+○8-bit: GrayBiCon(8-bit: x)
+  8-bit: y ← x
+  8-bit: z ← x
+  while (z ≠ 00000000)
+    z ← z >> 1
+    y ← y ^ z
+  endwhile
+  return y

@@ -72,6 +72,15 @@ func TestEvalExpressions(t *testing.T) {
 		{"integer part of the square root of 10", int64(3)},
 		{"integer part of (π × 100)", int64(314)},
 		{"-∞ < -1000000 and ∞ > 1000000", true},
+		{"12 & 10", int64(8)},
+		{"12 | 10", int64(14)},
+		{"12 ^ 10", int64(6)},
+		{"1 << 3 + 1", int64(16)},
+		{"256 >> 4", int64(16)},
+		{"-1 >> 60", int64(15)},
+		{"5 & 1 = 1", true},
+		{"00001100", int64(12)},
+		{"11111111 & 00000011", int64(3)},
 		{"{3 zeros}", &Array{Elems: []Value{int64(0), int64(0), int64(0)}}},
 		{"{2 undefined}", &Array{Elems: []Value{nil, nil}}},
 		{"2 exists in {1, 2}", true},
@@ -279,6 +288,14 @@ output n`,
 			out:  "abc{1, 2, 3, \"abc\"}\n",
 		},
 		{
+			name: "8-bit variables keep the low 8 bits",
+			src: `○bit8: shift(bit8: b)
+  bit8: r ← b << 1
+  return r`,
+			call: "{shift(10000001), shift(00000011)}",
+			want: []any{int64(2), int64(6)},
+		},
+		{
 			name: "program functions take precedence over built-ins",
 			src: `○integer: max(integer: a, integer: b)
   return 0`,
@@ -388,6 +405,8 @@ func TestRuntimeErrors(t *testing.T) {
 		{"builtin argument type", `output abs("x")`, "", `line 1: abs: argument is string "x", not a number`},
 		{"append undefined to string", "string: s ← \"\"\ncharacter: c\nappend c to s", "", "line 3: cannot append c to string s: it is undefined, not a string"},
 		{"exists in a number", "output 1 exists in 2", "", "line 1: cannot compute (1 exists in 2): 1 is integer, 2 is integer"},
+		{"bitwise on reals", "output 1.5 & 1", "", "line 1: cannot compute 1.5 & 1: 1.5 is real, 1 is integer"},
+		{"negative shift", "output 1 << -1", "", "line 1: negative shift count in 1 << -1"},
 		{"getChar out of range", `output getChar("ab", 3)`, "", "index 3 out of range for getChar string (length 2"},
 		{"break outside loop", "exit the while block", "", "line 1: exit/break outside of a loop"},
 	}

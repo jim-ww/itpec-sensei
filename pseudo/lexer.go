@@ -39,7 +39,12 @@ const (
 	tokComma
 	tokColon
 	tokDot
-	tokSup // superscript such as ² or ⁻⁷; text holds the plain form ("2", "-7")
+	tokBitAnd // &
+	tokBitOr  // |
+	tokBitXor // ^
+	tokShl    // <<
+	tokShr    // >>
+	tokSup    // superscript such as ² or ⁻⁷; text holds the plain form ("2", "-7")
 )
 
 var tokNames = map[tokKind]string{
@@ -48,7 +53,7 @@ var tokNames = map[tokKind]string{
 	tokMinus: "-", tokMul: "×", tokDiv: "÷", tokEq: "=", tokNe: "≠", tokLt: "<", tokLe: "≤",
 	tokGt: ">", tokGe: "≥", tokLParen: "(", tokRParen: ")", tokLBracket: "[", tokRBracket: "]",
 	tokLBrace: "{", tokRBrace: "}", tokComma: ",", tokColon: ":", tokDot: ".",
-	tokSup: "superscript",
+	tokBitAnd: "&", tokBitOr: "|", tokBitXor: "^", tokShl: "<<", tokShr: ">>", tokSup: "superscript",
 }
 
 func (k tokKind) String() string { return tokNames[k] }
@@ -76,6 +81,7 @@ var symbols = []struct {
 	text string
 	kind tokKind
 }{
+	{"<<", tokShl}, {">>", tokShr}, {"&", tokBitAnd}, {"|", tokBitOr}, {"^", tokBitXor},
 	{"<-", tokAssign}, {"<=", tokLe}, {">=", tokGe}, {"!=", tokNe}, {"<>", tokNe},
 	{"←", tokAssign}, {"⟵", tokAssign}, {"≠", tokNe}, {"≤", tokLe}, {"≥", tokGe},
 	{"×", tokMul}, {"*", tokMul}, {"÷", tokDiv}, {"/", tokDiv},
@@ -91,6 +97,10 @@ var symbols = []struct {
 var superscripts = map[rune]rune{
 	'⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
 	'⁻': '-', '⁺': '+', 'ⁿ': 'n', 'ⁱ': 'i', 'ᵏ': 'k', 'ʲ': 'j', 'ˣ': 'x', '⁽': '(', '⁾': ')',
+}
+
+func isWordRune(r rune) bool {
+	return (unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_') && !isSuperscript(r)
 }
 
 func isSuperscript(r rune) bool {
@@ -228,10 +238,16 @@ tok:
 		t.kind, t.text = tokIdent, "∞"
 	case unicode.IsLetter(r) || r == '_':
 		var sb strings.Builder
-		for p := l.peek(0); (unicode.IsLetter(p) || unicode.IsDigit(p) || p == '_') && !isSuperscript(p); p = l.peek(0) {
+		for p := l.peek(0); isWordRune(p); p = l.peek(0) {
 			sb.WriteRune(l.advance())
 		}
 		t.kind, t.text = tokIdent, sb.String()
+	case l.hasPrefix("8-bit") && !isWordRune(l.peek(5)):
+		// the 8-bit type, also written bit8
+		for range 5 {
+			l.advance()
+		}
+		t.kind, t.text = tokIdent, "bit8"
 	case unicode.IsDigit(r):
 		var sb strings.Builder
 		t.kind = tokInt

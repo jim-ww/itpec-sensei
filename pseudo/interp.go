@@ -445,6 +445,10 @@ func (in *Interp) coerce(val Value, typ *Type, what string) Value {
 		if i, ok := val.(int64); ok {
 			return float64(i)
 		}
+	case "bit8":
+		if i, ok := val.(int64); ok {
+			return i & 0xFF
+		}
 	case "integer":
 		// ∞ stays real: exams initialize a running maximum with -∞
 		if f, ok := val.(float64); ok && !math.IsInf(f, 0) {
@@ -789,6 +793,20 @@ func (in *Interp) arith(op string, l, r Value, le, re Expr) Value {
 					return float64(li) / float64(ri)
 				}
 				return li / ri
+			case "&":
+				return li & ri
+			case "|":
+				return li | ri
+			case "^":
+				return li ^ ri
+			case "<<", ">>":
+				if ri < 0 {
+					in.failf("negative shift count in %s %s %s", le, op, re)
+				}
+				if op == "<<" {
+					return li << ri
+				}
+				return int64(uint64(li) >> ri) // logical shift
 			}
 		}
 	}

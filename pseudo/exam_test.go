@@ -89,6 +89,10 @@ func TestExamPrograms(t *testing.T) {
 				[]any{int64(34), int64(51), nil, nil, int64(13), int64(27), int64(19)}}},
 		{"2025b_q16_jaccard.pseudo", []string{"{jaccardSimilarity({3, 4, 6, 7}, {2, 4, 5}), jaccardSimilarity({1, 2}, {1, 2})}"}, "",
 			[]any{1.0 / 6, 1.0}},
+		{"2024a_q06_count_bits.pseudo", []string{"{count1(11001011), count1(00000000), count1(11111111)}"}, "",
+			[]any{int64(5), int64(0), int64(8)}},
+		{"2025a_q06_gray_code.pseudo", []string{"{GrayBiCon(00001100) = 00001000, GrayBiCon(00000001), GrayBiCon(10000000)}"}, "",
+			[]any{true, int64(1), int64(255)}},
 		{"algorithms.pseudo", []string{"{sorted({5, 2, 9, 1, 5, 6}, false), sorted({5, 2, 9, 1, 5, 6}, true), sorted({}, true), sorted({1}, false)}"}, "",
 			[]any{
 				[]any{int64(1), int64(2), int64(5), int64(5), int64(6), int64(9)},

@@ -1,0 +1,11 @@
+/* 2024A FE-B Q6, answer a: rbyte & (00000001 << (i - 1)) */
+○integer: count1(bit8: byte)
+  bit8: rbyte ← byte
+  integer: r ← 0
+  integer: i
+  for (increase i from 1 to 8 by 1)
+    if ((rbyte & (00000001 << (i - 1))) ≠ 00000000)
+      r ← r + 1
+    endif
+  endfor
+  return r

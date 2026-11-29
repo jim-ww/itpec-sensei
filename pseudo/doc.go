@@ -14,7 +14,7 @@
 //
 // Declarations, inside functions or at top level ("global:" is optional):
 //
-//	integer: x ← 5, y        real, character, string, boolean, class names
+//	integer: x ← 5, y        real, character, string, boolean, bit8 (also 8-bit), class names
 //	integer array: a         also "integer []: a"; 2D: "integer [][]", "integer [,]", "integer array array"
 //	global: integer: n ← 1   a declaration may continue on the next line starting with ←
 //
@@ -93,11 +93,17 @@
 // Powers written with superscripts or words are integer when both
 // operands are integers and the exponent isn't negative, real otherwise.
 //
-// Operator precedence, highest first (as in the IPA notation table):
+// Operator precedence, highest first (as in the IPA notation table; the
+// bitwise operators, which exams define per question, sit where Python
+// puts them):
 //
 //	not, unary + -
 //	× ÷ mod          (* / also accepted)
 //	+ -
+//	<< >>            bitwise shifts (>> is a logical shift)
+//	&                bitwise AND
+//	^                bitwise XOR
+//	|                bitwise OR
 //	= ≠ < ≤ > ≥      (!= <> <= >= also accepted; not chained)
 //	and
 //	or
@@ -118,6 +124,10 @@
 //     mod takes the dividend's sign.
 //   - A real stored in an integer variable must be whole; use
 //     "integer part of". An integer stored in a real variable becomes real.
+//   - An integer literal of exactly 8 binary digits, such as 00001100, is
+//     binary (exams write 8-bit values that way), so the decimal numbers
+//     10000000 or 11111111 can't be written as literals. A bit8 variable
+//     keeps the low 8 bits of what is stored in it.
 //   - and/or evaluate their right side only when needed.
 //   - = and ≠ compare numbers by value and arrays/objects by identity;
 //     anything equals undefined only if it is undefined. Arithmetic or

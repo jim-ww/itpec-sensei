@@ -80,7 +80,7 @@ var reserved = map[string]bool{
 var closers = []string{"elseif", "else", "endif", "endwhile", "endfor", "endclass"}
 
 var builtinTypes = map[string]bool{
-	"integer": true, "real": true, "character": true, "string": true, "boolean": true,
+	"integer": true, "real": true, "character": true, "string": true, "boolean": true, "bit8": true,
 }
 
 func (p *parser) recover(err *error) {
@@ -583,6 +583,10 @@ func (p *parser) parseCounting(pos Pos, name string, down bool) *ForStmt {
 //	or
 //	and
 //	= ≠ < ≤ > ≥, "is [not] undefined", "is [not] equal to", "exists in"
+//	|
+//	^
+//	&
+//	<< >>
 //	+ -
 //	× ÷ mod
 //	not, unary + and -
@@ -608,15 +612,15 @@ func (p *parser) parseAnd() Expr {
 var relOps = map[tokKind]string{tokEq: "=", tokNe: "≠", tokLt: "<", tokLe: "≤", tokGt: ">", tokGe: "≥"}
 
 func (p *parser) parseRel() Expr {
-	x := p.parseAdd()
+	x := p.parseBitOr()
 	if op, ok := relOps[p.tok().kind]; ok {
 		p.next()
-		return &Binary{Op: op, L: x, R: p.parseAdd()}
+		return &Binary{Op: op, L: x, R: p.parseBitOr()}
 	}
 	if p.isWord("exists") && isWord(p.peek(1), "in") {
 		p.next()
 		p.next()
-		return &Binary{Op: "exists in", L: x, R: p.parseAdd()}
+		return &Binary{Op: "exists in", L: x, R: p.parseBitOr()}
 	}
 	if p.acceptWord("is") {
 		op := "="
@@ -626,9 +630,37 @@ func (p *parser) parseRel() Expr {
 		if p.acceptWord("equal") {
 			p.expectWord("to")
 		}
-		return &Binary{Op: op, L: x, R: p.parseAdd()}
+		return &Binary{Op: op, L: x, R: p.parseBitOr()}
 	}
 	return x
+}
+
+// Bitwise operators, which exams define in a table when they use them,
+// bind tighter than comparisons and looser than + and - (as in Python), so
+// "x & 1 = 0" compares x & 1.
+var (
+	bitOrOps  = map[tokKind]string{tokBitOr: "|"}
+	bitXorOps = map[tokKind]string{tokBitXor: "^"}
+	bitAndOps = map[tokKind]string{tokBitAnd: "&"}
+	shiftOps  = map[tokKind]string{tokShl: "<<", tokShr: ">>"}
+)
+
+func (p *parser) parseBitOr() Expr  { return p.parseLeft(bitOrOps, p.parseBitXor) }
+func (p *parser) parseBitXor() Expr { return p.parseLeft(bitXorOps, p.parseBitAnd) }
+func (p *parser) parseBitAnd() Expr { return p.parseLeft(bitAndOps, p.parseShift) }
+func (p *parser) parseShift() Expr  { return p.parseLeft(shiftOps, p.parseAdd) }
+
+// parseLeft parses a left-associative chain of the operators in ops.
+func (p *parser) parseLeft(ops map[tokKind]string, operand func() Expr) Expr {
+	x := operand()
+	for {
+		op, ok := ops[p.tok().kind]
+		if !ok {
+			return x
+		}
+		p.next()
+		x = &Binary{Op: op, L: x, R: operand()}
+	}
 }
 
 func (p *parser) parseAdd() Expr {
@@ -736,7 +768,11 @@ func (p *parser) parsePrimary() Expr {
 	switch t.kind {
 	case tokInt:
 		p.next()
-		v, err := strconv.ParseInt(t.text, 10, 64)
+		base := 10
+		if len(t.text) == 8 && strings.Trim(t.text, "01") == "" {
+			base = 2 // 8-bit binary literal such as 00001100
+		}
+		v, err := strconv.ParseInt(t.text, base, 64)
 		if err != nil {
 			p.fail("integer literal %s out of range", t.text)
 		}

@@ -34,6 +34,9 @@ func TestLex(t *testing.T) {
 		{"newlines inside brackets dropped", "f(1,\n2)\n{1,\n2}", []tokKind{
 			tokIdent, tokLParen, tokInt, tokComma, tokInt, tokRParen, tokNewline,
 			tokLBrace, tokInt, tokComma, tokInt, tokRBrace, tokEOF}},
+		{"bitwise", "a & b | c ^ d << e >> f <- g", []tokKind{tokIdent, tokBitAnd, tokIdent, tokBitOr, tokIdent, tokBitXor, tokIdent,
+			tokShl, tokIdent, tokShr, tokIdent, tokAssign, tokIdent, tokEOF}},
+		{"8-bit type", "8-bit: x ← 8-1", []tokKind{tokIdent, tokColon, tokIdent, tokAssign, tokInt, tokMinus, tokInt, tokEOF}},
 		{"superscripts", "x² + 10⁻⁷ × yᵏ", []tokKind{tokIdent, tokSup, tokPlus, tokInt, tokSup, tokMul, tokIdent, tokSup, tokEOF}},
 		{"assignment continues on next line", "integer: a\n    ← 1", []tokKind{tokIdent, tokColon, tokIdent, tokAssign, tokInt, tokEOF}},
 	}
