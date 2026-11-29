@@ -61,6 +61,24 @@
 // Without a constructor, ListElement(1, other) assigns the arguments to the
 // member variables in declaration order (missing ones stay undefined).
 //
+// Exams describe a subclass in prose ("The class Cuboid is a subclass of
+// the class Rectangle"); it is declared with extends. A subclass inherits
+// member variables and methods and may override methods; super(…) runs
+// the superclass constructor and super.m(…) the superclass method:
+//
+//	class Cuboid extends Rectangle
+//	  integer: height
+//	  ○Cuboid(integer: l, integer: w, integer: h)
+//	    super(l, w)
+//	    height ← h
+//	  ○output()                     any word may name a method
+//	    output "(", length, ", ", width, ", ", height, ")"
+//	endclass
+//
+// Methods are chosen by the object's class at run time. Without a
+// constructor, positional arguments fill the superclass member variables
+// first.
+//
 // Expressions: integer, real, "string" ('…' and “…” too), true, false,
 // undefined, {1, 2, 3}, {{1}, {2}}, {}, {elements comprising 1000 {undefined}},
 // {n zeros}, {100 undefined},

@@ -851,7 +851,11 @@ func (in *Interp) evalCall(c *Call) Value {
 	switch fn := c.Fn.(type) {
 	case *Ident:
 		if this := in.top().this; this != nil {
-			if m, ok := this.Class.Methods[fn.Name]; ok {
+			if fn.Name == "super" {
+				in.initObject(in.superclass(), this, args)
+				return nil
+			}
+			if m := this.Class.Method(fn.Name); m != nil {
 				return in.call(m, this, args)
 			}
 		}

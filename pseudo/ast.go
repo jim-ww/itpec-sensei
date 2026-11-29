@@ -44,11 +44,35 @@ type FuncDecl struct {
 
 // ClassDecl declares a class: fields (declarations, initialized per
 // instance) and methods. A method named like the class is its constructor.
+// A subclass (class Cuboid extends Rectangle) inherits the fields and
+// methods of Super and may override methods.
 type ClassDecl struct {
-	Name    string
-	Fields  []*DeclStmt
-	Methods map[string]*FuncDecl
-	Line    int
+	Name      string
+	SuperName string
+	Super     *ClassDecl
+	Fields    []*DeclStmt
+	Methods   map[string]*FuncDecl
+	Line      int
+}
+
+// AllFields returns the field declarations of c and its superclasses,
+// superclass fields first.
+func (c *ClassDecl) AllFields() []*DeclStmt {
+	if c.Super == nil {
+		return c.Fields
+	}
+	return append(c.Super.AllFields(), c.Fields...)
+}
+
+// Method finds a method of c or, if c doesn't define it, of its nearest
+// superclass that does. Constructors are not inherited.
+func (c *ClassDecl) Method(name string) *FuncDecl {
+	for k := c; k != nil; k = k.Super {
+		if m, ok := k.Methods[name]; ok && !isConstructor(m) {
+			return m
+		}
+	}
+	return nil
 }
 
 // Stmt is a statement.

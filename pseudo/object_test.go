@@ -103,6 +103,69 @@ func TestObjects(t *testing.T) {
 	}
 }
 
+func TestInheritance(t *testing.T) {
+	src := `
+class Animal
+  string: name
+  ○Animal(string: n)
+    name ← n
+  ○string: sound()
+    return "..."
+  ○string: describe()
+    return name + " says " + sound()
+endclass
+
+class Dog extends Animal
+  integer: age ← 3
+  ○Dog(string: n)
+    super(n + "!")
+  ○string: sound()
+    return "woof"
+  ○string: both()
+    return super.sound() + sound()
+endclass
+
+class Puppy extends Dog
+endclass
+
+class Point
+  integer: x
+endclass
+
+class Point3 extends Point
+  integer: z
+endclass
+`
+	tests := []struct {
+		call string
+		want any
+	}{
+		{`Animal("cat").describe()`, "cat says ..."},
+		{`Dog("rex").describe()`, "rex! says woof"},
+		{`Dog("rex").both()`, "...woof"},
+		{`Dog("rex").age`, int64(3)},
+		{`Puppy("bo", 2).describe()`, "bo says woof"},
+		{`{Point3(1, 2).x, Point3(1, 2).z}`, []any{int64(1), int64(2)}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.call, func(t *testing.T) {
+			_, v, err := run(t, src, tt.call)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, ToGo(v))
+		})
+	}
+
+	_, v, err := run(t, src, `Dog("a")`)
+	require.NoError(t, err)
+	assert.Equal(t, `Dog#1{name: "a!", age: 3}`, Format(v))
+
+	_, err = Parse("class A extends B\nendclass")
+	assert.EqualError(t, err, "line 1: class A extends undefined class B")
+	_, err = Parse("class A extends B\nendclass\nclass B extends A\nendclass")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "extends itself")
+}
+
 func TestObjectErrors(t *testing.T) {
 	tests := []struct {
 		name, src, want string

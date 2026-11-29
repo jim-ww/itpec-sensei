@@ -1,0 +1,32 @@
+/* 2025B FE-B Q6, answer e: (14, 6).
+   The exam describes both classes only in tables; implemented here. */
+class Rectangle
+  integer: length
+  integer: width
+  ○Rectangle(integer: _length, integer: _width)
+    length ← _length
+    width ← _width
+  ○enlarge(Rectangle: shape)
+    length ← length + shape.length
+    width ← width + shape.width
+  ○output()
+    output "(", length, ", ", width, ")"
+endclass
+
+/* The class Cuboid is a subclass of the class Rectangle. */
+class Cuboid extends Rectangle
+  integer: height
+  ○Cuboid(integer: _length, integer: _width, integer: _height)
+    super(_length, _width)
+    height ← _height
+  ○enlarge(Cuboid: shape)
+    super.enlarge(shape)
+    height ← height + shape.height
+  ○output()
+    output "(", length, ", ", width, ", ", height, ")"
+endclass
+
+Rectangle: f1 ← Rectangle(5, 2)
+Cuboid: f2 ← Cuboid(9, 4, 7)
+f1.enlarge(f2)
+f1.output()

@@ -26,6 +26,7 @@ func Parse(src string) (prog *Program, err error) {
 		p.skipNewlines()
 		switch {
 		case p.at(tokEOF):
+			p.linkClasses(prog)
 			return prog, nil
 		case p.atMarker():
 			fn := p.parseFunc(nil)
@@ -249,7 +250,8 @@ func (p *parser) parseFunc(cls *ClassDecl) *FuncDecl {
 		p.parseType()
 		fn.Result = &typ
 	}
-	fn.Name = p.ident()
+	// any word may name a method, such as output() in 2025B Q6
+	fn.Name = p.expect(tokIdent).text
 	p.expect(tokLParen)
 	for !p.at(tokRParen) {
 		var prm Param
@@ -273,9 +275,32 @@ func (p *parser) parseFunc(cls *ClassDecl) *FuncDecl {
 	return fn
 }
 
+// linkClasses resolves each class's superclass.
+func (p *parser) linkClasses(prog *Program) {
+	for _, c := range prog.Classes {
+		if c.SuperName == "" {
+			continue
+		}
+		c.Super = prog.Classes[c.SuperName]
+		if c.Super == nil {
+			p.failAt(c.Line, "class %s extends undefined class %s", c.Name, c.SuperName)
+		}
+	}
+	for _, c := range prog.Classes {
+		for k, n := c.Super, 0; k != nil; k, n = k.Super, n+1 {
+			if k == c || n > len(prog.Classes) {
+				p.failAt(c.Line, "class %s extends itself", c.Name)
+			}
+		}
+	}
+}
+
 func (p *parser) parseClass() *ClassDecl {
 	line := p.next().line
 	c := &ClassDecl{Name: p.ident(), Methods: map[string]*FuncDecl{}, Line: line}
+	if p.acceptWord("extends") {
+		c.SuperName = p.ident()
+	}
 	p.endStmt()
 	for {
 		p.skipNewlines()
@@ -726,7 +751,7 @@ func (p *parser) parsePostfix() Expr {
 			}
 			p.expect(tokRBracket)
 		case p.accept(tokDot):
-			x = &Field{X: x, Name: p.ident()}
+			x = &Field{X: x, Name: p.expect(tokIdent).text}
 		case p.at(tokSup):
 			t := p.next()
 			y, err := ParseExpr(t.text)

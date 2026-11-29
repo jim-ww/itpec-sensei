@@ -94,7 +94,7 @@ func format(v Value, expandObj bool) string {
 			return name
 		}
 		var parts []string
-		for _, d := range v.Class.Fields {
+		for _, d := range v.Class.AllFields() {
 			for _, f := range d.Vars {
 				parts = append(parts, f.Name+": "+format(v.Field(f.Name), false))
 			}

@@ -9,8 +9,7 @@ import "strings"
 func (in *Interp) construct(cls *ClassDecl, args []Value) Value {
 	in.objects++
 	obj := &Object{Class: cls, fields: map[string]*variable{}, ID: in.objects}
-	var order []string
-	for _, d := range cls.Fields {
+	for _, d := range cls.AllFields() {
 		for _, f := range d.Vars {
 			typ := d.Type
 			var val Value
@@ -18,12 +17,26 @@ func (in *Interp) construct(cls *ClassDecl, args []Value) Value {
 				val = in.coerce(in.eval(f.Init), &typ, f.Name)
 			}
 			obj.fields[f.Name] = &variable{val: val, typ: &typ}
-			order = append(order, f.Name)
 		}
 	}
+	in.initObject(cls, obj, args)
+	return obj
+}
+
+// initObject runs the constructor of cls on obj, which is an instance of
+// cls or of a subclass ("super(…)" in a subclass constructor). Without a
+// constructor, the arguments are assigned to the fields of cls and its
+// superclasses in declaration order.
+func (in *Interp) initObject(cls *ClassDecl, obj *Object, args []Value) {
 	if ctor, ok := cls.Methods[cls.Name]; ok {
 		in.call(ctor, obj, args)
-		return obj
+		return
+	}
+	var order []string
+	for _, d := range cls.AllFields() {
+		for _, f := range d.Vars {
+			order = append(order, f.Name)
+		}
 	}
 	if len(args) > len(order) {
 		in.failf("%s has %d fields, got %d constructor arguments", cls.Name, len(order), len(args))
@@ -32,7 +45,18 @@ func (in *Interp) construct(cls *ClassDecl, args []Value) Value {
 		v := obj.fields[order[i]]
 		v.val = in.coerce(a, v.typ, order[i])
 	}
-	return obj
+}
+
+// superclass returns the superclass of the class whose method is running.
+func (in *Interp) superclass() *ClassDecl {
+	f := in.top()
+	if f.fn == nil || f.fn.Class == nil {
+		in.failf("super used outside of a method")
+	}
+	if f.fn.Class.Super == nil {
+		in.failf("class %s has no superclass", f.fn.Class.Name)
+	}
+	return f.fn.Class.Super
 }
 
 func isConstructor(fn *FuncDecl) bool {
@@ -76,11 +100,21 @@ func (in *Interp) setField(f *Field, val Value) {
 	in.record(Change{Name: name, Old: old, New: v.val})
 }
 
+// callMethod calls x.method(args), or super.method(args): the superclass's
+// method on the current object.
 func (in *Interp) callMethod(f *Field, args []Value) Value {
+	if id, ok := f.X.(*Ident); ok && id.Name == "super" && in.top().this != nil {
+		cls := in.superclass()
+		m := cls.Method(f.Name)
+		if m == nil {
+			in.failf("class %s has no method %s", cls.Name, f.Name)
+		}
+		return in.call(m, in.top().this, args)
+	}
 	x, base := in.evalNamed(f.X)
 	obj := in.object(x, base, "call "+base+"."+f.Name+"()")
-	m, ok := obj.Class.Methods[f.Name]
-	if !ok || isConstructor(m) {
+	m := obj.Class.Method(f.Name)
+	if m == nil {
 		in.failf("class %s has no method %s", obj.Class.Name, f.Name)
 	}
 	return in.call(m, obj, args)
