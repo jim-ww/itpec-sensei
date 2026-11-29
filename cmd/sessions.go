@@ -13,7 +13,7 @@ import (
 
 // newSessionsCmd implements `itpec-sensei sessions [--scope=...] [--limit=N]`.
 func newSessionsCmd(app *App) *cobra.Command {
-	var examID, part, order string
+	var examID, part, order, source string
 	var limit int
 	var incomplete bool
 	var deleteID int64
@@ -39,6 +39,12 @@ func newSessionsCmd(app *App) *cobra.Command {
 			scope, err := scopeFromFlags("", examID, part, nil)
 			if err != nil {
 				return err
+			}
+			if scope.Source, err = core.ParseSource(source); err != nil {
+				return err
+			}
+			if !cmd.Flags().Changed("source") {
+				scope.Source = ""
 			}
 
 			var records []core.SessionRecord
@@ -88,6 +94,7 @@ func newSessionsCmd(app *App) *cobra.Command {
 	}
 
 	addScopeFlags(cmd.Flags(), nil, &examID, &part, nil, false)
+	addSourceFlag(cmd.Flags(), &source)
 	cmd.Flags().StringVarP(&order, "order", "o", "newest", "newest | oldest")
 	cmd.Flags().IntVarP(&limit, "limit", "l", 20, "max sessions to show (0 = all)")
 	cmd.Flags().BoolVar(&incomplete, "incomplete", false, "only show sessions that never finished cleanly (interrupted, or killed before it could mark completion) — use to find an id for \"practice --continue\"")

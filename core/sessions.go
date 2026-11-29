@@ -30,7 +30,8 @@ func (c *Core) DeleteSession(ctx context.Context, sessionID int64) error {
 // offer to resume them via --continue. Sessions that ran to completion have
 // exit_reason "completed" and are excluded.
 func (c *Core) IncompleteSessions(ctx context.Context, limit int) ([]SessionRecord, error) {
-	all, err := c.GetSessions(ctx, ScopeFilter{}, HistoryNewestFirst, 0)
+	// both sources: a generated session is resumed like any other
+	all, err := c.Repo.ListSessions(ctx, HistoryNewestFirst)
 	if err != nil {
 		return nil, err
 	}

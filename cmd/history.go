@@ -19,6 +19,7 @@ func newHistoryCmd(app *App) *cobra.Command {
 	var undo bool
 	var session int64
 	var showCorrect bool
+	var source string
 
 	cmd := &cobra.Command{
 		Use:   "history",
@@ -50,6 +51,12 @@ func newHistoryCmd(app *App) *cobra.Command {
 			scope, err := scopeFromFlags(topic, examID, part, tags)
 			if err != nil {
 				return err
+			}
+			if scope.Source, err = core.ParseSource(source); err != nil {
+				return err
+			}
+			if !cmd.Flags().Changed("source") {
+				scope.Source = ""
 			}
 			records, err := c.GetHistory(ctx, scope, core.HistoryOrder(order), limit)
 			if err != nil {
@@ -96,6 +103,7 @@ func newHistoryCmd(app *App) *cobra.Command {
 	}
 
 	addScopeFlags(cmd.Flags(), &topic, &examID, &part, &tags, true)
+	addSourceFlag(cmd.Flags(), &source)
 	cmd.Flags().StringVarP(&order, "order", "o", "newest", "newest | oldest")
 	cmd.Flags().IntVarP(&limit, "limit", "l", 20, "max attempts to show (0 = all)")
 	cmd.Flags().BoolVar(&undo, "undo", false, "delete the most recent attempt instead of listing history")

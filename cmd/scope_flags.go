@@ -54,3 +54,8 @@ func scopeLabel(f core.ScopeFilter) string {
 	}
 	return strings.Join(parts, ",")
 }
+
+// addSourceFlag registers --source (real | generated) on fs.
+func addSourceFlag(fs *pflag.FlagSet, source *string) {
+	fs.StringVar(source, "source", "real", "real | generated — real exam questions or generated Subject B batches; never mixed")
+}

@@ -87,3 +87,33 @@ func TestNextQuestionSource(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 1, q.ID)
 }
+
+func TestResetBySource(t *testing.T) {
+	c := newMixedCore(t)
+	ctx := context.Background()
+	sid, err := c.StartSession(ctx, core.SessionParams{ExamType: "fe", Mode: "normal", OrderStrategy: "random"})
+	require.NoError(t, err)
+	_, err = c.SubmitAnswer(ctx, sid, "2020A_FE-B#1", "C", false, 0)
+	require.NoError(t, err)
+	_, err = c.SubmitAnswer(ctx, sid, "GEN-0001_FE-B#1", "a", false, 0)
+	require.NoError(t, err)
+
+	require.NoError(t, c.ResetProgress(ctx, core.ScopeAll, core.SourceGenerated))
+	all, err := c.AnsweredQuestionIDs(ctx, 0)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]bool{"2020A_FE-B#1": true}, all)
+
+	_, err = c.SubmitAnswer(ctx, sid, "GEN-0001_FE-B#2", "a", false, 0)
+	require.NoError(t, err)
+	require.NoError(t, c.ResetProgress(ctx, "exam:GEN-0001_FE-B", ""))
+	all, err = c.AnsweredQuestionIDs(ctx, 0)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]bool{"2020A_FE-B#1": true}, all)
+
+	_, err = c.SubmitAnswer(ctx, sid, "GEN-0001_FE-B#2", "a", false, 0)
+	require.NoError(t, err)
+	require.NoError(t, c.ResetProgress(ctx, core.ScopeAll, ""))
+	all, err = c.AnsweredQuestionIDs(ctx, 0)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]bool{"GEN-0001_FE-B#2": true}, all, "reset all keeps generated progress unless --source generated")
+}

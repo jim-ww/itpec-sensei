@@ -1,6 +1,7 @@
 package core
 
 import (
+	"cmp"
 	"context"
 	"time"
 )
@@ -23,16 +24,39 @@ func (c *Core) ListExams(ctx context.Context) ([]string, error) {
 	return c.Bank.Exams(), nil
 }
 
-// ResetProgress deletes attempts (and their sessions where scope is "all") matching scope.
-func (c *Core) ResetProgress(ctx context.Context, scope Scope) error {
-	if scope == ScopeAll {
-		return c.Repo.ResetAllProgress(ctx)
+// ResetProgress deletes attempts matching scope among questions from source
+// ("" means real, or generated for an exam:GEN-… scope). Resetting "all"
+// when no generated question was ever answered also deletes sessions.
+func (c *Core) ResetProgress(ctx context.Context, scope Scope, source string) error {
+	if scope == ScopeAll || scope == "" {
+		src := cmp.Or(source, SourceReal)
+		rows, err := c.Repo.ListAttempts(ctx, AttemptFilter{}, "", 0)
+		if err != nil {
+			return err
+		}
+		ids := map[string]struct{}{}
+		other := false
+		for _, a := range rows {
+			if SourceOf(a.QuestionID) == src {
+				ids[a.QuestionID] = struct{}{}
+			} else {
+				other = true
+			}
+		}
+		if !other {
+			return c.Repo.ResetAllProgress(ctx)
+		}
+		if len(ids) == 0 {
+			return nil
+		}
+		return c.Repo.DeleteAttemptsForQuestions(ctx, questionIDList(ids))
 	}
 
 	filter, err := ParseScope(scope)
 	if err != nil {
 		return err
 	}
+	filter.Source = source
 	ids, err := c.scopeQuestionIDs(filter)
 	if err != nil {
 		return err
