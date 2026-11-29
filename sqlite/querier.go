@@ -47,10 +47,13 @@ type Querier interface {
 	ListAttemptsByQuestionIDs(ctx context.Context, questionIds []string) ([]Attempt, error)
 	ListAttemptsByQuestionIDsSince(ctx context.Context, arg ListAttemptsByQuestionIDsSinceParams) ([]Attempt, error)
 	ListAttemptsBySession(ctx context.Context, sessionID int64) ([]Attempt, error)
+	ListQuestionReports(ctx context.Context) ([]QuestionReport, error)
 	// Not ordered here; ListSessions in repo.go sorts by StartedAt per the
 	// requested direction (see the Attempts comment above for why).
 	ListSessions(ctx context.Context) ([]ListSessionsRow, error)
 	SessionParamsByID(ctx context.Context, id int64) (SessionParamsByIDRow, error)
+	// Question reports --
+	UpsertQuestionReport(ctx context.Context, arg UpsertQuestionReportParams) error
 	UpsertQuestionSRS(ctx context.Context, arg UpsertQuestionSRSParams) error
 }
 

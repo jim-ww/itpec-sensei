@@ -26,6 +26,12 @@ var migrations = []string{
 	// stem examples (generated questions), so it stays out of accuracy and
 	// the review queue.
 	`ALTER TABLE attempts ADD COLUMN assisted BOOLEAN NOT NULL DEFAULT FALSE;`,
+	// 5: question_reports - questions reported as broken during practice.
+	`CREATE TABLE IF NOT EXISTS question_reports (
+	   question_id TEXT PRIMARY KEY,
+	   reason      TEXT NOT NULL,
+	   created_at  TIMESTAMP NOT NULL
+	 );`,
 }
 
 // migrate brings db up to the latest schema. Tracked via SQLite's built-in

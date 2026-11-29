@@ -100,3 +100,29 @@ func TestSubmitAnswerAssistedSkipsReview(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, found)
 }
+
+func TestReportQuestion(t *testing.T) {
+	bank := newTestBank(t)
+	dir := t.TempDir()
+	writeGenerated(t, dir)
+	require.NoError(t, bank.LoadGenerated(dir))
+	c := core.New(bank, newTestRepo(t))
+	ctx := context.Background()
+
+	assert.Error(t, c.ReportQuestion(ctx, "2020A_FE-A#1", "x"), "real questions can't be reported")
+	require.NoError(t, c.ReportQuestion(ctx, "GEN-0001_FE-B#1", " wrong answer\n"))
+	reported, err := c.ReportedQuestions(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]string{"GEN-0001_FE-B#1": "wrong answer"}, reported)
+
+	pool, err := c.WithoutReported(ctx, bank.Questions("", "GEN-0001_FE-B"))
+	require.NoError(t, err)
+	require.Len(t, pool, 1)
+	assert.Equal(t, "GEN-0001_FE-B#2", pool[0].GlobalID())
+
+	for range 10 {
+		q, err := c.GetNextQuestion(ctx, core.QuestionFilter{ExamID: "GEN-0001_FE-B"})
+		require.NoError(t, err)
+		assert.Equal(t, 2, q.ID)
+	}
+}

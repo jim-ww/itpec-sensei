@@ -67,3 +67,21 @@ func newTestRepo(t *testing.T) core.Repository {
 	t.Cleanup(func() { db.Close() })
 	return sqlite.NewRepository(db)
 }
+
+// writeGenerated writes a two-question generated batch GEN-0001_FE-B
+// (q1 Stack answer "a", q2 Sorting answer "b") into dir.
+func writeGenerated(t *testing.T, dir string) {
+	t.Helper()
+	d := core.ExamData{
+		ExamID:    "GEN-0001_FE-B",
+		ExamInfo:  core.ExamInfo{Exam: "generated", TotalQuestions: 2, DurationMinutes: 10},
+		Generated: &core.Generated{Format: 1, Phase: "code"},
+		Questions: []core.Question{
+			{ID: 1, SimpleAnswer: "a", Tags: []string{"stack", "arith-none"}, Explanation: &core.Explanation{Topic: "Stack", Explanation: "s"}, Text: &core.Text{Kind: "code", Type: "fill-program"}},
+			{ID: 2, SimpleAnswer: "b", Tags: []string{"bubble-sort", "arith-light"}, Explanation: &core.Explanation{Topic: "Sorting", Explanation: "b"}, Text: &core.Text{Kind: "code", Type: "fill-program"}},
+		},
+	}
+	b, err := json.Marshal(d)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, d.ExamID+".json"), b, 0o644))
+}

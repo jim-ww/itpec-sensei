@@ -567,6 +567,33 @@ func (q *Queries) ListAttemptsBySession(ctx context.Context, sessionID int64) ([
 	return items, nil
 }
 
+const listQuestionReports = `-- name: ListQuestionReports :many
+SELECT question_id, reason, created_at FROM question_reports
+`
+
+func (q *Queries) ListQuestionReports(ctx context.Context) ([]QuestionReport, error) {
+	rows, err := q.db.QueryContext(ctx, listQuestionReports)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []QuestionReport
+	for rows.Next() {
+		var i QuestionReport
+		if err := rows.Scan(&i.QuestionID, &i.Reason, &i.CreatedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listSessions = `-- name: ListSessions :many
 SELECT s.id, s.started_at, s.ended_at, s.exam_type, s.exam_id, s.topic, s.mode, s.order_strategy,
        s.time_limit_seconds, s.question_time_limit_seconds, s.exit_reason,
@@ -674,6 +701,24 @@ func (q *Queries) SessionParamsByID(ctx context.Context, id int64) (SessionParam
 		&i.Unanswered,
 	)
 	return i, err
+}
+
+const upsertQuestionReport = `-- name: UpsertQuestionReport :exec
+
+INSERT INTO question_reports (question_id, reason, created_at) VALUES (?, ?, ?)
+ON CONFLICT(question_id) DO UPDATE SET reason = excluded.reason, created_at = excluded.created_at
+`
+
+type UpsertQuestionReportParams struct {
+	QuestionID string
+	Reason     string
+	CreatedAt  time.Time
+}
+
+// Question reports --
+func (q *Queries) UpsertQuestionReport(ctx context.Context, arg UpsertQuestionReportParams) error {
+	_, err := q.db.ExecContext(ctx, upsertQuestionReport, arg.QuestionID, arg.Reason, arg.CreatedAt)
+	return err
 }
 
 const upsertQuestionSRS = `-- name: UpsertQuestionSRS :exec

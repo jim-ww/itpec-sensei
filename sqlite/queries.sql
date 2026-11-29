@@ -110,3 +110,12 @@ DELETE FROM question_srs WHERE question_id IN (sqlc.slice('question_ids'));
 
 -- name: DeleteAllQuestionSRS :exec
 DELETE FROM question_srs;
+
+-- Question reports --
+
+-- name: UpsertQuestionReport :exec
+INSERT INTO question_reports (question_id, reason, created_at) VALUES (?, ?, ?)
+ON CONFLICT(question_id) DO UPDATE SET reason = excluded.reason, created_at = excluded.created_at;
+
+-- name: ListQuestionReports :many
+SELECT question_id, reason, created_at FROM question_reports;

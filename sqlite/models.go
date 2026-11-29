@@ -22,6 +22,12 @@ type Attempt struct {
 	Assisted    bool
 }
 
+type QuestionReport struct {
+	QuestionID string
+	Reason     string
+	CreatedAt  time.Time
+}
+
 type QuestionSr struct {
 	QuestionID     string
 	Box            int64

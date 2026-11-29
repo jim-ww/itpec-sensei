@@ -128,6 +128,12 @@ type Repository interface {
 	// DeleteAttemptsForQuestions deletes every attempt, and any SRS state,
 	// against any of questionIDs.
 	DeleteAttemptsForQuestions(ctx context.Context, questionIDs []string) error
+
+	// ReportQuestion records that questionID is broken (or replaces an
+	// earlier report of it).
+	ReportQuestion(ctx context.Context, questionID, reason string, at time.Time) error
+	// ReportedQuestions returns the reason of every reported question by id.
+	ReportedQuestions(ctx context.Context) (map[string]string, error)
 }
 
 // QuestionSRS is one question's Leitner-box scheduling state.

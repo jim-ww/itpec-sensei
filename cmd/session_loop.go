@@ -85,7 +85,7 @@ questionLoop:
 
 		prompt := "Your answer ('q' to quit, '?' if you don't know, '-' to skip): "
 		if q.Text != nil {
-			prompt = "Your answer ('c?''c?' previews option c, 'c!' runs it, 'c!!' traces it, '" + highlightToggle + "' highlighting, '?' don't know, '-' skip, 'q' quit): "
+			prompt = "Your answer (c? preview option c, c! run it, c!! trace it, x report broken, " + highlightToggle + " highlighting, ? don't know, - skip, q quit): "
 		}
 
 		if len(q.SubAnswers) > 1 {
@@ -160,6 +160,16 @@ questionLoop:
 
 			if q.Text != nil && textCommand(q, answer, &highlight, !fullExamSimulation(pf), &assisted) {
 				continue answerLoop
+			}
+			if q.Text != nil && strings.EqualFold(answer, "x") {
+				fmt.Print("What is wrong with this question? ")
+				reason, _ := stdin.ReadString('\n')
+				if err := c.ReportQuestion(ctx, q.GlobalID(), reason); err != nil {
+					fmt.Printf("error reporting question: %v\n", err)
+					continue answerLoop
+				}
+				fmt.Println("Reported. It won't be asked again and stays out of the generated stats.")
+				continue questionLoop
 			}
 
 			if strings.EqualFold(answer, "q") {

@@ -378,3 +378,19 @@ func nullableInt64Ptr(n *int) sql.NullInt64 {
 	}
 	return sql.NullInt64{Int64: int64(*n), Valid: true}
 }
+
+func (r *Repository) ReportQuestion(ctx context.Context, questionID, reason string, at time.Time) error {
+	return r.q.UpsertQuestionReport(ctx, UpsertQuestionReportParams{QuestionID: questionID, Reason: reason, CreatedAt: at})
+}
+
+func (r *Repository) ReportedQuestions(ctx context.Context) (map[string]string, error) {
+	rows, err := r.q.ListQuestionReports(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]string, len(rows))
+	for _, row := range rows {
+		out[row.QuestionID] = row.Reason
+	}
+	return out, nil
+}

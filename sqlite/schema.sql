@@ -45,3 +45,11 @@ CREATE TABLE IF NOT EXISTS question_srs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_question_srs_due_at ON question_srs(due_at);
+
+-- question_reports holds questions the user reported as broken during
+-- practice (generated questions); they are left out of selection and stats.
+CREATE TABLE IF NOT EXISTS question_reports (
+  question_id TEXT PRIMARY KEY,
+  reason      TEXT NOT NULL,
+  created_at  TIMESTAMP NOT NULL
+);

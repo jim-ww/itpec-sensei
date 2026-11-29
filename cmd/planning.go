@@ -60,6 +60,12 @@ func planPool(ctx context.Context, c *core.Core, pf practiceFlags) ([]*core.Ques
 	if len(pf.tags) > 0 {
 		planned = core.FilterByTags(planned, pf.tags)
 	}
+	if pf.question == 0 {
+		var err error
+		if planned, err = c.WithoutReported(ctx, planned); err != nil {
+			return nil, err
+		}
+	}
 	if pf.unanswered {
 		var err error
 		planned, err = unansweredFiltered(ctx, c, planned)
