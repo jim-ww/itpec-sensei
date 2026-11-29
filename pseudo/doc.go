@@ -161,4 +161,19 @@
 //     variables, then globals.
 //   - Execution stops with an error after Options.MaxSteps statements or
 //     Options.MaxDepth nested calls.
+//
+// # Not supported
+//
+// Notation seen in real new-format questions that is left out on purpose;
+// transcriptions in testdata rewrite it:
+//
+//   - Prose initializers such as {alphanumeric characters, ".", "_", "-"}
+//     (2026A Q13) or "the root node of BST on the left side of the figure"
+//     (2025B Q13): they refer to text or figures outside the program, so
+//     each is a one-off; write the value out.
+//   - Hexadecimal numbers such as 7FF(16) (2026A Q16): they appear only in
+//     the stem, never in a program.
+//   - Exam typos such as "=" for "←" or a declaration without its colon
+//     ("integer M", "integer val"). Accepting them would hide mistakes in
+//     generated programs; transcriptions fix them.
 package pseudo
