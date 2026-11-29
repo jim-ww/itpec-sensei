@@ -1,0 +1,4 @@
+- stop accepting ',' as answer
+- add 'i' as answer, to always ignore particular question. should always show be answered as 'idk'? or create another 'ignored' status
+- ways to see time left (total) in each question (and also to disable showing it)
+- add 'sessions --real' flag, to only include sequential, time-limited ones
