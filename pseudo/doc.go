@@ -1,0 +1,101 @@
+// Package pseudo interprets the pseudocode notation of the ITPEC FE
+// Subject B exam (the English version of IPA's 科目B 擬似言語), so exam
+// programs can be run, checked against expected answers, and traced line
+// by line.
+//
+// Usage:
+//
+//	prog, err := pseudo.Parse(src)
+//	in := pseudo.New(prog, pseudo.Options{Output: os.Stdout})
+//	v, err := in.Call("binarySearch", []int{1, 2, 3}, 2, 1, 3)
+//	v, err = in.Eval("binarySearch({1, 2, 3}, 2, 1, 3)")
+//
+// # Notation
+//
+// Declarations, inside functions or at top level ("global:" is optional):
+//
+//	integer: x ← 5, y        real, character, string, boolean, class names
+//	integer array: a         also "integer []: a"; 2D: "integer [][]", "integer [,]", "integer array array"
+//	global: integer: n ← 1   a declaration may continue on the next line starting with ←
+//
+// Statements:
+//
+//	x ← expr                 (also <-)
+//	if (c) … elseif (c) … else … endif
+//	while (c) … endwhile
+//	do … while (c)           the closing while sits at the indentation of do
+//	for (increase i from 1 to n by 1) … endfor     also "i increases from", "decrease"/"decreases"; "by" defaults to 1
+//	for (each x in a) … endfor
+//	exit the while block     any "exit …" line, or break, leaves the innermost loop; continue
+//	return [expr]
+//	output a, b              one line; items joined by a space unless one of the pair is a string
+//	append x to [the end of] a     also "add x to the end of a"
+//	f(args), obj.method(args)
+//
+// Functions and procedures start with ○ (〇 ◯, or an ASCII "o"/"O" followed
+// by a word):
+//
+//	○integer: f(integer: n, integer array: a)
+//	○proc(string: s)
+//
+// A body ends at the next ○ definition, class, global declaration, or the
+// first line indented no deeper than its ○. Other top-level lines are a
+// script run in order by Interp.Run.
+//
+// Classes, which exams describe in tables, are declared as:
+//
+//	class ListElement
+//	  integer: val
+//	  ListElement: next ← undefined
+//	  ○ListElement(integer: v)      constructor: a method named like the class
+//	    val ← v
+//	  ○integer: get()
+//	    return val                 member variables by bare name, or this.val
+//	endclass
+//
+// Without a constructor, ListElement(1, other) assigns the arguments to the
+// member variables in declaration order (missing ones stay undefined).
+//
+// Expressions: integer, real, "string" ('…' and “…” too), true, false,
+// undefined, {1, 2, 3}, {{1}, {2}}, {}, {elements comprising 1000 {undefined}},
+// a[i], m[i][j], m[i, j], obj.field, f(…), obj.m(…), and the phrases
+//
+//	[the] number of elements in a     [the] number of characters in s
+//	[the] length of s                 [the] integer part of x
+//	the i-th character of string s    the k-th element of a
+//	x is undefined, x is not undefined, x is [not] equal to y
+//
+// Operator precedence, highest first (as in the IPA notation table):
+//
+//	not, unary + -
+//	× ÷ mod          (* / also accepted)
+//	+ -
+//	= ≠ < ≤ > ≥      (!= <> <= >= also accepted; not chained)
+//	and
+//	or
+//
+// # Semantics
+//
+//   - Arrays are 1-based. Indexing outside 1..length is a runtime error
+//     reporting the index and the length. Strings index like arrays of
+//     characters but can't be assigned to element-wise.
+//   - Arrays and objects are references: assigning or passing one shares
+//     it. Integers, reals, strings and booleans are copied.
+//   - ÷ (or /) on two integers is integer division truncated toward zero;
+//     with a real operand it is real division. mod takes the dividend's sign.
+//   - A real stored in an integer variable must be whole; use
+//     "integer part of". An integer stored in a real variable becomes real.
+//   - and/or evaluate their right side only when needed.
+//   - = and ≠ compare numbers by value and arrays/objects by identity;
+//     anything equals undefined only if it is undefined. Arithmetic or
+//     ordering with undefined is an error.
+//   - A for loop's bound and step are re-evaluated before each check (like
+//     the equivalent while loop); afterwards the variable holds the first
+//     value that failed the check.
+//   - Variables declared without a value are undefined. Assigning an
+//     undeclared name creates it in the current scope; reading one is an
+//     error. Names resolve to locals, then the current object's member
+//     variables, then globals.
+//   - Execution stops with an error after Options.MaxSteps statements or
+//     Options.MaxDepth nested calls.
+package pseudo

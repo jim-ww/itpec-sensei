@@ -76,6 +76,44 @@ List past individual answers, or past practice sessions.
 
 Run `itpec-sensei <command> --help` for the full flag list on any subcommand.
 
+## Pseudocode (Subject B)
+
+Run programs written in the Subject B pseudocode notation, e.g. to check your
+answer to a question by filling the blank in and running it:
+
+    itpec-sensei pseudo run search.pseudo
+    itpec-sensei pseudo run search.pseudo --call 'binarySearch({1, 2, 3, 4, 5, 6}, 5, 1, 6)'
+
+`--call` (`-c`) evaluates a call after the file's top-level code ran and prints
+the result. Use `-` as the file to read from stdin.
+
+    itpec-sensei pseudo trace search.pseudo -c 'binarySearch({1, 2, 3, 4, 5, 6}, 5, 1, 6)'
+
+Prints every executed line with the variables, array elements and fields it
+changed, condition results (for loops also show the bound check, e.g.
+`→ false (6 ≤ 5)`), output and calls/returns indented by call depth — compare
+it with your own hand trace to find where they diverge.
+
+```
+   1 │ → call binarySearch({1, 2, 3, 4, 5, 6}, 5, 1, 6)
+   3 │     integer: mid
+   4 │     if (low > high)                         → false
+   7 │     mid ← integer part of ((low + high) ÷ 2)  mid: undefined → 3
+   9 │     if (arr[mid] > target)                  → false
+  12 │     elseif (arr[mid] < target)              → true
+  13 │       output "call"                         output: call
+```
+
+The notation follows the exam: `○integer: f(integer array: a)` definitions,
+`←` (or `<-`), `× ÷ mod ≠ ≤ ≥` (or `* / != <= >=`), 1-based arrays and `{1, 2, 3}`
+literals, `if/elseif/else/endif`, `while/endwhile`, `do … while`,
+`for (increase i from 1 to n by 1)`, `undefined`, `/* */` and `//` comments, and
+the phrases exams use (`the number of elements in a`, `integer part of x`,
+`the i-th character of string s`, `exit the while block`, `p is undefined`).
+Classes, which exams only describe in tables, are declared with
+`class Name … endclass`. See [pseudo/doc.go](pseudo/doc.go) for the full syntax
+and semantics, and [pseudo/testdata](pseudo/testdata) for real exam programs.
+
 ## MCP Server
 
 Lets an AI assistant fetch questions, submit your answers, and read your progress —
