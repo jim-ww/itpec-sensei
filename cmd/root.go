@@ -62,6 +62,7 @@ func NewRootCmd() *cobra.Command {
 		newResetCmd(app),
 		newDataCmd(app),
 		newServeCmd(app),
+		newPseudoCmd(),
 	)
 	return root
 }
