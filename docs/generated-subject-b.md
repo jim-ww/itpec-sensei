@@ -2,10 +2,11 @@
 
 ## Goal
 
-Effectively unlimited Subject B practice in the style of the real exam,
-with the same stats as real questions. Questions are generated in advance
-by an AI in batches, checked by machine, imported, and then practised like a
-real exam. Nothing is generated during practice.
+Effectively unlimited Subject B practice in the style of the real exam.
+Questions are generated in advance by Claude Opus in batches, checked by
+machine, imported, and then practised like a real exam. Nothing is
+generated during practice. Generated questions keep their own statistics,
+fully separate from real questions (see [Stats and history](#stats-and-history)).
 
 Research behind every number below:
 [subject-b-research.md](subject-b-research.md).
@@ -37,13 +38,15 @@ Research behind every number below:
 `GEN-0001_FE-B`, `GEN-0002_FE-B`, … Zero-padded so lexical order is
 generation order. `ExamPart` already maps the `-B` suffix to `pm`; a new
 `core.IsGenerated(examID)` checks the `GEN-` prefix. Question IDs stay
-`<examId>#<n>`, so attempts, SRS and history work unchanged.
+`<examId>#<n>`, so attempts and history are stored unchanged; every query
+filters by source (see [Stats and history](#stats-and-history)), so the
+`pm` part never mixes generated with real questions.
 
 ### Composition
 
 20 slots like a real exam: Q1–Q16 code, Q17–Q20 security, 100 minutes.
-Phase 1 batches contain only Q1–Q16 (time limit 80 min); phase 2 adds
-Q17–Q20 to the same batches, so IDs never change (see open question 2).
+Phase 1 batches contain only the 16 code questions Q1–Q16 (time limit
+80 min); phase 2 adds Q17–Q20 to the same batches, so IDs never change.
 
 Slot plan for Q1–Q16 (derived from the 5 real exams):
 
@@ -74,7 +77,8 @@ control; at least one with a table and one with a diagram rendered as text.
 One JSON file per batch in `<dataDir>/generated/`. Not inside
 `<dataDir>/questions/`, because `itpec-sensei data` deletes and replaces
 that directory. `LoadBank` reads both directories. Progress stays in SQLite
-as today; batch content is files so it can be read, diffed and shared.
+as today; batch content is files so it can be read and diffed. Batches are
+local only for now: not committed to the repo and not shipped in releases.
 
 ### File format
 
@@ -87,7 +91,7 @@ without `image` is a text question.
   "examId": "GEN-0001_FE-B",
   "examInfo": {"exam": "Fundamental IT Engineer Examination (Subject B, generated)",
                "totalQuestions": 16, "durationMinutes": 80},
-  "generated": {"format": 1, "createdAt": "2026-12-01", "generator": "<model>",
+  "generated": {"format": 1, "createdAt": "2026-12-01", "generator": "claude-opus",
                 "briefVersion": 1, "phase": "code"},
   "questions": [{
     "id": 4,
@@ -99,6 +103,7 @@ without `image` is a text question.
       "type": "fill-program",
       "difficulty": 1,
       "arrayBase": 1,
+      "realDivision": false,
       "instruction": "From the answer group below, select the correct combination of answers to be inserted into ⟦A⟧ and ⟦B⟧ in the program.",
       "blocks": [
         {"para": "The function sumDigits receives a non-negative integer value num as argument, and returns the sum of the digits of num."},
@@ -130,7 +135,8 @@ Fields of `text`:
 | `kind` | `code` or `security` |
 | `type` | `fill-program`, `trace` (blanks in the description, values come from running), `mixed`, `compute` (no visible program; hidden reference computes the answer), `security` |
 | `difficulty` | 1–3, set by the generator, later compared with real accuracy |
-| `arrayBase` | 1 or 0 (real exams use 0 in 3/80) |
+| `arrayBase` | 1 or 0 (real exams use 0 in 3/80); the checker runs the interpreter with `ZeroBased` for 0, and the instruction line says "Here, the array index starts at 0." |
+| `realDivision` | the stem says "division is performed in data type real"; the checker runs the interpreter with `RealDivision` |
 | `instruction` | the "From the answer group below …" line |
 | `blocks` | ordered content: `para`, `list`, `table` (caption, header, rows; cells may hold blanks), `classTable` (members / constructors / methods), `functions` (built-in table), `box` (framed text), `formula`, `program`, `figure` (text form, see phase 2) |
 | `blanks` | blank names in order of first appearance; a blank may occur several times |
@@ -146,7 +152,7 @@ blank the renderer shows an empty box, as the real exam does.
 ## Verifying code questions
 
 The checker (`itpec-sensei gen check`) runs every question through the
-`pseudo` interpreter. The `answer` letter written by the AI is only
+`pseudo` interpreter. The `answer` letter written by the generator is only
 compared with the result; it is never trusted on its own.
 
 Where expected results come from:
@@ -187,8 +193,9 @@ Additional static rules: 1–3 blanks, 4–10 options, distinct option rows, one
 answer letter, no sub-questions, no per-blank answer groups (these are the
 old-format shapes, so the schema cannot express them and the checker
 rejects anything resembling them), notation must parse with the current
-interpreter, program ≤ 50 lines, no `random_int` until the interpreter has a
-seeded version.
+interpreter, program ≤ 50 lines. Programs using `random_int` run every
+option and the reference with the same fixed seed (`verify.random.seed`),
+so their outputs are comparable.
 
 Remaining risk, stated once: if the stem, its examples and the reference are
 all wrong in the same way, the checker passes the question. The user can
@@ -200,23 +207,31 @@ removes it from stats.
 The interpreter cannot check them. Each has `status: "unverified"` after
 generation and is shown with a `[unverified]` marker until reviewed.
 
+Claude Opus is the only model available, so it both generates and reviews.
+Independence comes from separate sessions with different prompts: the
+reviewer session starts fresh and never sees the generator's reasoning,
+answer letter, rationales or explanation.
+
 - `gen review <batch>` prints a blind-review prompt per question: the
-  question without the answer. A second AI session (preferably a different
-  model) answers it, explains why each other option is wrong, and lists any
-  second defensible option or missing clue.
+  question text and options only. The reviewer session answers it,
+  explains why each other option is wrong, and lists any second defensible
+  option or missing clue. Its prompt is written separately from the
+  generation brief (it describes the job of an exam reviewer, not of a
+  question writer).
 - The verdict is imported (`gen review --import`): same letter and no
   defensible alternative → `reviewed`; otherwise `disputed`, and the
-  question is regenerated.
+  question is regenerated in a new generator session.
 - Parts that are computable (password entropy, log classification counts,
   access matrix permutations) carry a hidden reference program and are
   verified like `compute` code questions.
-- Each option needs a `rationale` (why right or wrong) in the file; the
-  reviewer checks the rationales against the stem's clues.
+- Each option needs a `rationale` (why right or wrong) in the file. The
+  rationales are for the explanation shown after answering; they stay out
+  of the review prompt.
 
 ## Generation pipeline
 
 ```
-gen prompt ──► AI writes GEN-0004_FE-B.json ──► gen check ──► fix failures ──► gen import
+gen prompt ──► Claude Opus writes GEN-0004_FE-B.json ──► gen check ──► fix failures ──► gen import
                                                    ▲                │
                                                    └────────────────┘
 ```
@@ -256,7 +271,9 @@ gen prompt ──► AI writes GEN-0004_FE-B.json ──► gen check ──► 
 
 - `practice --source generated`, `practice --exam GEN-0002_FE-B`; all other
   flags as today. A full-exam simulation is
-  `--exam GEN-… --order sequential --time-limit 80m`.
+  `--exam GEN-… --order sequential --time-limit 80m`. Without
+  `--source generated` (or a `GEN-` exam), practice never picks generated
+  questions, including in `review` and `weak` modes.
 - Text questions render in the terminal: instruction, stem blocks, tables
   with box-drawing lines, `[Program]`, the program, `Answer group` as a
   list or a grid table. Blanks show as reverse-video `[ A ]`.
@@ -275,113 +292,136 @@ gen prompt ──► AI writes GEN-0004_FE-B.json ──► gen check ──► 
   is stored with `assisted = true`.
 - After submitting: correctness, the explanation, and the verification report
   for the other options.
-- `x` reports a broken question (status `disputed`, excluded from stats and
-  selection).
+- `x` reports a broken question (status `disputed`, excluded from the
+  generated stats and from selection).
 - Writing your own code: out of scope (future).
 
 ## Stats and history
 
-- `ScopeFilter` and `QuestionFilter` get `Source` (`real`, `generated`, or
-  empty for both). Existing summary sections show real questions only, so
-  real PM numbers stay comparable over time.
-- New summary section "Generated Subject B" with the same views as AM/PM:
-  answered, accuracy (assisted attempts listed separately), per-topic bars,
-  per-batch coverage bars, timing.
-- Comparison table per topic: real FE-B accuracy (n) vs generated accuracy
-  (n), difference.
+Generated questions share no statistics with real ones anywhere. An
+attempt at a generated question never enters a real number (accuracy,
+timing, coverage, topic or tag stats, SRS review queue, weak-topic
+ranking), and real attempts never enter generated numbers.
+
+- `ScopeFilter` and `QuestionFilter` get `Source` (`real` or
+  `generated`), defaulting to `real` everywhere. Every existing view
+  (summary sections, `history`, `sessions`, `topics`, `tags`, `review`,
+  `weak`, MCP tools) shows real questions only unless `--source generated`
+  is given; there is no combined view.
+- Generated questions get their own SRS review queue and weak-topic
+  ranking, used only by `practice --source generated --mode review|weak`.
+- Separate summary section "Generated Subject B" with the same views as
+  AM/PM: answered, accuracy, per-topic bars, per-batch coverage bars,
+  timing, and the arithmetic-load breakdown (see
+  [Math & Numbers and mental arithmetic](#math--numbers-and-mental-arithmetic)).
+- Assisted attempts (`c!`, `c!!`) are handled inside the generated
+  section: listed separately there, not counted in its accuracy and not
+  scheduled in its review queue.
 - Batch calibration: expected accuracy of a batch = sum over its answered
   questions of your real FE-B accuracy in that question's topic. A batch
   with ≥ 10 answered questions is flagged "too easy" when actual − expected
-  > +20 pp, "too hard" when < −20 pp. Shown in the summary and `gen list`;
-  feeds back into `gen prompt` (difficulty hint for the next batch).
+  > +20 pp, "too hard" when < −20 pp. Shown in the generated section and
+  `gen list`; feeds back into `gen prompt` (difficulty hint for the next
+  batch). Calibration only reads real accuracy; nothing is written back.
 - `history`, `sessions`, `topics`, `tags`, `reset` accept `--source`;
   `reset exam:GEN-0003_FE-B` works as today.
 - Schema changes: `attempts.assisted BOOLEAN NOT NULL DEFAULT FALSE`;
   table `question_reports(question_id, reason, created_at)`.
 
+## Math & Numbers and mental arithmetic
+
+Math & Numbers is the largest code topic (25/80 real questions, plus 5
+Math & Data Science), and the user cannot do arithmetic reliably, not even
+subtraction. Many of these questions can be answered either by computing
+values or by recognising the structure (loop bounds, which variable
+accumulates, which formula the program implements, off-by-one patterns).
+
+Every generated Math & Numbers and Math & Data Science question gets a tag
+for the mental arithmetic it needs to answer:
+
+| Tag | Meaning |
+|---|---|
+| `arith-none` | answerable from structure alone: which blank completes the formula, loop or condition |
+| `arith-light` | a few one-digit steps or comparisons |
+| `arith-heavy` | tracing values through several steps, multi-digit arithmetic, real numbers |
+
+The generator sets the tag and the checker sanity-checks it (a `trace`
+question with a numeric answer cannot be `arith-none`). The generated
+summary shows accuracy and timing per tag, so the user can see which kind
+works for them and choose a strategy (for example skip `arith-heavy`
+questions in the real exam, or practise recognising the structure). The
+strategy itself is not decided here; see open questions.
+
 ## MCP
 
 | Tool | Change |
 |---|---|
-| `get_next_question`, `get_question` | new input `source`; for text questions return `format: "text"`, `text` (rendered plain text, program in a code block), `blanks`, `options`, `status`; no image. Tool description: relay `text` verbatim. |
+| `get_next_question`, `get_question` | new input `source` (default `real`); for text questions return `format: "text"`, `text` (rendered plain text, program in a code block), `blanks`, `options`, `status`; no image. Tool description: relay `text` verbatim. |
 | `preview_option` (new) | `{questionId, option, run}` → program with the option filled; with `run`, output of the stem examples. Marks the session's next answer to that question as assisted. |
 | `submit_answer` | unchanged input; result adds `optionReport` for generated questions and records `assisted`. |
 | `report_question` (new) | `{questionId, reason}` → `disputed`. |
-| `get_progress_summary`, `get_history`, `get_sessions`, `get_exam` | `source` filter; summary gets a `generated` block with the per-topic comparison and batch flags. |
+| `get_progress_summary`, `get_history`, `get_sessions`, `get_exam` | `source` filter (default `real`); with `generated`, the summary is the generated section with batch flags and the arithmetic-load breakdown. |
 | `list_topics` | adds `generatedExams` with status counts. |
 
 Generation through MCP (`generation_brief`, `import_generated_batch`) is
 possible later with the same core functions; the CLI and skill come first.
 
-## Interpreter work needed
+## Interpreter notation
 
-The checker can only accept notation the interpreter parses, so the
-generator is limited to the supported subset until these exist (all seen
-in real FE-B questions):
+The checker can only accept notation the interpreter parses. All notation
+seen in real FE-B programs is added before the first batch (see
+`pseudo/doc.go`): math built-ins and phrases (`pow`, `sqrt`, `abs`,
+`floor`, `log`, `max`, `min`, `square root of`, `absolute value of`,
+`raised to the power of`, `squared`, `x²`, `π`, `-∞`), string built-ins
+(`split`, `length`, `getChar`, `findSubstring`), `swap`, labelled loop
+exits (`// α`, `exit the for block marked α`), 0-based arrays and real
+division as stem options, `{n zeros}`, `{N undefined}`, `prepend`,
+appending to strings, `exists in`, bitwise operators with the 8-bit type
+and binary literals, class inheritance, and seeded `random_int`.
 
-1. Built-ins `pow`, `sqrt`, `abs`, `floor`, `log`, `max`, `min` and the
-   phrases `square root of`, `absolute value of`, `raised to the power of`.
-2. `swap a and b` / `swap the values of a and b`.
-3. Labelled loops (`// α`, `exit the for block marked α`), `while (true)`.
-4. Array base 0 per program.
-5. `{n zeros}`, `{N undefined}`, `prepend x to s`, `x exists in a`.
-6. Bitwise operators `& | ^ << >>`, 8-bit type, binary literals.
-7. Class inheritance with super constructor and overriding.
-8. Seeded `random_int`.
-9. Exported token stream for highlighting and dedup.
+Left out on purpose (rewritten when transcribing, never generated): prose
+initialisers that refer to text or figures, hexadecimal `7FF(16)` (stem
+only), and exam typos such as `=` for `←`.
 
 ## Implementation steps
+
+Done: interpreter notation (see [Interpreter notation](#interpreter-notation)).
 
 Phase 1 (code questions):
 
 1. `examdata`: text question types (`Text`, blocks, options, verify, status) and batch `generated` metadata.
 2. `core`: load `<dataDir>/generated/*.json`, `IsGenerated`, image lookup skipped for text questions.
-3. `pseudo`: built-in math functions and phrases.
-4. `pseudo`: `swap` statement.
-5. `pseudo`: labelled loops and `while (true)`.
-6. `pseudo`: array base option.
-7. `pseudo`: `{n zeros}`, `{N undefined}`, `prepend`, `exists in`.
-8. `pseudo`: exported token stream.
-9. New package `subjectb`: blank substitution with statement-block indentation, tests using real questions from `pseudo/testdata` rewritten in the schema.
-10. `subjectb`: checker (reference, stem checks, random cases, uniqueness, per-option report).
-11. `subjectb`: `lineLimit` checks via the tracer.
-12. `gen check` command.
-13. `subjectb`: dedup fingerprints; wire into `gen check`.
-14. `gen import` and `gen list`.
-15. `gen prompt` (brief, slot plan, exemplars, avoid-list).
-16. Claude Code skill `generate-subject-b`.
-17. First batch `GEN-0001_FE-B` (content commit).
-18. `termui`: text question renderer (blocks, tables, answer grid).
-19. `termui`: pseudocode highlighter; `--highlight` flag and `h` toggle.
-20. Practice loop: text questions, `c?` fill preview.
-21. Migration `attempts.assisted`; `c!` run and `c!!` trace preview.
-22. `x` report, `question_reports` table, exclusion from selection and stats.
-23. `Source` in `ScopeFilter`/`QuestionFilter`; real-only default in existing summary sections.
-24. Summary "Generated Subject B" section, topic comparison, batch calibration flags.
-25. `--source` for history, sessions, topics, tags, reset.
-26. MCP: text payload and `source` in `get_next_question`/`get_question`.
-27. MCP: `preview_option`, `report_question`, `optionReport`, generated block in summary.
-28. `pseudo`: bitwise operators and 8-bit type.
-29. `pseudo`: class inheritance.
-30. `pseudo`: seeded `random_int`; allow it in the checker.
+3. `pseudo`: exported token stream (highlighting and dedup).
+4. New package `subjectb`: blank substitution with statement-block indentation, tests using real questions from `pseudo/testdata` rewritten in the schema.
+5. `subjectb`: checker (reference, stem checks, random cases, uniqueness, per-option report; `arrayBase`, `realDivision`, seed).
+6. `subjectb`: `lineLimit` checks via the tracer.
+7. `gen check` command.
+8. `subjectb`: dedup fingerprints; wire into `gen check`.
+9. `gen import` and `gen list`.
+10. `gen prompt` (brief, slot plan, exemplars, avoid-list, arithmetic-load tags).
+11. Claude Code skill `generate-subject-b`.
+12. First batch `GEN-0001_FE-B` (content commit; 16 code questions).
+13. `termui`: text question renderer (blocks, tables, answer grid).
+14. `termui`: pseudocode highlighter; `--highlight` flag and `h` toggle.
+15. Practice loop: text questions, `c?` fill preview.
+16. Migration `attempts.assisted`; `c!` run and `c!!` trace preview.
+17. `x` report, `question_reports` table, exclusion from selection and stats.
+18. `Source` in `ScopeFilter`/`QuestionFilter`, default `real` in every existing view, review queue and weak mode.
+19. Summary "Generated Subject B" section, its own review queue and weak mode, batch calibration flags, arithmetic-load breakdown.
+20. `--source` for history, sessions, topics, tags, reset.
+21. MCP: text payload and `source` in `get_next_question`/`get_question`.
+22. MCP: `preview_option`, `report_question`, `optionReport`, generated summary.
 
 Phase 2 (security, after phase 1 is complete):
 
-31. Security blocks: `box`, tables with blanks in cells, `sequence` (numbered messages), `topology` (zones, nodes, links), `diagram` (components and arrows); renderer for each.
-32. Security schema rules in `gen check` (rationale per option, 2–3 blanks, 6/9-option grids).
-33. `gen review` blind-review prompt and `--import` of verdicts; status handling.
-34. Hidden reference programs for computable security parts.
-35. `gen prompt --phase security`; fill Q17–Q20 of existing batches; duration becomes 100 min.
-36. MCP: security text payload with status marker.
+23. Security blocks: `box`, tables with blanks in cells, `sequence` (numbered messages), `topology` (zones, nodes, links), `diagram` (components and arrows); renderer for each.
+24. Security schema rules in `gen check` (rationale per option, 2–3 blanks, 6/9-option grids).
+25. `gen review` blind-review prompt (separate reviewer prompt, no generator reasoning) and `--import` of verdicts; status handling.
+26. Hidden reference programs for computable security parts.
+27. `gen prompt --phase security`; fill Q17–Q20 of existing batches; duration becomes 100 min.
+28. MCP: security text payload with status marker.
 
 ## Open questions
 
-1. Batch ID `GEN-0001_FE-B` acceptable, or a date-based form such as `2026G1_FE-B`?
-2. Phase 1 batches have 16 questions (80 min) and get Q17–Q20 later under the same ID. Or should phase 2 start fresh 20-question batches?
-3. Keep batches local in `<dataDir>/generated/`, or also commit them to the repo / ship them in releases?
-4. Existing summary sections real-only by default (proposed), or combined with generated?
-5. Should assisted attempts (`c!`, `c!!`) count in accuracy and in the SRS review queue, or be shown separately only (proposed)?
-6. Should generated questions mix with real ones in `review` and `weak` modes, or only when `--source generated` is given?
-7. Which model generates and which reviews? Same model for both, or a different one for review?
-8. Implement missing notation (0-based arrays, bitwise, inheritance, random) before the first batch, or start with the supported subset and add them later (proposed order above)?
-9. Explanations written by the generating AI plus the automatic per-option report — enough, or should explanations also go through review?
+1. Explanations written by the generating session plus the automatic per-option report — enough, or should explanations also go through the review session?
+2. Strategy for Math & Numbers questions given unreliable mental arithmetic (skip `arith-heavy`, practise structure recognition, something else): to be decided by the user from the per-tag stats.
