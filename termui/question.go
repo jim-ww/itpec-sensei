@@ -27,7 +27,7 @@ func (s QuestionStyle) width() int {
 }
 
 func (s QuestionStyle) paint(text string, attrs ...color.Attribute) string {
-	if !s.Colors || text == "" {
+	if !s.Colors || text == "" || len(attrs) == 0 {
 		return text
 	}
 	c := color.New(attrs...)

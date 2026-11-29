@@ -304,7 +304,7 @@ gen prompt ──► Claude Opus writes GEN-0004_FE-B.json ──► gen check �
 - Syntax highlighting of the program and code-like option cells, using the
   `pseudo` lexer. Default on; default off when the session is a timed
   full-exam simulation (the real exam has none). `--highlight=true|false`
-  overrides; `h` at the prompt toggles.
+  overrides; `hl` at the prompt toggles (not `h`, which is an option letter).
 - Before submitting:
   - `c?` shows the program with option c filled in, inserted text marked.
   - `c!` runs the stem's example calls with option c and shows output,
@@ -441,7 +441,7 @@ Phase 1 (code questions):
 10. `gen prompt` (brief, slot plan, exemplars, avoid-list, arithmetic-load tags).
 11. `gen review` blind-review prompt for code questions; Claude Code skill `generate-subject-b`.
 12. `termui`: text question renderer (blocks, tables, answer grid).
-13. `termui`: pseudocode highlighter; `--highlight` flag and `h` toggle.
+13. `termui`: pseudocode highlighter; `--highlight` flag and `hl` toggle.
 14. Practice loop: text questions, `c?` fill preview.
 15. Migration `attempts.assisted`; `c!` run and `c!!` trace preview.
 16. `x` report, `question_reports` table, exclusion from selection and stats.

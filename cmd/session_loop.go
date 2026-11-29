@@ -62,6 +62,11 @@ func executeSession(ctx context.Context, c *core.Core, pf practiceFlags, ordered
 	exitReason := "completed"
 	stdin := bufio.NewReader(os.Stdin)
 
+	highlight := !fullExamSimulation(pf)
+	if pf.highlight != nil {
+		highlight = *pf.highlight
+	}
+
 	var lastExternalImage string
 	defer killExternalViewer(&lastExternalImage)
 
@@ -72,8 +77,15 @@ questionLoop:
 			color.New(color.FgGreen, color.Bold).Sprintf("%d✓", correct),
 			color.New(color.FgRed, color.Bold).Sprintf("%d✗", answered-correct))
 		killExternalViewer(&lastExternalImage)
-		if err := renderImage(c, q, pf.imageViewer, pf.dark, &lastExternalImage); err != nil {
+		if q.Text != nil {
+			showTextQuestion(q, highlight)
+		} else if err := renderImage(c, q, pf.imageViewer, pf.dark, &lastExternalImage); err != nil {
 			fmt.Printf("[image unavailable: %v]\n", err)
+		}
+
+		prompt := "Your answer ('q' to quit, '?' if you don't know, '-' to skip): "
+		if q.Text != nil {
+			prompt = "Your answer ('c?' previews option c, '" + highlightToggle + "' highlighting, '?' don't know, '-' skip, 'q' quit): "
 		}
 
 		if len(q.SubAnswers) > 1 {
@@ -108,7 +120,7 @@ questionLoop:
 			answerCh := make(chan string, 1)
 			go func() {
 				for {
-					fmt.Print("Your answer ('q' to quit, '?' if you don't know, '-' to skip): ")
+					fmt.Print(prompt)
 					line, _ := stdin.ReadString('\n')
 					a := strings.TrimSpace(line)
 					if a == "" {
@@ -145,6 +157,10 @@ questionLoop:
 				}
 			}
 
+			if q.Text != nil && textCommand(q, answer, &highlight) {
+				continue answerLoop
+			}
+
 			if strings.EqualFold(answer, "q") {
 				exitReason = "interrupted"
 				break questionLoop
@@ -160,6 +176,10 @@ questionLoop:
 				// wrong guess in the attempts log, but still grades as incorrect and
 				// still counts as an answered question (the user did respond).
 				answer = "idk"
+			}
+			if q.Text != nil && !validTextAnswer(q, answer) {
+				fmt.Printf("%q is not an option of this question.\n", answer)
+				continue answerLoop
 			}
 
 			if !sessionStarted {
@@ -213,6 +233,9 @@ questionLoop:
 			color.New(color.FgRed, color.Bold).Printf("✗ Incorrect. Correct answer: %s\n", result.CorrectAnswer)
 		}
 		printTags(q)
+		if q.Text != nil {
+			printOptionReport(q)
+		}
 		if lateFired {
 			timedOut++
 		} else {
@@ -282,12 +305,17 @@ func runAnswerReveal(c *core.Core, pf practiceFlags, ordered []*core.Question) e
 	for i, q := range ordered {
 		fmt.Printf("\nQuestion %d of %d  (%s, q%d, %s)\n", i+1, len(ordered), q.ExamID, q.ID, q.Topic())
 		killExternalViewer(&lastExternalImage)
-		if err := renderImage(c, q, pf.imageViewer, pf.dark, &lastExternalImage); err != nil {
+		if q.Text != nil {
+			showTextQuestion(q, pf.highlight == nil || *pf.highlight)
+		} else if err := renderImage(c, q, pf.imageViewer, pf.dark, &lastExternalImage); err != nil {
 			fmt.Printf("[image unavailable: %v]\n", err)
 		}
 
 		fmt.Printf("Correct answer: %s\n", core.AnswerLabel(q))
 		printTags(q)
+		if q.Text != nil {
+			printOptionReport(q)
+		}
 		if q.Explanation != nil {
 			fmt.Println()
 			rendered, err := glamour.Render(q.Explanation.Explanation, "dark")
