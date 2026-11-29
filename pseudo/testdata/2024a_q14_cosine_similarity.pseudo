@@ -1,0 +1,16 @@
+/* 2024A FE-B Q14, answer i: calcSim({2, 2, 1, 0, 4}, {3, 1, 1, 1, 2}) rounded to the first decimal place is 0.9 */
+// Assume that arrays v1 and v2 have the same number of one or more elements
+// and that the arrays are not all-zero.
+○real: calcSim(integer []: v1, integer []: v2)
+  integer: i, x, y
+  integer: sxx ← 0
+  integer: syy ← 0
+  integer: sxy ← 0
+  for (increase i from 1 to the number of elements in v1 by 1)
+    x ← v1[i]
+    y ← v2[i]
+    sxx ← sxx + x × x
+    syy ← syy + y × y
+    sxy ← sxy + x × y
+  endfor
+  return sxy ÷ (square root of (sxx × syy))

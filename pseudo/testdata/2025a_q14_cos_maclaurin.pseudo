@@ -1,0 +1,12 @@
+/* 2025A FE-B Q14, answer f: A = term, B = squared */
+○real: cosine(real: z)
+  real: y ← z × π ÷ 180 // convert from degrees to radians
+  real: term ← 1
+  real: cosy ← term
+  integer: n ← 0
+  while (absolute value of term > 0.000000001)
+    n ← n + 1
+    term ← term × (-1 × (y squared) ÷ (2 × n × (2 × n - 1)))
+    cosy ← cosy + term
+  endwhile
+  return cosy

@@ -1,0 +1,17 @@
+/* 2026A FE-B Q6, answer d: A = b, B = sqrt(-val) */
+○quadEquation(real: a1, real: b1, real: c1)
+  real: b ← -b1 ÷ (2 × a1)
+  real: c ← c1 ÷ a1
+  real: val ← b × b - c
+  real: tmp
+  if (val = 0)
+    output "root1=root2=", b
+  elseif (val > 0)
+    tmp ← sqrt(val)
+    output "root1=", b + tmp
+    output "root2=", b - tmp
+  else
+    tmp ← sqrt(-val)
+    output "root1=", b, "+", tmp, "i"
+    output "root2=", b, "-", tmp, "i"
+  endif

@@ -2,6 +2,7 @@ package pseudo
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -622,6 +623,20 @@ func (p *parser) parsePostfix() Expr {
 			p.expect(tokRBracket)
 		case p.accept(tokDot):
 			x = &Field{X: x, Name: p.ident()}
+		case p.at(tokSup):
+			t := p.next()
+			y, err := ParseExpr(t.text)
+			if err != nil {
+				p.failAt(t.line, "unsupported superscript %q", t.text)
+			}
+			x = &Pow{X: x, Y: y}
+		case p.acceptWord("squared"):
+			x = &Pow{X: x, Y: &IntLit{2}}
+		case p.isWord("raised") && isWord(p.peek(1), "to"):
+			for _, w := range []string{"raised", "to", "the", "power", "of"} {
+				p.expectWord(w)
+			}
+			x = &Pow{X: x, Y: p.parseUnary()}
 		case p.at(tokLParen):
 			switch x.(type) {
 			case *Ident, *Field:
@@ -702,6 +717,8 @@ func (p *parser) parseArrayLit() Expr {
 //	[the] number of elements in X     [the] number of characters in X
 //	[the] length of X                 [the] integer part of X
 //	the i-th character of [string] X  the k-th element of [array] X
+//	[the] square root of X            [the] absolute value of X
+//	π                                 ∞
 func (p *parser) parseWordExpr() Expr {
 	the := p.acceptWord("the")
 	next := p.peek(1)
@@ -733,6 +750,21 @@ func (p *parser) parseWordExpr() Expr {
 		p.next()
 		p.expectWord("of")
 		return &IntPart{X: p.parseUnary()}
+	case p.isWord("square") && isWord(next, "root"), p.isWord("absolute") && isWord(next, "value"):
+		fn := "sqrt"
+		if p.isWord("absolute") {
+			fn = "abs"
+		}
+		p.next()
+		p.next()
+		p.expectWord("of")
+		return &Call{Fn: &Ident{fn}, Args: []Expr{p.parseUnary()}}
+	case p.isWord("π") && !the:
+		p.next()
+		return &RealLit{math.Pi}
+	case p.isWord("∞") && !the:
+		p.next()
+		return &RealLit{math.Inf(1)}
 	case the:
 		// ordinal: the i-th character of string s
 		var n Expr

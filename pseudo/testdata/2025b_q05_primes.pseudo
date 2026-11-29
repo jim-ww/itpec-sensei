@@ -1,0 +1,20 @@
+/* 2025B FE-B Q5, answer c: A = isPrime ← false, B = count ← count + 1 */
+○printPrime(integer: N)
+  integer: count, number, i
+  boolean: isPrime
+  count ← 1
+  number ← 2
+  while (count ≤ N)
+    isPrime ← true
+    for (increase i from 2 to integer part of the square root of number by 1)
+      if (number mod i = 0)
+        isPrime ← false
+        exit the for block
+      endif
+    endfor
+    if (isPrime = true)
+      output " ", number
+      count ← count + 1
+    endif
+    number ← number + 1
+  endwhile

@@ -391,7 +391,8 @@ func (in *Interp) coerce(val Value, typ *Type, what string) Value {
 			return float64(i)
 		}
 	case "integer":
-		if f, ok := val.(float64); ok {
+		// ∞ stays real: exams initialize a running maximum with -∞
+		if f, ok := val.(float64); ok && !math.IsInf(f, 0) {
 			if f != math.Trunc(f) {
 				in.failf("cannot store real %s in integer %s (use \"integer part of\")", formatReal(f), what)
 			}
@@ -533,6 +534,8 @@ func (in *Interp) eval(e Expr) Value {
 			return int64(len([]rune(v)))
 		}
 		in.failf("cannot take the number of elements of %s: it is %s", name, typeName(v))
+	case *Pow:
+		return in.power(e)
 	case *IntPart:
 		switch v := in.eval(e.X).(type) {
 		case int64:
@@ -751,6 +754,9 @@ func (in *Interp) evalCall(c *Call) Value {
 		}
 		if cls, ok := in.prog.Classes[fn.Name]; ok {
 			return in.construct(cls, args)
+		}
+		if v, ok := in.callBuiltin(fn.Name, args); ok {
+			return v
 		}
 		in.failf("undefined function %s", fn.Name)
 	case *Field:

@@ -64,6 +64,22 @@
 //	[the] length of s                 [the] integer part of x
 //	the i-th character of string s    the k-th element of a
 //	x is undefined, x is not undefined, x is [not] equal to y
+//	[the] square root of x            [the] absolute value of x
+//	x raised to the power of y        x squared, x², 10⁻⁷, xᵏ
+//	π, ∞ (-∞ may initialize an integer variable as a running maximum)
+//
+// Built-in functions, which exams describe in a table or a sentence (a
+// function the program defines with the same name takes precedence):
+//
+//	pow(x, y)      real x raised to the power of y
+//	sqrt(x)        real square root
+//	abs(x)         absolute value, integer for an integer
+//	floor(x)       integer, the closest integer ≤ x
+//	log(x)         real natural logarithm
+//	max(…), min(…) of numbers or of one array of numbers
+//
+// Powers written with superscripts or words are integer when both
+// operands are integers and the exponent isn't negative, real otherwise.
 //
 // Operator precedence, highest first (as in the IPA notation table):
 //

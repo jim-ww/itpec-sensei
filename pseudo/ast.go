@@ -171,6 +171,9 @@ type (
 	Length struct{ X Expr }
 	// IntPart is "integer part of X".
 	IntPart struct{ X Expr }
+	// Pow is X raised to the power of Y: "x²", "x raised to the power of y",
+	// "x squared".
+	Pow struct{ X, Y Expr }
 )
 
 func (e *IntLit) String() string     { return fmt.Sprint(e.Val) }
@@ -196,6 +199,7 @@ func (e *Field) String() string   { return e.X.String() + "." + e.Name }
 func (e *Call) String() string    { return e.Fn.String() + "(" + joinExprs(e.Args) + ")" }
 func (e *Length) String() string  { return "the number of elements in " + e.X.String() }
 func (e *IntPart) String() string { return "integer part of " + e.X.String() }
+func (e *Pow) String() string     { return e.X.String() + " raised to the power of " + e.Y.String() }
 
 func joinExprs(es []Expr) string {
 	parts := make([]string, len(es))

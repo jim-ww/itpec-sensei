@@ -39,6 +39,7 @@ const (
 	tokComma
 	tokColon
 	tokDot
+	tokSup // superscript such as ² or ⁻⁷; text holds the plain form ("2", "-7")
 )
 
 var tokNames = map[tokKind]string{
@@ -47,6 +48,7 @@ var tokNames = map[tokKind]string{
 	tokMinus: "-", tokMul: "×", tokDiv: "÷", tokEq: "=", tokNe: "≠", tokLt: "<", tokLe: "≤",
 	tokGt: ">", tokGe: "≥", tokLParen: "(", tokRParen: ")", tokLBracket: "[", tokRBracket: "]",
 	tokLBrace: "{", tokRBrace: "}", tokComma: ",", tokColon: ":", tokDot: ".",
+	tokSup: "superscript",
 }
 
 func (k tokKind) String() string { return tokNames[k] }
@@ -82,6 +84,18 @@ var symbols = []struct {
 	{"(", tokLParen}, {")", tokRParen}, {"[", tokLBracket}, {"]", tokRBracket},
 	{"{", tokLBrace}, {"}", tokRBrace}, {",", tokComma}, {":", tokColon}, {".", tokDot},
 	{"○", tokMarker}, {"〇", tokMarker}, {"◯", tokMarker},
+}
+
+// superscripts maps superscript characters, used for powers such as x² or
+// 10⁻⁷, to their plain form.
+var superscripts = map[rune]rune{
+	'⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+	'⁻': '-', '⁺': '+', 'ⁿ': 'n', 'ⁱ': 'i', 'ᵏ': 'k', 'ʲ': 'j', 'ˣ': 'x', '⁽': '(', '⁾': ')',
+}
+
+func isSuperscript(r rune) bool {
+	_, ok := superscripts[r]
+	return ok
 }
 
 // lex splits src into tokens. Newlines inside (), [] and {} are dropped so
@@ -199,9 +213,18 @@ tok:
 	t := token{line: l.line, col: l.col}
 	r := l.peek(0)
 	switch {
+	case isSuperscript(r):
+		var sb strings.Builder
+		for isSuperscript(l.peek(0)) {
+			sb.WriteRune(superscripts[l.advance()])
+		}
+		t.kind, t.text = tokSup, sb.String()
+	case r == '∞':
+		l.advance()
+		t.kind, t.text = tokIdent, "∞"
 	case unicode.IsLetter(r) || r == '_':
 		var sb strings.Builder
-		for p := l.peek(0); unicode.IsLetter(p) || unicode.IsDigit(p) || p == '_'; p = l.peek(0) {
+		for p := l.peek(0); (unicode.IsLetter(p) || unicode.IsDigit(p) || p == '_') && !isSuperscript(p); p = l.peek(0) {
 			sb.WriteRune(l.advance())
 		}
 		t.kind, t.text = tokIdent, sb.String()

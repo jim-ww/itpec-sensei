@@ -1,0 +1,15 @@
+/* 2024B FE-B Q3, answer e: A = array[i] > max1, B = max2 ← array[i] */
+integer []: array ← {2, 6, 9, 1, 7, 5}
+integer: i
+integer: max1 ← -∞
+integer: max2 ← -∞
+for (increase i from 1
+     to the number of elements of array by 1)
+  if (array[i] > max1)
+    max2 ← max1
+    max1 ← array[i]
+  elseif (array[i] > max2)
+    max2 ← array[i]
+  endif
+endfor
+output max2

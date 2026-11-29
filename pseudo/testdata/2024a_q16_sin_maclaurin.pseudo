@@ -1,0 +1,12 @@
+/* 2024A FE-B Q16, answer h: A = > epsi, B = - vn × x² ÷ ((k - 1) × k) */
+○real: m_sin(real: x)
+  real: vn ← x
+  real: k ← 1
+  real: sum ← vn
+  real: epsi ← 1×10⁻⁷
+  while (abs(vn) > epsi)   // abs(vn) returns the absolute value of vn
+    k ← k + 2
+    vn ← - vn × x² ÷ ((k - 1) × k)
+    sum ← sum + vn
+  endwhile
+  return sum

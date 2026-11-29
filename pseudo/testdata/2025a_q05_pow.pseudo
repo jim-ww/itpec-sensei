@@ -1,0 +1,3 @@
+/* 2025A FE-B Q5, answer a: pow(pow(x, 0.5) + pow(y, 0.5), 2) */
+○real: calc(real: x, real: y)
+  return pow(pow(x, 0.5) + pow(y, 0.5), 2)

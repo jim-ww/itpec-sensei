@@ -52,6 +52,25 @@ func TestEvalExpressions(t *testing.T) {
 		{`the 2-th character of string "abc"`, "b"},
 		{"{{1, 2}, {3, 4}}[2][1]", int64(3)},
 		{"{{1, 2}, {3, 4}}[2, 2]", int64(4)},
+		{"pow(2, 10)", 1024.0},
+		{"sqrt(16)", 4.0},
+		{"abs(-3)", int64(3)},
+		{"abs(-2.5)", 2.5},
+		{"floor(7.75)", int64(7)},
+		{"floor(-0.5)", int64(-1)},
+		{"log(1)", 0.0},
+		{"max(3, 9, 4)", int64(9)},
+		{"min({3.5, 9, -4})", int64(-4)},
+		{"3²", int64(9)},
+		{"2³ × 2", int64(16)},
+		{"10⁻²", 0.01},
+		{"(1 + 2) squared", int64(9)},
+		{"2 raised to the power of (2 × 3)", int64(64)},
+		{"the square root of 9 + 1", 4.0},
+		{"absolute value of (2 - 5)", int64(3)},
+		{"integer part of the square root of 10", int64(3)},
+		{"integer part of (π × 100)", int64(314)},
+		{"-∞ < -1000000 and ∞ > 1000000", true},
 		// short-circuit: the out-of-range index is never evaluated
 		{"false and {1}[5] = 1", false},
 		{"true or {1}[5] = 1", true},
@@ -199,6 +218,13 @@ output n`,
 			want: int64(10),
 		},
 		{
+			name: "program functions take precedence over built-ins",
+			src: `○integer: max(integer: a, integer: b)
+  return 0`,
+			call: "{max(1, 2), min(1, 2)}",
+			want: []any{int64(0), int64(1)},
+		},
+		{
 			name: "real variables",
 			src: `○real: avg(integer array: a)
   real: s ← 0
@@ -243,6 +269,9 @@ func TestRuntimeErrors(t *testing.T) {
 		{"wrong arity", "○f(integer: a)\n  return", "f()", "f expects 1 arguments, got 0"},
 		{"endless loop", "while (true)\nendwhile", "", "line 1: step limit of 100000 exceeded (endless loop?)"},
 		{"endless recursion", "○f()\n  f()", "f()", "line 2 (in f): call depth limit of 2000 exceeded (endless recursion?)"},
+		{"sqrt of negative", "output sqrt(-1)", "", "line 1: square root of negative number -1"},
+		{"builtin arity", "output pow(2)", "", "line 1: pow expects 2 arguments, got 1"},
+		{"builtin argument type", `output abs("x")`, "", `line 1: abs: argument is string "x", not a number`},
 		{"break outside loop", "exit the while block", "", "line 1: exit/break outside of a loop"},
 	}
 	for _, tt := range tests {

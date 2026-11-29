@@ -34,6 +34,7 @@ func TestLex(t *testing.T) {
 		{"newlines inside brackets dropped", "f(1,\n2)\n{1,\n2}", []tokKind{
 			tokIdent, tokLParen, tokInt, tokComma, tokInt, tokRParen, tokNewline,
 			tokLBrace, tokInt, tokComma, tokInt, tokRBrace, tokEOF}},
+		{"superscripts", "x² + 10⁻⁷ × yᵏ", []tokKind{tokIdent, tokSup, tokPlus, tokInt, tokSup, tokMul, tokIdent, tokSup, tokEOF}},
 		{"assignment continues on next line", "integer: a\n    ← 1", []tokKind{tokIdent, tokColon, tokIdent, tokAssign, tokInt, tokEOF}},
 	}
 	for _, tt := range tests {
