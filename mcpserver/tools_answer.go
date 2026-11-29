@@ -9,17 +9,20 @@ import (
 
 // registerAnswerTools registers submit_answer and undo_last_answer.
 func (t *toolCtx) registerAnswerTools(server *mcp.Server) {
-	c := t.c
+	c, sess := t.c, t.sess
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "submit_answer",
 		Description: "Submit the user's stated answer letter for grading. Grading happens server-side; the AI is a conduit for the user's stated answer, not the judge of correctness — never invoke this with a letter the AI chose, guessed, or inferred instead of asking the user. If the user hasn't given an answer, or says they don't know, pass \"idk\" rather than guessing for them. Returns correct/correctAnswer/topic, no canned explanation — explain why yourself using your own knowledge of the topic.",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, in submitAnswerIn) (*mcp.CallToolResult, submitAnswerOut, error) {
-		res, err := c.SubmitAnswer(ctx, in.SessionID, in.QuestionID, in.Answer, in.TimedOut, in.TimeTakenMs)
+		assisted := sess.assisted[in.QuestionID]
+		res, err := c.SubmitAnswerAssisted(ctx, in.SessionID, in.QuestionID, in.Answer, in.TimedOut, in.TimeTakenMs, assisted)
 		if err != nil {
 			return nil, submitAnswerOut{}, err
 		}
-		out := submitAnswerOut{Correct: res.Correct, Score: res.Score, CorrectAnswer: res.CorrectAnswer}
+		delete(sess.assisted, in.QuestionID)
+		out := submitAnswerOut{Correct: res.Correct, Score: res.Score, CorrectAnswer: res.CorrectAnswer, Assisted: assisted,
+			OptionReport: optionReportFor(c.Bank.Question(in.QuestionID))}
 		if res.Explanation != nil {
 			out.Topic = res.Explanation.Topic
 		}

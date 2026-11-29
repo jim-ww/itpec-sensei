@@ -11,6 +11,15 @@ type listTopicsOut struct {
 	TopicsPM    []string `json:"topicsPm,omitempty"`
 	TopicsOther []string `json:"topicsOther,omitempty"`
 	Exams       []string `json:"exams"`
+	// GeneratedExams lists generated Subject B batches (text questions),
+	// which never mix with real exams in any stats.
+	GeneratedExams []generatedExamOut `json:"generatedExams,omitempty"`
+}
+
+type generatedExamOut struct {
+	ExamID    string         `json:"examId"`
+	Questions int            `json:"questions"`
+	Status    map[string]int `json:"status" jsonschema:"question count per verification status"`
 }
 
 type listTagsOut struct {
@@ -71,9 +80,11 @@ type submitAnswerOut struct {
 	Correct bool `json:"correct" jsonschema:"true only if every blank was correct — for a multi-part question, check score for partial credit"`
 	// Score is 1.0 for a fully correct answer, 0.0..1.0 for a multi-part
 	// question with some but not all blanks correct.
-	Score         float64 `json:"score"`
-	CorrectAnswer string  `json:"correctAnswer,omitempty" jsonschema:"the correct answer — a single letter, or for a multi-part question \"sq[bq]=answer\" pairs space-separated in submission order — tell the user this when they got it wrong, partially wrong, or didn't know"`
-	Topic         string  `json:"topic,omitempty"`
+	Score         float64           `json:"score"`
+	CorrectAnswer string            `json:"correctAnswer,omitempty" jsonschema:"the correct answer — a single letter, or for a multi-part question \"sq[bq]=answer\" pairs space-separated in submission order — tell the user this when they got it wrong, partially wrong, or didn't know"`
+	Topic         string            `json:"topic,omitempty"`
+	OptionReport  []optionReportOut `json:"optionReport,omitempty" jsonschema:"generated questions only: for each wrong option, the check that rejected it (e.g. a call returning the wrong value) — use it when explaining the answer"`
+	Assisted      bool              `json:"assisted,omitempty" jsonschema:"the answer came after preview_option ran the program; it is recorded but doesn't count towards accuracy"`
 }
 
 type undoLastAnswerIn struct {
@@ -97,6 +108,7 @@ type getProgressSummaryIn struct {
 	Period           string   `json:"period,omitempty" jsonschema:"week | month | all, default all"`
 	StartedExamsOnly bool     `json:"startedExamsOnly,omitempty" jsonschema:"if true, examStats lists only exams with at least one question seen, instead of every exam in the bank"`
 	WeakestTags      int      `json:"weakestTags,omitempty" jsonschema:"how many of the weakest tags to include in tagStats (by lowest accuracy, min. 3 attempts each), sorted weakest first; default (or 0) is 10, pass -1 for unlimited"`
+	Source           string   `json:"source,omitempty" jsonschema:"real (default) | generated — generated returns only the generated section (generated field), never mixed with real stats"`
 }
 
 type partStatOut struct {
@@ -134,15 +146,16 @@ type examStatOut struct {
 }
 
 type getProgressSummaryOut struct {
-	Answered    int            `json:"answered"`
-	Streak      int            `json:"streak"`
-	MaxStreak   int            `json:"maxStreak"`
-	ReviewQueue int            `json:"reviewQueue" jsonschema:"count of questions currently due under the spaced-repetition (Leitner-box) schedule; use mode=review on get_next_question to draw from it"`
-	TotalTimeMs int64          `json:"totalTimeMs" jsonschema:"total time spent answering, summed across all recorded attempts in scope, in milliseconds"`
-	PartStats   []partStatOut  `json:"partStats"`
-	TopicStats  []topicStatOut `json:"topicStats,omitempty"`
-	ExamStats   []examStatOut  `json:"examStats,omitempty"`
-	TagStats    []tagStatOut   `json:"tagStats,omitempty" jsonschema:"weakest tags only (see weakestTags input), not the full tag vocabulary"`
+	Answered    int                    `json:"answered"`
+	Streak      int                    `json:"streak"`
+	MaxStreak   int                    `json:"maxStreak"`
+	ReviewQueue int                    `json:"reviewQueue" jsonschema:"count of questions currently due under the spaced-repetition (Leitner-box) schedule; use mode=review on get_next_question to draw from it"`
+	TotalTimeMs int64                  `json:"totalTimeMs" jsonschema:"total time spent answering, summed across all recorded attempts in scope, in milliseconds"`
+	PartStats   []partStatOut          `json:"partStats"`
+	TopicStats  []topicStatOut         `json:"topicStats,omitempty"`
+	ExamStats   []examStatOut          `json:"examStats,omitempty"`
+	TagStats    []tagStatOut           `json:"tagStats,omitempty" jsonschema:"weakest tags only (see weakestTags input), not the full tag vocabulary"`
+	Generated   *core.GeneratedSummary `json:"generated,omitempty" jsonschema:"with source=generated: accuracy, timing, review queue, per-topic and per-batch stats, batch calibration flags and the arithmetic-load breakdown of generated questions"`
 }
 
 type getQuestionIn struct {
@@ -187,6 +200,7 @@ type getHistoryIn struct {
 	Part   string   `json:"part,omitempty" jsonschema:"am | pm; combines with topic/tags/examId"`
 	Order  string   `json:"order,omitempty" jsonschema:"newest | oldest, default newest"`
 	Limit  int      `json:"limit,omitempty" jsonschema:"max attempts to return, default 20"`
+	Source string   `json:"source,omitempty" jsonschema:"real (default) | generated; an examId starting with GEN- implies generated"`
 }
 
 type historyAttempt struct {
@@ -229,6 +243,7 @@ type getSessionsIn struct {
 	Order          string `json:"order,omitempty" jsonschema:"newest | oldest, default newest"`
 	Limit          int    `json:"limit,omitempty" jsonschema:"max sessions to return, default 20"`
 	IncompleteOnly bool   `json:"incompleteOnly,omitempty" jsonschema:"only return sessions that never finished cleanly (interrupted, or the process was killed before it could mark completion) — use to find a session id to pass as continueSessionId to get_next_question"`
+	Source         string `json:"source,omitempty" jsonschema:"real (default) | generated; ignored when incompleteOnly is true"`
 }
 
 type sessionSummary struct {
@@ -249,4 +264,30 @@ type sessionSummary struct {
 
 type getSessionsOut struct {
 	Sessions []sessionSummary `json:"sessions"`
+}
+
+type optionReportOut struct {
+	Label  string `json:"label"`
+	Reason string `json:"reason"`
+}
+
+type previewOptionIn struct {
+	QuestionID string `json:"questionId" jsonschema:"a generated question's id"`
+	Option     string `json:"option" jsonschema:"the option letter to fill in"`
+	Run        bool   `json:"run,omitempty" jsonschema:"also run the stem's example calls with this option; marks the user's next answer to this question as assisted (not counted in accuracy)"`
+}
+
+type previewOptionOut struct {
+	Program  string   `json:"program" jsonschema:"the program with the option's text inserted, marked »like this«; show it to the user as a code block"`
+	Results  []string `json:"results,omitempty" jsonschema:"with run: what each stem example printed or returned"`
+	Assisted bool     `json:"assisted,omitempty"`
+}
+
+type reportQuestionIn struct {
+	QuestionID string `json:"questionId" jsonschema:"a generated question's id"`
+	Reason     string `json:"reason" jsonschema:"what the user says is wrong with it"`
+}
+
+type reportQuestionOut struct {
+	Reported bool `json:"reported"`
 }

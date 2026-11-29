@@ -17,10 +17,19 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_progress_summary",
-		Description: "Return accuracy/streak/review-queue plus per-part (AM/PM), per-topic, and per-exam breakdowns, so the AI can meaningfully reference progress in conversation. AM and PM are never blended into one accuracy/timing number since they test very different material. Per-exam rows carry both accuracy (attempt-based) and coverage (distinct questions seen out of the exam's total), and list every exam in scope, including untouched ones (pass startedExamsOnly to omit those).",
+		Description: "Return accuracy/streak/review-queue plus per-part (AM/PM), per-topic, and per-exam breakdowns, so the AI can meaningfully reference progress in conversation. Generated Subject B questions are never part of these numbers; pass source=generated to get their own section instead. AM and PM are never blended into one accuracy/timing number since they test very different material. Per-exam rows carry both accuracy (attempt-based) and coverage (distinct questions seen out of the exam's total), and list every exam in scope, including untouched ones (pass startedExamsOnly to omit those).",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, in getProgressSummaryIn) (*mcp.CallToolResult, getProgressSummaryOut, error) {
 		scope := core.ScopeFilter{Topic: in.Topic, Tags: in.Tags, ExamID: in.ExamID, Part: in.Part}
 		period := core.Period(cmp.Or(in.Period, "all"))
+		if src, err := core.ParseSource(in.Source); err != nil {
+			return nil, getProgressSummaryOut{}, err
+		} else if src == core.SourceGenerated {
+			g, err := c.GetGeneratedSummary(ctx, period)
+			if err != nil {
+				return nil, getProgressSummaryOut{}, err
+			}
+			return nil, getProgressSummaryOut{Answered: g.Answered, ReviewQueue: g.ReviewQueue, Generated: g}, nil
+		}
 		s, err := c.GetProgressSummary(ctx, scope, period)
 		if err != nil {
 			return nil, getProgressSummaryOut{}, err
@@ -94,7 +103,11 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 		Name:        "get_history",
 		Description: "List past attempts (newest first), so the AI can reference specific questions the user already answered.",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, in getHistoryIn) (*mcp.CallToolResult, getHistoryOut, error) {
-		scope := core.ScopeFilter{Topic: in.Topic, Tags: in.Tags, ExamID: in.ExamID, Part: in.Part}
+		source, err := sourceIn(in.Source)
+		if err != nil {
+			return nil, getHistoryOut{}, err
+		}
+		scope := core.ScopeFilter{Topic: in.Topic, Tags: in.Tags, ExamID: in.ExamID, Part: in.Part, Source: source}
 		order := core.HistoryOrder(cmp.Or(in.Order, "newest"))
 		limit := in.Limit
 		if limit <= 0 {
@@ -134,7 +147,11 @@ func (t *toolCtx) registerProgressTools(server *mcp.Server) {
 		if in.IncompleteOnly {
 			records, err = c.IncompleteSessions(ctx, limit)
 		} else {
-			scope := core.ScopeFilter{ExamID: in.ExamID, Part: in.Part}
+			var source string
+			if source, err = sourceIn(in.Source); err != nil {
+				return nil, getSessionsOut{}, err
+			}
+			scope := core.ScopeFilter{ExamID: in.ExamID, Part: in.Part, Source: source}
 			order := core.HistoryOrder(cmp.Or(in.Order, "newest"))
 			records, err = c.GetSessions(ctx, scope, order, limit)
 		}

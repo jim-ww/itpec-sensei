@@ -70,4 +70,5 @@ func registerTools(server *mcp.Server, c *core.Core, sess *sessionState, baseURL
 	t.registerQuestionTools(server)
 	t.registerAnswerTools(server)
 	t.registerProgressTools(server)
+	t.registerGeneratedTools(server)
 }

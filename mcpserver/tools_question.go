@@ -31,7 +31,13 @@ func (t *toolCtx) registerQuestionTools(server *mcp.Server) {
 		if err != nil {
 			return nil, listTopicsOut{}, err
 		}
-		return nil, listTopicsOut{TopicsAM: am, TopicsPM: pm, TopicsOther: other, Exams: exams}, nil
+		var realExams []string
+		for _, id := range exams {
+			if !core.IsGenerated(id) {
+				realExams = append(realExams, id)
+			}
+		}
+		return nil, listTopicsOut{TopicsAM: am, TopicsPM: pm, TopicsOther: other, Exams: realExams, GeneratedExams: generatedExams(c)}, nil
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
