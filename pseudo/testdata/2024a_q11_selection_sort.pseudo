@@ -1,0 +1,16 @@
+/* 2024A FE-B Q11, answer e: A = i + 1, B = <, C = data[i] */
+integer []: data ← {12, 11, 13, 5, 6}
+integer: i, j, temp, minPos
+integer: size ← the number of elements in data
+for (increase i from 1 to (size - 1) by 1)
+  minPos ← i
+  for (increase j from i + 1 to size by 1)
+    if (data[j] < data[minPos])
+      minPos ← j
+    endif
+  endfor
+  temp ← data[i]
+  data[i] ← data[minPos]
+  data[minPos] ← temp
+endfor
+output data   // added for testing

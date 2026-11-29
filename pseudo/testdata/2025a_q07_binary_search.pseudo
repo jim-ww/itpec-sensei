@@ -1,0 +1,18 @@
+/* 2025A FE-B Q7: binarySearch({1, 2, 3, 4, 5, 6}, 5, 1, 6) outputs "call" once, answer b */
+○integer: binarySearch(integer []: arr, integer: target,
+                       integer: low, integer: high)
+  integer: mid
+  if (low > high)
+    return -1
+  endif
+  mid ← integer part of ((low + high) ÷ 2)
+
+  if (arr[mid] > target)
+    output "call"
+    return binarySearch(arr, target, low, mid - 1)
+  elseif (arr[mid] < target)
+    output "call"
+    return binarySearch(arr, target, mid + 1, high)
+  else
+    return mid
+  endif

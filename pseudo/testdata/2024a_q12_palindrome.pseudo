@@ -1,0 +1,21 @@
+/* 2024A FE-B Q12, answer b: i < (len ÷ 2) + 1 */
+○isPalindrome(string: str)
+  integer: i, j, len
+  boolean: flag
+  flag ← true
+  len ← number of characters in str
+  i ← 1
+  j ← len
+  while (i < (len ÷ 2) + 1)
+    if (the i-th character of string str ≠ the j-th character of string str)
+      flag ← false
+      exit the while block
+    endif
+    i ← i + 1
+    j ← j - 1
+  endwhile
+  if (flag)
+    output str, " is a palindrome."
+  else
+    output str, " is not a palindrome."
+  endif

@@ -1,0 +1,17 @@
+/* 2024B FE-B Q13, answer e: A = hashTable[index][1] ≠ undefined, B = index ← 1 */
+global: integer [][]: hashTable ← {Elements comprising 1000 {undefined}}
+global: integer: size ← 1000
+○integer: hashFunction(integer: key)
+  return (key mod size) + 1
+
+○insertData(integer: key, integer: data)
+  integer: index
+  index ← hashFunction(key)
+  while (hashTable[index][1] ≠ undefined)
+    if (index = size)
+      index ← 1
+    else
+      index ← index + 1
+    endif
+  endwhile
+  hashTable[index] ← {key, data}

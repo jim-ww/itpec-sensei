@@ -1,0 +1,11 @@
+/* 2024A FE-B Q1, answer e: A = ≥, B = "P", C = "F" */
+○character: grade(integer: score)
+  character: ret
+  if (score ≥ 80)
+    ret ← "D"
+  elseif (score ≥ 50)
+    ret ← "P"
+  else
+    ret ← "F"
+  endif
+  return ret

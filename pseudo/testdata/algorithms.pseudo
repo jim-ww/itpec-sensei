@@ -1,0 +1,103 @@
+// Common Subject B algorithms, written in exam notation.
+
+○bubbleSort(integer array: a)
+  integer: i, j, tmp
+  for (decrease i from the number of elements in a to 2 by 1)
+    for (increase j from 1 to i - 1 by 1)
+      if (a[j] > a[j + 1])
+        tmp ← a[j]
+        a[j] ← a[j + 1]
+        a[j + 1] ← tmp
+      endif
+    endfor
+  endfor
+
+○insertionSort(integer array: a)
+  integer: i, j, x
+  for (increase i from 2 to the number of elements in a by 1)
+    x ← a[i]
+    j ← i - 1
+    /* relies on "and" not evaluating a[0] once j reaches 0 */
+    while (j ≥ 1 and a[j] > x)
+      a[j + 1] ← a[j]
+      j ← j - 1
+    endwhile
+    a[j + 1] ← x
+  endfor
+
+○integer: fib(integer: n)
+  if (n ≤ 2)
+    return 1
+  endif
+  return fib(n - 1) + fib(n - 2)
+
+○integer: gcd(integer: a, integer: b)
+  integer: r
+  do
+    r ← a mod b
+    a ← b
+    b ← r
+  while (r ≠ 0)
+  return a
+
+○integer [][]: multiply(integer [][]: x, integer [][]: y)
+  integer: n ← the number of elements in x
+  integer: m ← the number of elements in y[1]
+  integer: k ← the number of elements in y
+  integer [][]: z ← {}
+  integer: i, j, t
+  for (increase i from 1 to n by 1)
+    append {elements comprising m 0} to z
+    for (increase j from 1 to m by 1)
+      for (increase t from 1 to k by 1)
+        z[i][j] ← z[i][j] + x[i][t] × y[t][j]
+      endfor
+    endfor
+  endfor
+  return z
+
+○string: reverse(string: s)
+  string: out ← ""
+  integer: i
+  for (decrease i from number of characters in s to 1 by 1)
+    out ← out + s[i]
+  endfor
+  return out
+
+○integer: countVowels(string: s)
+  integer: count ← 0
+  for (each c in s)
+    if (c = "A" or c = "E" or c = "I" or c = "O" or c = "U")
+      count ← count + 1
+    endif
+  endfor
+  return count
+
+○integer array: primes(integer: n)
+  integer array: out ← {}
+  integer: p, d
+  boolean: isPrime
+  for (increase p from 2 to n by 1)
+    isPrime ← true
+    for (increase d from 2 to p - 1 by 1)
+      if (d × d > p)
+        exit the for loop
+      endif
+      if (p mod d = 0)
+        isPrime ← false
+        exit the for loop
+      endif
+    endfor
+    if (isPrime)
+      append p to out
+    endif
+  endfor
+  return out
+
+○integer array: sorted(integer array: a, boolean: insertion)
+  if (insertion)
+    insertionSort(a)
+  else
+    bubbleSort(a)
+  endif
+  return a

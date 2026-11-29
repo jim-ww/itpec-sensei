@@ -1,0 +1,17 @@
+/* 2024B FE-B Q9: traverse(1) outputs 1, 2, 3, 5, 4, answer b */
+global: integer: n ← 5
+global: integer [][]: graph ← {{0, 1, 0, 1, 0}, {1, 0, 1, 0, 1},
+                               {0, 1, 0, 0, 0}, {1, 0, 0, 0, 1},
+                               {0, 1, 0, 1, 0}}
+global: boolean []: visited ← {false, false, false, false, false}
+
+○traverse(integer: k)
+  integer: i
+  visited[k] ← true
+  output k
+
+  for (increase i from 1 to n by 1)
+    if (graph[k][i] = 1 and visited[i] = false)
+      traverse(i)
+    endif
+  endfor

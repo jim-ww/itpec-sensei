@@ -1,0 +1,36 @@
+/* 2024A FE-B Q8, answer b: A = index > max, B = index + 1, C = index - 1 */
+global: integer []: content
+            ← {undefined, undefined, undefined, undefined}
+global: integer: index ← 1
+global: integer: max ← 4   /* max size of the stack */
+
+○boolean: empty()
+  if (index = 1)
+    return true
+  else
+    return false
+  endif
+
+○boolean: full()
+  if (index > max)
+    return true
+  else
+    return false
+  endif
+
+○boolean: push(integer: i)
+  if (not full())
+    content[index] ← i
+    index ← index + 1
+    return true
+  else
+    return false
+  endif
+
+○integer: pop()
+  if (not empty())
+    index ← index - 1
+    return content[index]
+  else
+    return -1
+  endif

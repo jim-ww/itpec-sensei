@@ -1,0 +1,37 @@
+/* 2025B FE-B Q9: traverse(1) outputs 1, 2, 4, 3, 5, answer c */
+
+/* the exam describes Queue only in a table; implemented here */
+class Queue
+  integer array: items ← {}
+  integer: head ← 1
+  ○enqueue(integer: elm)
+    append elm to items
+  ○integer: dequeue()
+    head ← head + 1
+    return items[head - 1]
+  ○boolean: isEmpty()
+    return head > the number of elements in items
+endclass
+
+global: integer [,]: graph ← {{0, 1, 0, 1, 0},
+                              {1, 0, 1, 0, 1},
+                              {0, 1, 0, 0, 0},
+                              {1, 0, 0, 0, 1},
+                              {0, 1, 0, 1, 0}}
+
+○traverse(integer: k)
+  Queue: queue ← Queue()
+  boolean []: visited ← {false, false, false, false, false}
+  integer: v, i
+  queue.enqueue(k)
+  visited[k] ← true
+  while (not queue.isEmpty())
+    v ← queue.dequeue()
+    output v
+    for (increase i from 1 to 5 by 1)
+      if (graph[v,i] = 1 and visited[i] = false)
+        queue.enqueue(i)
+        visited[i] ← true
+      endif
+    endfor
+  endwhile

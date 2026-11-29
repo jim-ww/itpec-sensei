@@ -1,0 +1,106 @@
+package pseudo
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// TestExamPrograms runs programs from testdata. The 20xx files are real
+// Subject B questions with the correct answer filled into the blanks; the
+// expected results are the ones the official answer implies.
+func TestExamPrograms(t *testing.T) {
+	tests := []struct {
+		file  string
+		calls []string // evaluated in order after the top level ran
+		out   string   // expected output of the whole run
+		want  any      // expected value of the last call, via ToGo
+	}{
+		{"2024a_q01_grade.pseudo", []string{"{grade(100), grade(80), grade(79), grade(50), grade(49), grade(0)}"}, "",
+			[]any{"D", "D", "P", "P", "F", "F"}},
+		{"2024a_q08_stack.pseudo",
+			[]string{"{push(1), push(2), push(3), push(4), push(5), pop(), pop(), pop(), pop(), pop(), empty()}"}, "",
+			[]any{true, true, true, true, false, int64(4), int64(3), int64(2), int64(1), int64(-1), true}},
+		{"2024a_q10_circular_list.pseudo", []string{"Insert(1)", "Insert(2)", "Insert(3)", "values()"}, "",
+			[]any{int64(1), int64(2), int64(3)}},
+		{"2024a_q11_selection_sort.pseudo", nil, "{5, 6, 11, 12, 13}\n", nil},
+		{"2024a_q12_palindrome.pseudo",
+			[]string{`isPalindrome("MADAM")`, `isPalindrome("ABBA")`, `isPalindrome("ABCA")`, `isPalindrome("A")`},
+			"MADAM is a palindrome.\nABBA is a palindrome.\nABCA is not a palindrome.\nA is a palindrome.\n", nil},
+		{"2025a_q07_binary_search.pseudo", []string{"binarySearch({1, 2, 3, 4, 5, 6}, 5, 1, 6)"}, "call\n", int64(5)},
+		{"2025a_q07_binary_search.pseudo", []string{"binarySearch({1, 2, 3, 4, 5, 6}, 7, 1, 6)"}, "call\ncall\ncall\n", int64(-1)},
+		{"2025a_q09_same_tree.pseudo", []string{
+			"{isSameTree(TreeNode(1, TreeNode(2), TreeNode(3)), TreeNode(1, TreeNode(2), TreeNode(3))), " +
+				"isSameTree(TreeNode(1, TreeNode(2)), TreeNode(1, undefined, TreeNode(2))), " +
+				"isSameTree(undefined, undefined), " +
+				"isSameTree(TreeNode(1), TreeNode(2))}"}, "",
+			[]any{true, false, true, false}},
+		{"2025a_q13_max_subarray.pseudo", []string{"maximumSubarray({-2, 1, -3, 4, -1, 2, 1, -5, 4})"}, "6 4 7\n", nil},
+		{"2024b_q09_dfs.pseudo", []string{"traverse(1)"}, "1\n2\n3\n5\n4\n", nil},
+		{"2024b_q13_hash.pseudo", []string{"insertData(5, 50)", "insertData(1005, 51)", "insertData(999, 52)", "insertData(1999, 53)",
+			"{hashTable[6], hashTable[7], hashTable[1000], hashTable[1], hashTable[2]}"}, "",
+			[]any{[]any{int64(5), int64(50)}, []any{int64(1005), int64(51)}, []any{int64(999), int64(52)}, []any{int64(1999), int64(53)}, []any{nil}}},
+		{"2025b_q09_bfs.pseudo", []string{"traverse(1)"}, "1\n2\n4\n3\n5\n", nil},
+		{"2024b_q08_prio_queue.pseudo", []string{"prioSched()"}, "J\nM\nF\nK\nE\nL\n", nil},
+		{"algorithms.pseudo", []string{"{sorted({5, 2, 9, 1, 5, 6}, false), sorted({5, 2, 9, 1, 5, 6}, true), sorted({}, true), sorted({1}, false)}"}, "",
+			[]any{
+				[]any{int64(1), int64(2), int64(5), int64(5), int64(6), int64(9)},
+				[]any{int64(1), int64(2), int64(5), int64(5), int64(6), int64(9)},
+				[]any{}, []any{int64(1)},
+			}},
+		{"algorithms.pseudo", []string{"{fib(1), fib(2), fib(10), gcd(48, 18), gcd(7, 13)}"}, "",
+			[]any{int64(1), int64(1), int64(55), int64(6), int64(1)}},
+		{"algorithms.pseudo", []string{"multiply({{1, 2}, {3, 4}}, {{5, 6}, {7, 8}})"}, "",
+			[]any{[]any{int64(19), int64(22)}, []any{int64(43), int64(50)}}},
+		{"algorithms.pseudo", []string{`{reverse("ITPEC"), countVowels("EDUCATION"), reverse("")}`}, "",
+			[]any{"CEPTI", int64(5), ""}},
+		{"algorithms.pseudo", []string{"primes(30)"}, "",
+			[]any{int64(2), int64(3), int64(5), int64(7), int64(11), int64(13), int64(17), int64(19), int64(23), int64(29)}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.file+" "+strings.Join(tt.calls, "; "), func(t *testing.T) {
+			src, err := os.ReadFile(filepath.Join("testdata", tt.file))
+			require.NoError(t, err)
+			prog, err := Parse(string(src))
+			require.NoError(t, err)
+			var out strings.Builder
+			in := New(prog, Options{Output: &out})
+			require.NoError(t, in.Run())
+			var v Value
+			for _, c := range tt.calls {
+				v, err = in.Eval(c)
+				require.NoError(t, err, c)
+			}
+			assert.Equal(t, tt.out, out.String())
+			assert.Equal(t, tt.want, ToGo(v))
+		})
+	}
+}
+
+// TestExamWrongAnswers checks that plugging a wrong option into a blank
+// changes the result, so running a program can tell answer options apart.
+func TestExamWrongAnswers(t *testing.T) {
+	src, err := os.ReadFile(filepath.Join("testdata", "2024a_q11_selection_sort.pseudo"))
+	require.NoError(t, err)
+	tests := []struct {
+		option, old, new string
+		out              string
+	}{
+		{"a: A = 1", "from i + 1 to", "from 1 to", "{11, 13, 12, 5, 6}\n"},
+		{"g: B = >", "data[j] < data[minPos]", "data[j] > data[minPos]", "{13, 12, 11, 6, 5}\n"},
+		{"f: C = data[i + 1]", "temp ← data[i]\n  data[i] ←", "temp ← data[i + 1]\n  data[i + 1] ←", "{12, 13, 11, 6, 5}\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.option, func(t *testing.T) {
+			changed := strings.Replace(string(src), tt.old, tt.new, 1)
+			require.NotEqual(t, string(src), changed)
+			out, _, err := run(t, changed, "")
+			require.NoError(t, err)
+			assert.Equal(t, tt.out, out)
+		})
+	}
+}

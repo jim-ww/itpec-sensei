@@ -1,0 +1,21 @@
+/* 2025A FE-B Q13, answer c: A = i, B = j */
+○maximumSubarray(integer []: T)
+  integer: n ← the number of elements in T
+  integer: i, j
+  integer: first, last   /* the first and last indices of the subarray */
+  integer: sum
+  integer: max ← T[1] - 1
+
+  for (increase i from 1 to n by 1)
+    sum ← 0
+    for (increase j from i to n by 1)
+      sum ← sum + T[j]
+      if (sum > max)
+        first ← i
+        last ← j
+        max ← sum
+      endif
+    endfor
+  endfor
+
+  output max, first, last

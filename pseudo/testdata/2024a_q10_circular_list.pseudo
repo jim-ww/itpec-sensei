@@ -1,0 +1,34 @@
+/* 2024A FE-B Q10, answer b: A = listHead, B = tmp.next */
+class ListElement
+  integer: val
+  ListElement: next
+  ○ListElement(integer: newItem)
+    val ← newItem
+endclass
+
+global: ListElement: listHead ← undefined
+
+○Insert(integer: newItem)
+  ListElement: tmp, newNode
+  newNode ← ListElement(newItem)
+  if (listHead is undefined)
+    listHead ← newNode
+    listHead.next ← listHead
+  else
+    tmp ← listHead
+    while (tmp.next is not listHead)
+      tmp ← tmp.next
+    endwhile
+    tmp.next ← newNode
+    newNode.next ← listHead
+  endif
+
+/* added for testing: walk the circle once */
+○integer array: values()
+  integer array: out ← {}
+  ListElement: p ← listHead
+  do
+    append p.val to out
+    p ← p.next
+  while (p ≠ listHead)
+  return out

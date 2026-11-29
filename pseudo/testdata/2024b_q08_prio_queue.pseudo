@@ -1,0 +1,51 @@
+/* 2024B FE-B Q8: output order "J", "M", "F", "K", "E", "L", answer c */
+
+/* the exam describes PrioQueue only in a table; implemented here */
+class PrioQueue
+  string array: items ← {}
+  integer array: prios ← {}
+  ○enqueue(string: s, integer: prio)
+    append s to items
+    append prio to prios
+  ○string: dequeue()
+    integer: i, best ← 1
+    string: s
+    string array: restItems ← {}
+    integer array: restPrios ← {}
+    for (increase i from 2 to size() by 1)
+      if (prios[i] < prios[best])
+        best ← i
+      endif
+    endfor
+    s ← items[best]
+    for (increase i from 1 to size() by 1)
+      if (i ≠ best)
+        append items[i] to restItems
+        append prios[i] to restPrios
+      endif
+    endfor
+    items ← restItems
+    prios ← restPrios
+    return s
+  ○integer: size()
+    return the number of elements in items
+endclass
+
+○prioSched()
+  PrioQueue: prioQueue ← PrioQueue()
+  prioQueue.enqueue("E", 3)
+  prioQueue.enqueue("F", 2)
+  prioQueue.enqueue("G", 1)
+  prioQueue.enqueue("H", 1)
+  prioQueue.dequeue()   /* The return value is ignored */
+  prioQueue.dequeue()   /* The return value is ignored */
+  prioQueue.enqueue("I", 1)
+  prioQueue.enqueue("J", 1)
+  prioQueue.dequeue()   /* The return value is ignored */
+  prioQueue.enqueue("K", 2)
+  prioQueue.enqueue("L", 3)
+  prioQueue.enqueue("M", 1)
+
+  while (prioQueue.size() is not equal to 0)
+    output prioQueue.dequeue()
+  endwhile

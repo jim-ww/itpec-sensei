@@ -1,0 +1,24 @@
+/* 2025A FE-B Q9, answer c: A = and, B = or, C = and */
+class TreeNode
+  integer: val
+  TreeNode: left
+  TreeNode: right
+endclass
+
+○boolean: isSameTree(TreeNode: p, TreeNode: q)
+  boolean: checkLeft, checkRight
+
+  if (p = undefined and q = undefined)
+    return true
+  endif
+  if (p = undefined or q = undefined)
+    return false
+  endif
+  if (p.val ≠ q.val)
+    return false
+  endif
+
+  checkLeft ← isSameTree(p.left, q.left)
+  checkRight ← isSameTree(p.right, q.right)
+
+  return checkLeft and checkRight
