@@ -1,0 +1,11 @@
+/* 2025A FE-B Q15, answer f: A = 10, B = 6 */
+○real: calcDistance(real []: p1, real []: p2, integer: n)
+  integer: i
+  real: distance ← 0
+  real: ex
+  for (increase i from 1 to number of elements in p1 by 1)
+    distance ← distance + pow(abs(p1[i] - p2[i]), n)
+  endfor
+  ex ← 1 ÷ n /* Division is performed in data type real */
+  distance ← pow(distance, ex)
+  return distance

@@ -28,6 +28,7 @@ func newPseudoCmd() *cobra.Command {
 
 func newPseudoRunCmd(trace bool) *cobra.Command {
 	var call string
+	var opts pseudo.Options
 
 	cmd := &cobra.Command{
 		Use:   "run <file>",
@@ -36,7 +37,7 @@ func newPseudoRunCmd(trace bool) *cobra.Command {
 		Example: `  itpec-sensei pseudo run sort.pseudo
   itpec-sensei pseudo run sort.pseudo --call 'sort({3, 1, 2})'`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runPseudo(args[0], call, trace)
+			return runPseudo(args[0], call, trace, opts)
 		},
 	}
 	if trace {
@@ -45,10 +46,11 @@ func newPseudoRunCmd(trace bool) *cobra.Command {
 		cmd.Example = `  itpec-sensei pseudo trace search.pseudo --call 'binarySearch({1, 2, 3, 4, 5, 6}, 5, 1, 6)'`
 	}
 	cmd.Flags().StringVarP(&call, "call", "c", "", "after the top-level code, evaluate this call (or any expression) and print its value")
+	cmd.Flags().BoolVar(&opts.RealDivision, "real-division", false, "÷ on two integers gives a real (\"division is performed in data type real\")")
 	return cmd
 }
 
-func runPseudo(path, call string, trace bool) error {
+func runPseudo(path, call string, trace bool, opts pseudo.Options) error {
 	var src []byte
 	var err error
 	if path == "-" {
@@ -65,7 +67,7 @@ func runPseudo(path, call string, trace bool) error {
 		return fmt.Errorf("%s: %w", path, err)
 	}
 
-	opts := pseudo.Options{Output: os.Stdout}
+	opts.Output = os.Stdout
 	if trace {
 		// output text is shown inline in the trace
 		opts.Output = io.Discard

@@ -98,7 +98,10 @@
 //   - Arrays and objects are references: assigning or passing one shares
 //     it. Integers, reals, strings and booleans are copied.
 //   - ÷ (or /) on two integers is integer division truncated toward zero;
-//     with a real operand it is real division. mod takes the dividend's sign.
+//     with a real operand it is real division. Options.RealDivision makes
+//     it real division for integers too, for questions stating "division
+//     is performed in data type real" (in the stem or in a comment).
+//     mod takes the dividend's sign.
 //   - A real stored in an integer variable must be whole; use
 //     "integer part of". An integer stored in a real variable becomes real.
 //   - and/or evaluate their right side only when needed.

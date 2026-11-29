@@ -56,6 +56,11 @@ func TestExamPrograms(t *testing.T) {
 		{"2025b_q05_primes.pseudo", []string{"printPrime(6)"}, " 2\n 3\n 5\n 7\n 11\n 13\n", nil},
 		{"2026a_q06_complex_roots.pseudo", []string{"quadEquation(1, -2, 1)", "quadEquation(1, -5, 6)", "quadEquation(1, -2, 5)"},
 			"root1=root2=1.0\nroot1=3.0\nroot2=2.0\nroot1=1.0+2.0i\nroot2=1.0-2.0i\n", nil},
+		{"2024b_q05_geometric_mean.pseudo", []string{"abs(calcGeoMean({1, 2, 4}) - 2) < 0.000001"}, "", true},
+		{"2025a_q15_minkowski.pseudo", []string{"{calcDistance({3, 1, 5, 2}, {4, 6, 2, 3}, 1), calcDistance({3, 1, 5, 2}, {4, 6, 2, 3}, 2)}"}, "",
+			[]any{10.0, 6.0}},
+		{"2026a_q14_percentile.pseudo", []string{"calculatePercentile({30, 60, 80, 72, 15})"}, "",
+			[]any{25.0, 50.0, 100.0, 75.0, 0.0}},
 		{"algorithms.pseudo", []string{"{sorted({5, 2, 9, 1, 5, 6}, false), sorted({5, 2, 9, 1, 5, 6}, true), sorted({}, true), sorted({1}, false)}"}, "",
 			[]any{
 				[]any{int64(1), int64(2), int64(5), int64(5), int64(6), int64(9)},
@@ -71,6 +76,12 @@ func TestExamPrograms(t *testing.T) {
 		{"algorithms.pseudo", []string{"primes(30)"}, "",
 			[]any{int64(2), int64(3), int64(5), int64(7), int64(11), int64(13), int64(17), int64(19), int64(23), int64(29)}},
 	}
+	// conditions the question stems state
+	stem := map[string]Options{
+		"2024b_q05_geometric_mean.pseudo": {RealDivision: true},
+		"2025a_q15_minkowski.pseudo":      {RealDivision: true},
+		"2026a_q14_percentile.pseudo":     {RealDivision: true},
+	}
 	for _, tt := range tests {
 		t.Run(tt.file+" "+strings.Join(tt.calls, "; "), func(t *testing.T) {
 			src, err := os.ReadFile(filepath.Join("testdata", tt.file))
@@ -78,7 +89,9 @@ func TestExamPrograms(t *testing.T) {
 			prog, err := Parse(string(src))
 			require.NoError(t, err)
 			var out strings.Builder
-			in := New(prog, Options{Output: &out})
+			opts := stem[tt.file]
+			opts.Output = &out
+			in := New(prog, opts)
 			require.NoError(t, in.Run())
 			var v Value
 			for _, c := range tt.calls {

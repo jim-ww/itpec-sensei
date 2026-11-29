@@ -13,6 +13,10 @@ type Options struct {
 	Tracer   Tracer    // receives an Event per executed line; nil disables tracing
 	MaxSteps int       // executed-statement limit guarding against endless loops; 0 means 10,000,000
 	MaxDepth int       // call depth limit; 0 means 2,000
+
+	// RealDivision makes ÷ on two integers real division, for questions
+	// stating "division is performed in data type real".
+	RealDivision bool
 }
 
 // Interp runs a Program. Globals persist across Run, Call and Eval, so a
@@ -682,7 +686,8 @@ func describePair(l, r Value, le, re Expr) string {
 }
 
 // arith applies + - × ÷ mod. ÷ on two integers is integer division
-// (quotient truncated toward zero); mod takes the sign of the dividend.
+// (quotient truncated toward zero) unless Options.RealDivision is set; mod
+// takes the sign of the dividend.
 func (in *Interp) arith(op string, l, r Value, le, re Expr) Value {
 	if li, ok := l.(int64); ok {
 		if ri, ok := r.(int64); ok {
@@ -697,8 +702,11 @@ func (in *Interp) arith(op string, l, r Value, le, re Expr) Value {
 				if ri == 0 {
 					in.failf("division by zero in %s %s %s", le, op, re)
 				}
-				if op == "mod" {
+				switch {
+				case op == "mod":
 					return li % ri
+				case in.opts.RealDivision:
+					return float64(li) / float64(ri)
 				}
 				return li / ri
 			}

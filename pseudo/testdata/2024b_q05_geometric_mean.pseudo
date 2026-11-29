@@ -1,0 +1,12 @@
+/* 2024B FE-B Q5, answer b: A = product, B = 1 ÷ n. Stem: division is performed in data type real. */
+○real: calcGeoMean(real []: dataArray)
+  real: product, geomean
+  integer: n ← the number of elements in dataArray
+  integer: i
+
+  product ← 1
+  for (increase i from 1 to n by 1)
+    product ← product × dataArray[i]
+  endfor
+  geomean ← pow(product, 1 ÷ n)
+  return geomean

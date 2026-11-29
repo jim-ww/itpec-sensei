@@ -1,6 +1,7 @@
 package pseudo
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -242,6 +243,29 @@ output n`,
 			require.NoError(t, err)
 			assert.Equal(t, tt.out, out)
 			assert.Equal(t, tt.want, ToGo(v))
+		})
+	}
+}
+
+func TestRealDivision(t *testing.T) {
+	prog, err := Parse("integer: n ← 4")
+	require.NoError(t, err)
+	tests := []struct {
+		expr string
+		real bool
+		want Value
+	}{
+		{"1 ÷ n", false, int64(0)},
+		{"1 ÷ n", true, 0.25},
+		{"-7 ÷ 2", true, -3.5},
+		{"7 mod n", true, int64(3)},
+		{"integer part of (7 ÷ 2)", true, int64(3)},
+	}
+	for _, tt := range tests {
+		t.Run(fmt.Sprint(tt.expr, " real=", tt.real), func(t *testing.T) {
+			v, err := New(prog, Options{RealDivision: tt.real}).Eval(tt.expr)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, v)
 		})
 	}
 }
