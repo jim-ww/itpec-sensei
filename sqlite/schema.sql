@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS attempts (
   score          REAL NOT NULL DEFAULT 1.0,
   timed_out      BOOLEAN NOT NULL DEFAULT FALSE,
   time_taken_ms  INTEGER,
-  answered_at    TIMESTAMP NOT NULL
+  answered_at    TIMESTAMP NOT NULL,
+  assisted       BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE INDEX IF NOT EXISTS idx_attempts_question ON attempts(question_id);

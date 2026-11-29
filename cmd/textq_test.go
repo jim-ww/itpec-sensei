@@ -12,11 +12,18 @@ func TestTextCommands(t *testing.T) {
 	require.NoError(t, err)
 	q := &d.Questions[0]
 	hl := true
-	assert.True(t, textCommand(q, "hl", &hl))
+	assisted := false
+	assert.True(t, textCommand(q, "hl", &hl, true, &assisted))
 	assert.False(t, hl)
-	assert.True(t, textCommand(q, "b?", &hl))
-	assert.True(t, textCommand(q, "z?", &hl))
-	assert.False(t, textCommand(q, "b", &hl))
+	assert.True(t, textCommand(q, "b?", &hl, true, &assisted))
+	assert.True(t, textCommand(q, "z?", &hl, true, &assisted))
+	assert.False(t, textCommand(q, "b", &hl, true, &assisted))
+	assert.False(t, assisted)
+	assert.True(t, textCommand(q, "b!", &hl, true, &assisted))
+	assert.True(t, assisted)
+	assisted = false
+	assert.True(t, textCommand(q, "b!!", &hl, false, &assisted))
+	assert.False(t, assisted, "disabled in a full-exam simulation")
 
 	assert.True(t, validTextAnswer(q, "h"))
 	assert.True(t, validTextAnswer(q, "idk"))

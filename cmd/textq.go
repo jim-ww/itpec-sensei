@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"strings"
 
@@ -43,8 +44,34 @@ func showTextQuestion(q *core.Question, highlight bool) {
 // textCommand handles the non-answer inputs of a text question: the
 // highlight toggle and "c?" (show the program with option c filled in).
 // It reports whether input was such a command.
-func textCommand(q *core.Question, input string, highlight *bool) bool {
+// runAllowed is false in a full-exam simulation, where c! and c!! are
+// disabled; assisted is set when one of them ran.
+func textCommand(q *core.Question, input string, highlight *bool, runAllowed bool, assisted *bool) bool {
 	switch {
+	case len(input) >= 2 && strings.HasSuffix(input, "!") && len(strings.TrimRight(input, "!")) == 1:
+		if !runAllowed {
+			fmt.Println("Running options is off in a full-exam simulation.")
+			return true
+		}
+		label := input[:1]
+		var trace io.Writer
+		if strings.HasSuffix(input, "!!") {
+			trace = os.Stdout
+			fmt.Printf("\n[Trace of option %s]\n", label)
+		}
+		previews, err := subjectb.PreviewOption(q.Text, label, trace, !color.NoColor)
+		if err != nil {
+			fmt.Println(err)
+			return true
+		}
+		*assisted = true
+		fmt.Println()
+		for _, p := range previews {
+			fmt.Printf("%s) %s\n", label, p)
+		}
+		fmt.Println("(this answer will be recorded as assisted)")
+		fmt.Println()
+		return true
 	case input == highlightToggle:
 		*highlight = !*highlight
 		state := "off"

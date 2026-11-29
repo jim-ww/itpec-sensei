@@ -85,7 +85,7 @@ questionLoop:
 
 		prompt := "Your answer ('q' to quit, '?' if you don't know, '-' to skip): "
 		if q.Text != nil {
-			prompt = "Your answer ('c?' previews option c, '" + highlightToggle + "' highlighting, '?' don't know, '-' skip, 'q' quit): "
+			prompt = "Your answer ('c?''c?' previews option c, 'c!' runs it, 'c!!' traces it, '" + highlightToggle + "' highlighting, '?' don't know, '-' skip, 'q' quit): "
 		}
 
 		if len(q.SubAnswers) > 1 {
@@ -110,6 +110,7 @@ questionLoop:
 
 		start := time.Now()
 		lateFired := false
+		assisted := false
 
 		var answer string
 		var result *core.AnswerResult
@@ -157,7 +158,7 @@ questionLoop:
 				}
 			}
 
-			if q.Text != nil && textCommand(q, answer, &highlight) {
+			if q.Text != nil && textCommand(q, answer, &highlight, !fullExamSimulation(pf), &assisted) {
 				continue answerLoop
 			}
 
@@ -207,7 +208,7 @@ questionLoop:
 
 			elapsed = time.Since(start)
 			var err error
-			result, err = c.SubmitAnswer(ctx, sessionID, q.GlobalID(), answer, lateFired, int(elapsed.Milliseconds()))
+			result, err = c.SubmitAnswerAssisted(ctx, sessionID, q.GlobalID(), answer, lateFired, int(elapsed.Milliseconds()), assisted)
 			if err != nil {
 				if errors.Is(err, core.ErrInvalidAnswer) {
 					fmt.Printf("%v\n", err)

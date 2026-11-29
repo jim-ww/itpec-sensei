@@ -18,6 +18,14 @@ var ErrInvalidAnswer = errors.New("invalid answer characters")
 // (a Question.GlobalID(), as returned by GetNextQuestion), records the attempt,
 // and returns correctness + explanation.
 func (c *Core) SubmitAnswer(ctx context.Context, sessionID int64, questionID string, answer string, timedOut bool, timeTakenMs int) (*AnswerResult, error) {
+	return c.SubmitAnswerAssisted(ctx, sessionID, questionID, answer, timedOut, timeTakenMs, false)
+}
+
+// SubmitAnswerAssisted is SubmitAnswer for an answer that may have been
+// given after running options against the stem's examples (generated
+// questions). An assisted attempt is recorded but never scheduled for
+// review.
+func (c *Core) SubmitAnswerAssisted(ctx context.Context, sessionID int64, questionID string, answer string, timedOut bool, timeTakenMs int, assisted bool) (*AnswerResult, error) {
 	q := c.Bank.Question(questionID)
 	if q == nil {
 		return nil, fmt.Errorf("unknown question id %q", questionID)
@@ -30,8 +38,11 @@ func (c *Core) SubmitAnswer(ctx context.Context, sessionID int64, questionID str
 	score, correct := gradeAnswer(q, answer)
 
 	now := time.Now().UTC()
-	if err := c.Repo.InsertAttempt(ctx, sessionID, questionID, answer, correct, score, timedOut, timeTakenMs, now); err != nil {
+	if err := c.Repo.InsertAttempt(ctx, sessionID, questionID, answer, correct, score, timedOut, timeTakenMs, assisted, now); err != nil {
 		return nil, fmt.Errorf("record attempt: %w", err)
+	}
+	if assisted {
+		return &AnswerResult{Correct: correct, Score: score, CorrectAnswer: AnswerLabel(q), Explanation: q.Explanation}, nil
 	}
 	if err := c.updateSRS(ctx, questionID, correct, now); err != nil {
 		return nil, fmt.Errorf("update srs: %w", err)

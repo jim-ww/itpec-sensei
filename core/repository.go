@@ -34,6 +34,7 @@ type AttemptRow struct {
 	TimedOut    bool
 	TimeTakenMs int
 	AnsweredAt  time.Time
+	Assisted    bool // answered after running an option (generated questions)
 }
 
 // SessionRecord is one past practice session, with its aggregate score
@@ -86,7 +87,7 @@ type Repository interface {
 	// fraction of the question's blanks answered correctly (1.0 for a fully
 	// correct simple or multi-part answer, 0.0..1.0 for a partially correct
 	// multi-part one); correct is true iff score == 1.0.
-	InsertAttempt(ctx context.Context, sessionID int64, questionID, answer string, correct bool, score float64, timedOut bool, timeTakenMs int, answeredAt time.Time) error
+	InsertAttempt(ctx context.Context, sessionID int64, questionID, answer string, correct bool, score float64, timedOut bool, timeTakenMs int, assisted bool, answeredAt time.Time) error
 	// ListAttempts returns attempts matching filter. order == "" means
 	// unspecified order; limit == 0 means no cap.
 	ListAttempts(ctx context.Context, filter AttemptFilter, order HistoryOrder, limit int) ([]AttemptRow, error)

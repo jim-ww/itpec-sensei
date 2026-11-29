@@ -82,3 +82,21 @@ func TestUndoLastAnswer(t *testing.T) {
 		assert.Error(t, err)
 	})
 }
+
+func TestSubmitAnswerAssistedSkipsReview(t *testing.T) {
+	c := core.New(newTestBank(t), newTestRepo(t))
+	ctx := context.Background()
+	sid, err := c.StartSession(ctx, core.SessionParams{ExamType: "fe", Mode: "normal", OrderStrategy: "random"})
+	require.NoError(t, err)
+	_, err = c.SubmitAnswerAssisted(ctx, sid, "2020A_FE-A#1", "B", false, 0, true)
+	require.NoError(t, err)
+	_, err = c.SubmitAnswer(ctx, sid, "2020A_FE-A#2", "A", false, 0)
+	require.NoError(t, err)
+
+	srs, found, err := c.Repo.GetQuestionSRS(ctx, "2020A_FE-A#1")
+	require.NoError(t, err)
+	assert.False(t, found, "assisted attempts are not scheduled: %+v", srs)
+	_, found, err = c.Repo.GetQuestionSRS(ctx, "2020A_FE-A#2")
+	require.NoError(t, err)
+	assert.True(t, found)
+}

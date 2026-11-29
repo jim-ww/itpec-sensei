@@ -22,6 +22,10 @@ var migrations = []string{
 	// rows (all of them single-part at the time) stay consistent.
 	`ALTER TABLE attempts ADD COLUMN score REAL NOT NULL DEFAULT 1.0;
 	 UPDATE attempts SET score = CASE WHEN correct THEN 1.0 ELSE 0.0 END;`,
+	// 4: attempts.assisted - answered after running an option against the
+	// stem examples (generated questions), so it stays out of accuracy and
+	// the review queue.
+	`ALTER TABLE attempts ADD COLUMN assisted BOOLEAN NOT NULL DEFAULT FALSE;`,
 }
 
 // migrate brings db up to the latest schema. Tracked via SQLite's built-in

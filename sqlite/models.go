@@ -19,6 +19,7 @@ type Attempt struct {
 	TimedOut    bool
 	TimeTakenMs sql.NullInt64
 	AnsweredAt  time.Time
+	Assisted    bool
 }
 
 type QuestionSr struct {

@@ -1,6 +1,7 @@
 package subjectb
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -127,4 +128,25 @@ func TestCheckPrelude(t *testing.T) {
 			}}}
 	r := CheckQuestion(&q)
 	assert.True(t, r.OK(), r.Describe())
+}
+
+func TestPreviewOption(t *testing.T) {
+	d := loadTestBatch(t)
+	txt := d.Questions[0].Text
+	got, err := PreviewOption(txt, "b", nil, false)
+	require.NoError(t, err)
+	require.Len(t, got, 1)
+	assert.Equal(t, "{push(1), push(2), pop()}: returned {true, true, 2}", got[0].String())
+
+	got, err = PreviewOption(txt, "c", nil, false)
+	require.NoError(t, err)
+	assert.Contains(t, got[0].String(), "error: ")
+
+	var sb strings.Builder
+	_, err = PreviewOption(txt, "b", &sb, false)
+	require.NoError(t, err)
+	assert.Contains(t, sb.String(), "content[index] ← i")
+
+	_, err = PreviewOption(d.Questions[1].Text, "a", nil, false)
+	assert.EqualError(t, err, "the description states no example to run")
 }
