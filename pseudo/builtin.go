@@ -162,7 +162,7 @@ func biLength(in *Interp, args []Value) Value {
 // biGetChar returns the character at a position of a string.
 func biGetChar(in *Interp, args []Value) Value {
 	s := in.str("getChar", args[0])
-	v, _ := in.indexValue(s, &valueExpr{args[1]}, "getChar string")
+	v, _ := in.indexValue(s, &valueExpr{args[1]}, false, "getChar string")
 	return v
 }
 

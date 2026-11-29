@@ -330,6 +330,36 @@ func TestRealDivision(t *testing.T) {
 	}
 }
 
+func TestZeroBased(t *testing.T) {
+	prog, err := Parse(`integer array: a ← {10, 20, 30}
+string: s ← "abc"`)
+	require.NoError(t, err)
+	tests := []struct {
+		expr string
+		want Value
+		err  string
+	}{
+		{expr: "{a[0], a[2], s[0], getChar(s, 2)}", want: &Array{Elems: []Value{int64(10), int64(30), "a", "c"}}},
+		{expr: "{the 1st element of a, the 3-th character of s}", want: &Array{Elems: []Value{int64(10), "c"}}},
+		{expr: `{findSubstring("abcb", "b", 0), findSubstring("abcb", "b", 2), findSubstring("abc", "x", 0)}`,
+			want: &Array{Elems: []Value{int64(1), int64(3), int64(-1)}}},
+		{expr: "a[3]", err: "index 3 out of range for a (length 3; indexes start at 0)"},
+		{expr: "the 0-th element of a", err: "a has no 0-th element (length 3)"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.expr, func(t *testing.T) {
+			v, err := New(prog, Options{ZeroBased: true}).Eval(tt.expr)
+			if tt.err != "" {
+				require.Error(t, err)
+				assert.Contains(t, err.Error(), tt.err)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, v)
+		})
+	}
+}
+
 func TestRuntimeErrors(t *testing.T) {
 	tests := []struct {
 		name string

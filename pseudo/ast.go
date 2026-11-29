@@ -174,8 +174,11 @@ type (
 		Op   string // canonical spelling: + - × ÷ mod = ≠ < ≤ > ≥ and or
 		L, R Expr
 	}
+	// Index is X[I], or with Ordinal "the I-th element of X", which counts
+	// from 1 whatever the array base.
 	Index struct {
-		X, I Expr
+		X, I    Expr
+		Ordinal bool
 	}
 	Field struct {
 		X    Expr

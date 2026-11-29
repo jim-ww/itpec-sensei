@@ -104,9 +104,11 @@
 //
 // # Semantics
 //
-//   - Arrays are 1-based. Indexing outside 1..length is a runtime error
-//     reporting the index and the length. Strings index like arrays of
-//     characters but can't be assigned to element-wise.
+//   - Arrays are 1-based; with Options.ZeroBased, for questions stating
+//     "the array index starts at 0", 0-based. Indexing outside the array
+//     is a runtime error reporting the index and the length. Strings index
+//     like arrays of characters but can't be assigned to element-wise.
+//     "the i-th element" counts from 1 either way.
 //   - Arrays and objects are references: assigning or passing one shares
 //     it. Integers, reals, strings and booleans are copied.
 //   - ÷ (or /) on two integers is integer division truncated toward zero;

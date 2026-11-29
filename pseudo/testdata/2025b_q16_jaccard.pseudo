@@ -1,0 +1,21 @@
+/* 2025B FE-B Q16, answer c: nB. Stem: the array index starts at 0. */
+○real: jaccardSimilarity(integer []: A, integer []: B)
+  integer: nA ← number of elements in A
+  integer: nB ← number of elements in B
+  integer: iCount ← 0
+  integer: uCount ← nB
+  boolean: found
+  for (increase i from 0 to nA - 1 by 1)
+    found ← false
+    for (increase j from 0 to nB - 1 by 1)    // α
+      if (A[i] = B[j])
+        iCount ← iCount + 1
+        found ← true
+        exit the for block marked α
+      endif
+    endfor
+    if (found = false)
+      uCount ← uCount + 1
+    endif
+  endfor
+  return iCount ÷ uCount   /* Division is done in data type real */

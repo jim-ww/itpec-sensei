@@ -858,7 +858,7 @@ func (p *parser) parseWordExpr() Expr {
 		default:
 			n = &Ident{p.ident()}
 		}
-		p.expect(tokMinus)
+		p.accept(tokMinus) // "i-th", also "1st"
 		if !p.acceptWord("th", "st", "nd", "rd") {
 			p.fail("expected an ordinal like \"i-th\", found %s", p.tok())
 		}
@@ -869,7 +869,7 @@ func (p *parser) parseWordExpr() Expr {
 			p.expectWord("in")
 		}
 		p.acceptWord("string", "array")
-		return &Index{X: p.parsePostfix(), I: n}
+		return &Index{X: p.parsePostfix(), I: n, Ordinal: true}
 	}
 	return &Ident{p.ident()}
 }

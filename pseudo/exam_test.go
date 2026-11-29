@@ -79,6 +79,16 @@ func TestExamPrograms(t *testing.T) {
 		{"2026a_q13_extract_emails.pseudo", []string{
 			`{extractEmails("Contact us at john.doe@example.com or jane_smith@test.org for support."), extractEmails("a@b@c"), extractEmails("@x y@")}`}, "",
 			[]any{[]any{"john.doe@example.com", "jane_smith@test.org"}, []any{"a@b", "b@c"}, []any{}}},
+		{"2025a_q11_counting_sort.pseudo", []string{"sort({9, 3, 2, 0, 9, 3, 0, 1, 5, 3, 8})"},
+			"0, \n0, \n1, \n2, \n3, \n3, \n3, \n5, \n8, \n9, \n9, \n", nil},
+		// the queue state of the stem's figure, then enqueue(51) and dequeue()
+		{"2026a_q08_circular_queue.pseudo", []string{
+			"{enqueue(34), enqueue(1), enqueue(2), enqueue(17), dequeue(), dequeue(), dequeue(), enqueue(13), enqueue(27), enqueue(19), enqueue(34)}",
+			"{count, front, rear, enqueue(51), dequeue(), item}"}, "",
+			[]any{int64(5), int64(3), int64(1), true, int64(17),
+				[]any{int64(34), int64(51), nil, nil, int64(13), int64(27), int64(19)}}},
+		{"2025b_q16_jaccard.pseudo", []string{"{jaccardSimilarity({3, 4, 6, 7}, {2, 4, 5}), jaccardSimilarity({1, 2}, {1, 2})}"}, "",
+			[]any{1.0 / 6, 1.0}},
 		{"algorithms.pseudo", []string{"{sorted({5, 2, 9, 1, 5, 6}, false), sorted({5, 2, 9, 1, 5, 6}, true), sorted({}, true), sorted({1}, false)}"}, "",
 			[]any{
 				[]any{int64(1), int64(2), int64(5), int64(5), int64(6), int64(9)},
@@ -100,6 +110,9 @@ func TestExamPrograms(t *testing.T) {
 		"2025a_q15_minkowski.pseudo":      {RealDivision: true},
 		"2026a_q14_percentile.pseudo":     {RealDivision: true},
 		"2025b_q15_idf.pseudo":            {RealDivision: true},
+		"2025a_q11_counting_sort.pseudo":  {ZeroBased: true},
+		"2026a_q08_circular_queue.pseudo": {ZeroBased: true},
+		"2025b_q16_jaccard.pseudo":        {ZeroBased: true, RealDivision: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.file+" "+strings.Join(tt.calls, "; "), func(t *testing.T) {

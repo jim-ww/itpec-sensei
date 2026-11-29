@@ -46,6 +46,7 @@ func newPseudoRunCmd(trace bool) *cobra.Command {
 		cmd.Example = `  itpec-sensei pseudo trace search.pseudo --call 'binarySearch({1, 2, 3, 4, 5, 6}, 5, 1, 6)'`
 	}
 	cmd.Flags().StringVarP(&call, "call", "c", "", "after the top-level code, evaluate this call (or any expression) and print its value")
+	cmd.Flags().BoolVar(&opts.ZeroBased, "zero-based", false, "array indexes start at 0 (\"the array index starts at 0\")")
 	cmd.Flags().BoolVar(&opts.RealDivision, "real-division", false, "÷ on two integers gives a real (\"division is performed in data type real\")")
 	return cmd
 }

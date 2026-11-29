@@ -1,0 +1,29 @@
+/* 2026A FE-B Q8, answer e: A = < capacity, B = (front + 1) mod capacity. Stem: the array index starts at 0.
+   The exam's "integer val" in dequeue lacks the colon. */
+global: integer: capacity ← 7  /* Capacity of the queue */
+global: integer []: item ← {7 undefined}
+global: integer: count ← 0     /* Number of elements in the queue */
+global: integer: front ← 0     /* Index of the front element */
+global: integer: rear ← 0      /* Index of the element next to the rear */
+
+○boolean: enqueue(integer: val)
+  if (count < capacity)
+    item[rear] ← val
+    count ← count + 1
+    rear ← (rear + 1) mod capacity
+    return true
+  else
+    return false
+  endif
+
+○integer: dequeue()
+  integer: val
+  if (count > 0)
+    val ← item[front]
+    item[front] ← undefined
+    count ← count - 1
+    front ← (front + 1) mod capacity
+    return val
+  else
+    return undefined
+  endif

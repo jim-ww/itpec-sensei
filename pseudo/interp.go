@@ -15,6 +15,10 @@ type Options struct {
 	MaxSteps int       // executed-statement limit guarding against endless loops; 0 means 10,000,000
 	MaxDepth int       // call depth limit; 0 means 2,000
 
+	// ZeroBased makes array and string indexes start at 0, for questions
+	// stating "the array index starts at 0".
+	ZeroBased bool
+
 	// RealDivision makes ÷ on two integers real division, for questions
 	// stating "division is performed in data type real".
 	RealDivision bool
@@ -145,7 +149,12 @@ func (in *Interp) recover(err *error) {
 }
 
 // base is the index of the first array element.
-func (in *Interp) base() int64 { return 1 }
+func (in *Interp) base() int64 {
+	if in.opts.ZeroBased {
+		return 0
+	}
+	return 1
+}
 
 func (in *Interp) top() *frame { return in.frames[len(in.frames)-1] }
 
@@ -303,7 +312,7 @@ func (in *Interp) execAppend(s *AppendStmt) {
 		} else {
 			t.Elems = append(t.Elems, v)
 		}
-		in.record(Change{Name: fmt.Sprintf("%s[%d]", name, i+1), New: v, Created: true})
+		in.record(Change{Name: fmt.Sprintf("%s[%d]", name, int64(i)+in.base()), New: v, Created: true})
 	default:
 		in.failf("cannot append to %s: it is %s, not an array or string", name, typeName(target))
 	}
@@ -466,10 +475,10 @@ func (in *Interp) assign(target Expr, val Value) {
 		if !ok {
 			in.failf("cannot assign to %s[…]: %s is %s, not an array", name, name, typeName(container))
 		}
-		i := in.index(t.I, len(arr.Elems), name)
-		old := arr.Elems[i-1]
-		arr.Elems[i-1] = val
-		in.record(Change{Name: fmt.Sprintf("%s[%d]", name, i), Old: old, New: val})
+		i, elem := in.index(t.I, t.Ordinal, len(arr.Elems), name)
+		old := arr.Elems[i]
+		arr.Elems[i] = val
+		in.record(Change{Name: elem, Old: old, New: val})
 	case *Field:
 		in.setField(t, val)
 	default:
@@ -477,17 +486,27 @@ func (in *Interp) assign(target Expr, val Value) {
 	}
 }
 
-// index evaluates an array index and checks it against length.
-func (in *Interp) index(e Expr, length int, name string) int {
+// index evaluates an array index, or with ordinal a 1-based position ("the
+// i-th element"), and checks it against length. It returns the Go slice
+// position and the element's name, such as "a[3]".
+func (in *Interp) index(e Expr, ordinal bool, length int, name string) (int, string) {
 	v := in.eval(e)
 	i, ok := v.(int64)
 	if !ok {
 		in.failf("index %s of %s is %s %s, not an integer", e, name, typeName(v), Format(v))
 	}
-	if i < 1 || i > int64(length) {
-		in.failf("index %d out of range for %s (length %d; indexes start at 1)", i, name, length)
+	first := in.base()
+	if ordinal {
+		first = 1
 	}
-	return int(i)
+	if i < first || i >= first+int64(length) {
+		if ordinal {
+			in.failf("%s has no %d-th element (length %d)", name, i, length)
+		}
+		in.failf("index %d out of range for %s (length %d; indexes start at %d)", i, name, length, first)
+	}
+	pos := int(i - first)
+	return pos, fmt.Sprintf("%s[%d]", name, int64(pos)+in.base())
 }
 
 // Expressions
@@ -500,7 +519,7 @@ func (in *Interp) evalNamed(e Expr) (Value, string) {
 		return in.eval(e), e.Name
 	case *Index:
 		x, name := in.evalNamed(e.X)
-		return in.indexValue(x, e.I, name)
+		return in.indexValue(x, e.I, e.Ordinal, name)
 	case *Field:
 		x, name := in.evalNamed(e.X)
 		name += "." + e.Name
@@ -509,15 +528,15 @@ func (in *Interp) evalNamed(e Expr) (Value, string) {
 	return in.eval(e), e.String()
 }
 
-func (in *Interp) indexValue(x Value, ie Expr, name string) (Value, string) {
+func (in *Interp) indexValue(x Value, ie Expr, ordinal bool, name string) (Value, string) {
 	switch c := x.(type) {
 	case *Array:
-		i := in.index(ie, len(c.Elems), name)
-		return c.Elems[i-1], fmt.Sprintf("%s[%d]", name, i)
+		i, elem := in.index(ie, ordinal, len(c.Elems), name)
+		return c.Elems[i], elem
 	case string:
 		rs := []rune(c)
-		i := in.index(ie, len(rs), name)
-		return string(rs[i-1]), fmt.Sprintf("%s[%d]", name, i)
+		i, elem := in.index(ie, ordinal, len(rs), name)
+		return string(rs[i]), elem
 	}
 	in.failf("cannot index %s: it is %s, not an array", name, typeName(x))
 	return nil, ""
