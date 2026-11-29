@@ -1,0 +1,279 @@
+package pseudo
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// run parses src, runs its top level, then evaluates call if non-empty.
+// It returns everything printed by output statements and the call's value.
+func run(t *testing.T, src, call string) (string, Value, error) {
+	t.Helper()
+	prog, err := Parse(src)
+	require.NoError(t, err)
+	var out strings.Builder
+	in := New(prog, Options{Output: &out, MaxSteps: 100_000})
+	if err := in.Run(); err != nil {
+		return out.String(), nil, err
+	}
+	if call == "" {
+		return out.String(), nil, nil
+	}
+	v, err := in.Eval(call)
+	return out.String(), v, err
+}
+
+func TestEvalExpressions(t *testing.T) {
+	tests := []struct {
+		expr string
+		want Value
+	}{
+		{"1 + 2 × 3", int64(7)},
+		{"7 ÷ 2", int64(3)},
+		{"-7 ÷ 2", int64(-3)},
+		{"7 mod 3", int64(1)},
+		{"7.0 / 2", 3.5},
+		{"1 + 0.5", 1.5},
+		{"integer part of (7.9)", int64(7)},
+		{"integer part of ((3 + 4) ÷ 2)", int64(3)},
+		{"1 = 1.0", true},
+		{"2 ≠ 3", true},
+		{"3 ≥ 3 and 2 < 1", false},
+		{"3 > 4 or not false", true},
+		{"undefined = undefined", true},
+		{"1 = undefined", false},
+		{`"abc" < "abd"`, true},
+		{`"ab" + "cd"`, "abcd"},
+		{"the number of elements in {4, 5, 6}", int64(3)},
+		{`number of characters in "MADAM"`, int64(5)},
+		{`the 2-th character of string "abc"`, "b"},
+		{"{{1, 2}, {3, 4}}[2][1]", int64(3)},
+		{"{{1, 2}, {3, 4}}[2, 2]", int64(4)},
+		// short-circuit: the out-of-range index is never evaluated
+		{"false and {1}[5] = 1", false},
+		{"true or {1}[5] = 1", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.expr, func(t *testing.T) {
+			_, v, err := run(t, "", tt.expr)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, v)
+		})
+	}
+}
+
+func TestPrograms(t *testing.T) {
+	tests := []struct {
+		name string
+		src  string
+		call string
+		out  string // expected output (lines)
+		want any    // expected call result, converted with ToGo
+	}{
+		{
+			name: "globals and output joining",
+			src: `integer: x ← 5, y ← 7
+string: s ← "MADAM"
+output x, y
+output s, " is a palindrome."
+output x + y`,
+			out: "5 7\nMADAM is a palindrome.\n12\n",
+		},
+		{
+			name: "for loop up, down and by step",
+			src: `integer: i
+for (increase i from 1 to 3 by 1)
+  output i
+endfor
+output i
+for (i decreases from 10 to 1 by 4)
+  output i
+endfor`,
+			out: "1\n2\n3\n4\n10\n6\n2\n",
+		},
+		{
+			name: "for loop that never runs",
+			src: `integer: i
+for (increase i from 5 to 1 by 1)
+  output i
+endfor
+output "done", i`,
+			out: "done5\n",
+		},
+		{
+			name: "while, do-while and exit",
+			src: `integer: n ← 0
+while (n < 10)
+  n ← n + 1
+  if (n = 4)
+    exit the while block
+  endif
+endwhile
+output n
+do
+  n ← n - 1
+while (n > 0)
+output n
+do
+  n ← n + 100
+while (false)
+output n`,
+			out: "4\n0\n100\n",
+		},
+		{
+			name: "if elseif else",
+			src: `○character: grade(integer: score)
+  character: ret
+  if (score ≥ 80)
+    ret ← "D"
+  elseif (score ≥ 50)
+    ret ← "P"
+  else
+    ret ← "F"
+  endif
+  return ret`,
+			call: `{grade(100), grade(80), grade(79), grade(50), grade(49), grade(0)}`,
+			want: []any{"D", "D", "P", "P", "F", "F"},
+		},
+		{
+			name: "recursion",
+			src: `○integer: fact(integer: n)
+  if (n ≤ 1)
+    return 1
+  endif
+  return n × fact(n - 1)`,
+			call: "fact(10)",
+			want: int64(3628800),
+		},
+		{
+			name: "arrays are passed by reference",
+			src: `○swap(integer array: a, integer: i, integer: j)
+  integer: t ← a[i]
+  a[i] ← a[j]
+  a[j] ← t
+○integer array: test()
+  integer array: a ← {1, 2, 3}
+  integer array: b ← a
+  swap(b, 1, 3)
+  return a`,
+			call: "test()",
+			want: []any{int64(3), int64(2), int64(1)},
+		},
+		{
+			name: "scalars are passed by value",
+			src: `○inc(integer: n)
+  n ← n + 1
+○integer: test()
+  integer: n ← 1
+  inc(n)
+  return n`,
+			call: "test()",
+			want: int64(1),
+		},
+		{
+			name: "append and fill",
+			src: `○integer array: evens(integer: n)
+  integer array: out ← {}
+  integer: i
+  for (increase i from 1 to n by 1)
+    if (i mod 2 = 0)
+      append i to the end of out
+    endif
+  endfor
+  return out`,
+			call: "{evens(7), {elements comprising 3 {undefined}}}",
+			want: []any{[]any{int64(2), int64(4), int64(6)}, []any{[]any{nil}, []any{nil}, []any{nil}}},
+		},
+		{
+			name: "for each",
+			src: `○integer: sum(integer array: a)
+  integer: s ← 0
+  for (each x in a)
+    s ← s + x
+  endfor
+  return s`,
+			call: "sum({1, 2, 3, 4})",
+			want: int64(10),
+		},
+		{
+			name: "real variables",
+			src: `○real: avg(integer array: a)
+  real: s ← 0
+  for (each x in a)
+    s ← s + x
+  endfor
+  return s ÷ the number of elements in a`,
+			call: "avg({1, 2})",
+			want: 1.5,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			out, v, err := run(t, tt.src, tt.call)
+			require.NoError(t, err)
+			assert.Equal(t, tt.out, out)
+			assert.Equal(t, tt.want, ToGo(v))
+		})
+	}
+}
+
+func TestRuntimeErrors(t *testing.T) {
+	tests := []struct {
+		name string
+		src  string
+		call string
+		want string
+	}{
+		{"index past end", "integer array: a ← {1, 2, 3}\noutput a[4]", "",
+			"line 2: index 4 out of range for a (length 3; indexes start at 1)"},
+		{"index zero in function", "○f(integer array: a)\n  integer: i ← 0\n  a[i] ← 1", "f({5})",
+			"line 3 (in f): index 0 out of range for a (length 1; indexes start at 1)"},
+		{"nested index", "integer array array: m ← {{1, 2}, {3}}\noutput m[2][2]", "",
+			"line 2: index 2 out of range for m[2] (length 1; indexes start at 1)"},
+		{"undefined arithmetic", "integer: x\noutput x + 1", "", "line 2: cannot compute x + 1: x is undefined"},
+		{"undefined comparison", "integer: x\nif (x < 1)\nendif", "", "line 2: cannot compare x < 1: x is undefined"},
+		{"undeclared", "output y", "", "line 1: undeclared variable y"},
+		{"division by zero", "output 1 ÷ 0", "", "line 1: division by zero in 1 ÷ 0"},
+		{"real into integer", "integer: x ← 7 / 2.0", "", "line 1: cannot store real 3.5 in integer x (use \"integer part of\")"},
+		{"non-boolean condition", "if (1)\nendif", "", "line 1: condition 1 is integer 1, not a boolean"},
+		{"missing return", "○integer: f()\n  output 1", "f()", "line 2 (in f): function f ended without returning a value"},
+		{"wrong arity", "○f(integer: a)\n  return", "f()", "f expects 1 arguments, got 0"},
+		{"endless loop", "while (true)\nendwhile", "", "line 1: step limit of 100000 exceeded (endless loop?)"},
+		{"endless recursion", "○f()\n  f()", "f()", "line 2 (in f): call depth limit of 2000 exceeded (endless recursion?)"},
+		{"break outside loop", "exit the while block", "", "line 1: exit/break outside of a loop"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, _, err := run(t, tt.src, tt.call)
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), tt.want)
+		})
+	}
+}
+
+func TestCallFromGo(t *testing.T) {
+	prog, err := Parse(`global: integer: calls ← 0
+○integer: sum(integer array: a)
+  integer: s ← 0, i
+  calls ← calls + 1
+  for (increase i from 1 to the number of elements in a by 1)
+    s ← s + a[i]
+  endfor
+  return s`)
+	require.NoError(t, err)
+	in := New(prog, Options{})
+	v, err := in.Call("sum", []int{1, 2, 3})
+	require.NoError(t, err)
+	assert.Equal(t, int64(6), v)
+	_, err = in.Call("sum", []int{4})
+	require.NoError(t, err)
+	calls, ok := in.Global("calls")
+	require.True(t, ok)
+	assert.Equal(t, int64(2), calls)
+
+	_, err = in.Call("nope")
+	assert.EqualError(t, err, "no function named nope")
+}
