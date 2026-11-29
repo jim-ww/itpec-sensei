@@ -1,6 +1,6 @@
-// Package termui renders small ANSI terminal widgets (proportional bar
-// charts, calendar heatmaps) with no dependency on any particular
-// application's domain types.
+// Package termui renders ANSI terminal widgets: proportional bar charts
+// and calendar heatmaps, which know nothing of the application's types,
+// and text questions in the question bank's wire format (examdata).
 package termui
 
 import (
