@@ -29,6 +29,8 @@ func init() {
 		"length":        {1, biLength},
 		"getChar":       {2, biGetChar},
 		"findSubstring": {3, biFindSubstring},
+
+		"random_int": {2, biRandomInt},
 	}
 }
 
@@ -191,3 +193,14 @@ func biFindSubstring(in *Interp, args []Value) Value {
 type valueExpr struct{ v Value }
 
 func (e *valueExpr) String() string { return Format(e.v) }
+
+// biRandomInt returns a random integer from lo to hi inclusive, from the
+// generator seeded by Options.Seed.
+func biRandomInt(in *Interp, args []Value) Value {
+	lo, ok1 := args[0].(int64)
+	hi, ok2 := args[1].(int64)
+	if !ok1 || !ok2 || lo > hi {
+		in.failf("random_int(%s, %s): bounds must be integers with low ≤ high", Format(args[0]), Format(args[1]))
+	}
+	return lo + in.rng.Int64N(hi-lo+1)
+}

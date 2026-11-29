@@ -94,6 +94,9 @@ func TestExamPrograms(t *testing.T) {
 		{"2025a_q06_gray_code.pseudo", []string{"{GrayBiCon(00001100) = 00001000, GrayBiCon(00000001), GrayBiCon(10000000)}"}, "",
 			[]any{true, int64(1), int64(255)}},
 		{"2025b_q06_inheritance.pseudo", []string{"f2.enlarge(f2)", "f2.output()"}, "(14, 6)\n(18, 8, 14)\n", nil},
+		// Monte Carlo with the default seed; the estimate is near 244/495
+		{"2025a_q16_craps.pseudo", []string{"{wins_sum + lose_sum, abs(result - pt) < 0.02}"}, "0.4914 0.0031024590163934557\n",
+			[]any{int64(10000), true}},
 		{"algorithms.pseudo", []string{"{sorted({5, 2, 9, 1, 5, 6}, false), sorted({5, 2, 9, 1, 5, 6}, true), sorted({}, true), sorted({1}, false)}"}, "",
 			[]any{
 				[]any{int64(1), int64(2), int64(5), int64(5), int64(6), int64(9)},
@@ -118,6 +121,7 @@ func TestExamPrograms(t *testing.T) {
 		"2025a_q11_counting_sort.pseudo":  {ZeroBased: true},
 		"2026a_q08_circular_queue.pseudo": {ZeroBased: true},
 		"2025b_q16_jaccard.pseudo":        {ZeroBased: true, RealDivision: true},
+		"2025a_q16_craps.pseudo":          {RealDivision: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.file+" "+strings.Join(tt.calls, "; "), func(t *testing.T) {

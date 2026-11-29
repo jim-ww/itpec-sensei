@@ -1,0 +1,30 @@
+/* 2025A FE-B Q16, answer c: A = newsum ≠ sum and newsum ≠ 7, B = wins_sum ÷ n, C = (result - pt) ÷ pt.
+   (244 ÷ 495) and wins_sum ÷ n are real divisions. */
+integer: wins_sum ← 0
+integer: lose_sum ← 0
+integer: n ← 10000
+integer: i, dice1, dice2, sum, newsum
+real: result, pt ← (244 ÷ 495)
+for (increase i from 1 to n by 1)
+  dice1 ← random_int(1, 6)
+  dice2 ← random_int(1, 6)
+  sum ← dice1 + dice2
+  if (sum = 7 or sum = 11)
+    wins_sum ← wins_sum + 1
+  elseif (sum = 2 or sum = 3 or sum = 12)
+    lose_sum ← lose_sum + 1
+  else
+    do
+      dice1 ← random_int(1, 6)
+      dice2 ← random_int(1, 6)
+      newsum ← dice1 + dice2
+      if (newsum = sum)
+        wins_sum ← wins_sum + 1
+      elseif (newsum = 7)
+        lose_sum ← lose_sum + 1
+      endif
+    while (newsum ≠ sum and newsum ≠ 7)
+  endif
+endfor
+result ← wins_sum ÷ n
+output result, absolute value of ((result - pt) ÷ pt)

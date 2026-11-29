@@ -47,6 +47,7 @@ func newPseudoRunCmd(trace bool) *cobra.Command {
 	}
 	cmd.Flags().StringVarP(&call, "call", "c", "", "after the top-level code, evaluate this call (or any expression) and print its value")
 	cmd.Flags().BoolVar(&opts.ZeroBased, "zero-based", false, "array indexes start at 0 (\"the array index starts at 0\")")
+	cmd.Flags().Uint64Var(&opts.Seed, "seed", 0, "seed for random_int")
 	cmd.Flags().BoolVar(&opts.RealDivision, "real-division", false, "÷ on two integers gives a real (\"division is performed in data type real\")")
 	return cmd
 }

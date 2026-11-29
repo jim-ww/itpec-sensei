@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"math/rand/v2"
 	"slices"
 	"strings"
 )
@@ -18,6 +19,9 @@ type Options struct {
 	// ZeroBased makes array and string indexes start at 0, for questions
 	// stating "the array index starts at 0".
 	ZeroBased bool
+
+	// Seed seeds random_int, so runs are reproducible.
+	Seed uint64
 
 	// RealDivision makes ÷ on two integers real division, for questions
 	// stating "division is performed in data type real".
@@ -35,6 +39,7 @@ type Interp struct {
 	steps   int
 	objects int
 	exitTo  string // label of the loop a running "exit … marked" leaves
+	rng     *rand.Rand
 }
 
 type variable struct {
@@ -73,7 +78,8 @@ func New(prog *Program, opts Options) *Interp {
 	if opts.MaxDepth == 0 {
 		opts.MaxDepth = 2_000
 	}
-	in := &Interp{prog: prog, opts: opts, globals: map[string]*variable{}}
+	in := &Interp{prog: prog, opts: opts, globals: map[string]*variable{},
+		rng: rand.New(rand.NewPCG(opts.Seed, 0))}
 	in.frames = []*frame{{locals: in.globals}}
 	return in
 }

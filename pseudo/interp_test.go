@@ -377,6 +377,33 @@ string: s ← "abc"`)
 	}
 }
 
+func TestRandomInt(t *testing.T) {
+	prog, err := Parse(`○integer array: rolls(integer: n)
+  integer array: out ← {}
+  integer: i
+  for (increase i from 1 to n by 1)
+    append random_int(1, 6) to out
+  endfor
+  return out`)
+	require.NoError(t, err)
+	roll := func(seed uint64) []any {
+		v, err := New(prog, Options{Seed: seed}).Call("rolls", 200)
+		require.NoError(t, err)
+		return ToGo(v).([]any)
+	}
+	a := roll(1)
+	assert.Equal(t, a, roll(1), "same seed, same numbers")
+	assert.NotEqual(t, a, roll(2))
+	seen := map[int64]bool{}
+	for _, v := range a {
+		seen[v.(int64)] = true
+	}
+	assert.Equal(t, map[int64]bool{1: true, 2: true, 3: true, 4: true, 5: true, 6: true}, seen)
+
+	_, err = New(prog, Options{}).Eval("random_int(3, 1)")
+	assert.EqualError(t, err, "random_int(3, 1): bounds must be integers with low ≤ high")
+}
+
 func TestRuntimeErrors(t *testing.T) {
 	tests := []struct {
 		name string

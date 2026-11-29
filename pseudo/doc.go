@@ -107,6 +107,8 @@
 //	getChar(s, i)  character at position i of s
 //	findSubstring(s, sub, start)  position of the first sub in s at or
 //	               after start; 0 (with 0-based arrays, -1) if none
+//	random_int(lo, hi)  random integer from lo to hi; Options.Seed makes
+//	               runs reproducible
 //
 // Powers written with superscripts or words are integer when both
 // operands are integers and the exponent isn't negative, real otherwise.
