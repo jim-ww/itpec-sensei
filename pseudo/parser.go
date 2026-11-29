@@ -389,10 +389,12 @@ func (p *parser) parseStmt() Stmt {
 		p.next()
 		s = &ContinueStmt{pos}
 	case p.isWord("output"):
+		// "output a, b" and "output a and b" print the items on one line;
+		// a boolean and/or needs parentheses here
 		p.next()
-		o := &OutputStmt{Pos: pos, Args: []Expr{p.parseExpr()}}
-		for p.accept(tokComma) {
-			o.Args = append(o.Args, p.parseExpr())
+		o := &OutputStmt{Pos: pos, Args: []Expr{p.parseRel()}}
+		for p.accept(tokComma) || p.acceptWord("and") {
+			o.Args = append(o.Args, p.parseRel())
 		}
 		s = o
 	case p.isWord("swap") && !p.callOrAssign():

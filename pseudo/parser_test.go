@@ -188,6 +188,16 @@ func TestParseFunctionBodyEndsAtDedent(t *testing.T) {
 	assert.Len(t, prog.Top, 1)
 }
 
+func TestParseOutput(t *testing.T) {
+	prog, err := Parse(`output i and ", ", (a and b), c = 1`)
+	require.NoError(t, err)
+	o := prog.Top[0].(*OutputStmt)
+	require.Len(t, o.Args, 4)
+	assert.Equal(t, `", "`, o.Args[1].String())
+	assert.Equal(t, "(a and b)", o.Args[2].String())
+	assert.Equal(t, "(c = 1)", o.Args[3].String())
+}
+
 func TestParseAppend(t *testing.T) {
 	for _, src := range []string{"append 5 to a", "append 5 to the end of a", "add 5 to the end of a",
 		"add the return value of 5 to the end of a", "append the value of 5 at the end of a", "prepend 5 to a"} {

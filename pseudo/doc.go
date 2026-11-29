@@ -30,6 +30,7 @@
 //	exit the for block marked α    leaves the loop whose first line ends with the comment "// α"
 //	return [expr]
 //	output a, b              one line; items joined by a space unless one of the pair is a string
+//	output a and ", "        same as a comma; so a boolean and/or in output needs parentheses
 //	append x to [the end of] a     also "add x to the end of a", "append the value of x at the end of a",
 //	                         "add the return value of f(…) to the end of a"; a may be a string variable
 //	prepend x to a           adds x at the start of an array or string variable
