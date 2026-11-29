@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/jim-ww/itpec-sensei/core"
 	"github.com/jim-ww/itpec-sensei/examdata"
 	"github.com/jim-ww/itpec-sensei/subjectb"
 )
@@ -68,4 +69,10 @@ func TestBatchIDs(t *testing.T) {
 	assert.Error(t, err)
 	assert.Equal(t, "GEN-0001_FE-B", nextBatchID(nil))
 	assert.Equal(t, "GEN-0004_FE-B", nextBatchID([]*examdata.ExamData{{ExamID: "GEN-0003_FE-B"}, {ExamID: "GEN-0001_FE-B"}}))
+}
+
+func TestCalibrationHint(t *testing.T) {
+	assert.Equal(t, "", calibrationHint(nil))
+	s := &core.GeneratedSummary{Batches: []core.BatchStat{{ExamID: "GEN-0001_FE-B", Flag: core.FlagTooEasy, Accuracy: 0.9, Expected: 0.5}, {ExamID: "GEN-0002_FE-B"}}}
+	assert.Equal(t, "- GEN-0001_FE-B was too easy: 90% correct, while the real FE-B accuracy in its topics predicts 50%. Make this batch harder: more interdependent blanks, distractors that pass the stem example, constraints stated only in prose.", calibrationHint(s))
 }

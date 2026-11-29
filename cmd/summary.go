@@ -84,6 +84,13 @@ func runSummary(ctx context.Context, c *core.Core, scope core.ScopeFilter, perio
 		printTagBars(weakestTags)
 	}
 
+	if hasGenerated(c) && scope.IsEmpty() {
+		fmt.Println()
+		if err := printGeneratedSummary(ctx, c, period); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }
 

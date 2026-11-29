@@ -39,6 +39,7 @@ func NewRootCmd() *cobra.Command {
 	period := root.Flags().String("period", "all", "week | month | all")
 	weakestTags := root.Flags().Int("weakest-tags", 10, "how many of your weakest tags to show (by lowest accuracy, min. 3 attempts each); 0 hides this section")
 	startedExams := root.Flags().Bool("started-exams", false, "in the per-exam coverage chart, list only exams you've already seen at least one question from")
+	source := root.Flags().String("source", "real", "real | generated — generated shows only the \"Generated Subject B\" section")
 	root.Example = `  itpec-sensei
   itpec-sensei --exam=2025A_FE-A --period=week
   itpec-sensei --topic="Networks" --tags=cache-memory --weakest-tags=20
@@ -47,6 +48,13 @@ func NewRootCmd() *cobra.Command {
 		scope, err := scopeFromFlags(topic, examID, part, tags)
 		if err != nil {
 			return err
+		}
+		src, err := core.ParseSource(*source)
+		if err != nil {
+			return err
+		}
+		if src == core.SourceGenerated {
+			return printGeneratedSummary(cmd.Context(), app.Core, core.Period(*period))
 		}
 		return runSummary(cmd.Context(), app.Core, scope, core.Period(*period), *weakestTags, *startedExams)
 	}

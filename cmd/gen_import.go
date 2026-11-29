@@ -12,6 +12,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/jim-ww/itpec-sensei/core"
 	"github.com/jim-ww/itpec-sensei/examdata"
 	"github.com/jim-ww/itpec-sensei/subjectb"
 )
@@ -94,8 +95,22 @@ func newGenListCmd(app *App) *cobra.Command {
 				fmt.Printf("No generated batches in %s.\n", generatedDir(app.DataDir))
 				return nil
 			}
+			summary, err := generatedSummary(cmd.Context(), app)
+			if err != nil {
+				return err
+			}
+			stats := map[string]core.BatchStat{}
+			if summary != nil {
+				for _, b := range summary.Batches {
+					stats[b.ExamID] = b
+				}
+			}
 			for _, d := range batches {
-				fmt.Println(batchLine(d))
+				line := batchLine(d)
+				if b, ok := stats[d.ExamID]; ok && b.Answered > 0 {
+					line += "  " + batchDetail(b)
+				}
+				fmt.Println(line)
 			}
 			return nil
 		},

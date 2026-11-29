@@ -64,11 +64,16 @@ Opus session to write a batch from. See the generate-subject-b skill.`,
 			if out == "" {
 				out = batch + ".json"
 			}
+			summary, err := generatedSummary(cmd.Context(), app)
+			if err != nil {
+				return err
+			}
 			fmt.Print(subjectb.Brief(subjectb.BriefInput{
 				ExamID:    batch,
 				CreatedAt: time.Now().Format("2006-01-02"),
 				Slots:     plan,
 				Avoid:     avoid,
+				Hint:      calibrationHint(summary),
 				Path:      out,
 			}))
 			return nil

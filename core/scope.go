@@ -142,3 +142,14 @@ func keepSource(rows []AttemptRow, source string) []AttemptRow {
 	}
 	return out
 }
+
+// countable drops assisted attempts, which never count towards accuracy.
+func countable(rows []AttemptRow) []AttemptRow {
+	out := rows[:0:0]
+	for _, a := range rows {
+		if !a.Assisted {
+			out = append(out, a)
+		}
+	}
+	return out
+}

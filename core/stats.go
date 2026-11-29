@@ -42,7 +42,7 @@ func (c *Core) GetProgressSummary(ctx context.Context, scope ScopeFilter, period
 	if err != nil {
 		return nil, err
 	}
-	rows = keepSource(rows, scope.EffectiveSource())
+	rows = countable(keepSource(rows, scope.EffectiveSource()))
 	timedSessions, err := c.timedSessionIDs(ctx)
 	if err != nil {
 		return nil, err
@@ -216,7 +216,7 @@ func (c *Core) GetTopicStats(ctx context.Context, scope ScopeFilter) ([]TopicSta
 	if err != nil {
 		return nil, err
 	}
-	rows = keepSource(rows, scope.EffectiveSource())
+	rows = countable(keepSource(rows, scope.EffectiveSource()))
 
 	type acc struct{ answered, correct int }
 	byTopic := make(map[string]*acc)
@@ -261,7 +261,7 @@ func (c *Core) GetTagStats(ctx context.Context, scope ScopeFilter) ([]TagStat, e
 	if err != nil {
 		return nil, err
 	}
-	rows = keepSource(rows, scope.EffectiveSource())
+	rows = countable(keepSource(rows, scope.EffectiveSource()))
 
 	type acc struct{ answered, correct int }
 	byTag := make(map[string]*acc)
@@ -336,7 +336,7 @@ func (c *Core) GetExamStats(ctx context.Context, scope ScopeFilter) ([]ExamStat,
 	if err != nil {
 		return nil, err
 	}
-	rows = keepSource(rows, scope.EffectiveSource())
+	rows = countable(keepSource(rows, scope.EffectiveSource()))
 
 	type acc struct {
 		answered, correct int
@@ -446,7 +446,7 @@ func (c *Core) GetExam(ctx context.Context, examID string) (*ExamDetail, error) 
 	if err != nil {
 		return nil, err
 	}
-	rows = keepSource(rows, SourceOf(examID))
+	rows = countable(keepSource(rows, SourceOf(examID)))
 	var times []int
 	for _, a := range rows {
 		if a.TimeTakenMs > 0 {

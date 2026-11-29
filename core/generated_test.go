@@ -60,3 +60,15 @@ func TestIsGenerated(t *testing.T) {
 	assert.False(t, IsGenerated("2025A_FE-B"))
 	assert.Equal(t, "pm", ExamPart("GEN-0001_FE-B"))
 }
+
+func TestCalibrationFlag(t *testing.T) {
+	b := BatchStat{Answered: 12, ExpectedN: 12, Expected: 0.5}
+	b.Accuracy = 0.75
+	assert.Equal(t, FlagTooEasy, calibrationFlag(b))
+	b.Accuracy = 0.25
+	assert.Equal(t, FlagTooHard, calibrationFlag(b))
+	b.Accuracy = 0.6
+	assert.Equal(t, "", calibrationFlag(b))
+	b.Accuracy, b.ExpectedN = 0.9, 5
+	assert.Equal(t, "", calibrationFlag(b), "too few answers with real topic data")
+}
