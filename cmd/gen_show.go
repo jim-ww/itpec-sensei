@@ -11,7 +11,7 @@ import (
 
 func newGenShowCmd(app *App) *cobra.Command {
 	var number int
-	var answers bool
+	var answers, highlight bool
 	cmd := &cobra.Command{
 		Use:   "show <batch.json>",
 		Short: "Render a batch's questions as practice shows them",
@@ -21,7 +21,7 @@ func newGenShowCmd(app *App) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			st := termui.QuestionStyle{Width: 100, Colors: !color.NoColor}
+			st := termui.QuestionStyle{Width: 100, Colors: !color.NoColor, Highlight: highlight}
 			for _, q := range d.Questions {
 				if number > 0 && q.ID != number || q.Text == nil {
 					continue
@@ -41,5 +41,6 @@ func newGenShowCmd(app *App) *cobra.Command {
 	}
 	cmd.Flags().IntVarP(&number, "question", "q", 0, "only this question number")
 	cmd.Flags().BoolVar(&answers, "answers", false, "also show answer, tags and explanation")
+	cmd.Flags().BoolVar(&highlight, "highlight", true, "syntax highlighting of programs and options")
 	return cmd
 }

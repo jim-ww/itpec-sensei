@@ -138,7 +138,7 @@ func (st QuestionStyle) codeLine(line string, marks []subjectb.Span, single bool
 	}
 	attrs := make([][]color.Attribute, len(runes))
 	if st.Highlight {
-		for _, tok := range tokenColors(line) {
+		for _, tok := range highlightLine(line) {
 			for i := tok.start; i < tok.end && i < len(runes); i++ {
 				attrs[i] = tok.attrs
 			}
@@ -193,9 +193,6 @@ type coloredSpan struct {
 	start, end int
 	attrs      []color.Attribute
 }
-
-// tokenColors is filled in by the highlighter.
-var tokenColors = func(line string) []coloredSpan { return nil }
 
 func (st QuestionStyle) classTable(ct *examdata.ClassTable, single bool) string {
 	var sb strings.Builder

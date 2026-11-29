@@ -66,3 +66,16 @@ func TestRenderProgramMarks(t *testing.T) {
 	assert.Contains(t, colored, "\x1b[")
 	assert.Equal(t, "x ← y + 1", stripANSI(colored))
 }
+
+func TestHighlight(t *testing.T) {
+	st := QuestionStyle{Colors: true, Highlight: true}
+	out := RenderProgram("○integer: f()\n  return ⟦A⟧ + 1 // c", nil, false, st)
+	assert.Equal(t, "○integer: f()\n  return  A  + 1 // c", stripANSI(out))
+	assert.Contains(t, out, "\x1b[34;1mreturn")
+	assert.Contains(t, out, "\x1b[35m1")
+	assert.Contains(t, out, "\x1b[7m A ")
+
+	plain := RenderProgram("  return 1", nil, false, QuestionStyle{Colors: true})
+	assert.Equal(t, "  return 1", stripANSI(plain))
+	assert.NotContains(t, plain, "\x1b[34")
+}
