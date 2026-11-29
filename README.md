@@ -114,6 +114,30 @@ Classes, which exams only describe in tables, are declared with
 `class Name … endclass`. See [pseudo/doc.go](pseudo/doc.go) for the full syntax
 and semantics, and [pseudo/testdata](pseudo/testdata) for real exam programs.
 
+## Generated Subject B questions
+
+Practice beyond the five real new-format exams with generated batches of
+Subject B code questions (`GEN-0001_FE-B`, …). Each batch is written by
+Claude Opus from `itpec-sensei gen prompt`, and accepted only if a checker
+runs every option through the pseudocode interpreter and exactly one
+matches a hidden reference solution. Batches live in
+`<data dir>/generated/`, which `itpec-sensei data` never touches, and
+their stats never mix with real questions.
+
+    itpec-sensei gen check GEN-0002_FE-B.json    # verify a batch file
+    itpec-sensei gen import GEN-0002_FE-B.json   # check again and add it
+    itpec-sensei gen list
+    itpec-sensei practice --exam GEN-0002_FE-B --order sequential --time-limit 80m   # like the real exam
+    itpec-sensei practice --source generated --order weak
+    itpec-sensei --source generated              # the generated stats section
+
+While answering: `c?` shows the program with option c filled in, `c!`
+runs the stem's examples with it and `c!!` traces it (both mark the answer
+as assisted, and are off in a timed sequential run), `hl` toggles syntax
+highlighting, `x` reports a broken question. The Claude Code skill
+`.claude/skills/generate-subject-b` runs the whole pipeline; see
+[docs/generated-subject-b.md](docs/generated-subject-b.md).
+
 ## MCP Server
 
 Lets an AI assistant fetch questions, submit your answers, and read your progress —
