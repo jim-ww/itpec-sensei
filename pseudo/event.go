@@ -14,7 +14,7 @@ const (
 type Event struct {
 	Kind    EventKind
 	Line    int    // 1-based source line
-	Source  string // the source line, trimmed
+	Source  string // the source line, with its indentation (tabs expanded)
 	Depth   int    // call depth, 0 at top level
 	Func    string // current function ("Class.method" for methods), empty at top level
 	Changes []Change

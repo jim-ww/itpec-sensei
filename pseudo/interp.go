@@ -825,7 +825,7 @@ func (in *Interp) emit(ev Event) {
 		}
 	}
 	if ev.Line > 0 && ev.Line <= len(in.prog.Lines) {
-		ev.Source = strings.TrimSpace(in.prog.Lines[ev.Line-1])
+		ev.Source = strings.TrimRight(strings.ReplaceAll(in.prog.Lines[ev.Line-1], "\t", "    "), " \r")
 	}
 	if ev.Kind == EventLine {
 		ev.Changes, f.changes = f.changes, nil
