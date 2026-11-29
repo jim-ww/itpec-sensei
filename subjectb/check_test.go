@@ -1,0 +1,99 @@
+package subjectb
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/jim-ww/itpec-sensei/examdata"
+)
+
+func TestCheckRealQuestions(t *testing.T) {
+	d := loadTestBatch(t)
+	batch, reports := CheckBatch(d)
+	assert.Empty(t, batch)
+	for _, r := range reports[:3] {
+		assert.True(t, r.OK(), r.Describe())
+		assert.Len(t, r.Matching, 1, r.Describe())
+	}
+	assert.Equal(t, []string{"b", "c", "d", "e"}, reports[3].Matching, "without a line limit, every option that compares far enough matches")
+	stack := reports[0]
+	assert.Equal(t, "b", stack.Matching[0])
+	assert.Contains(t, stack.Options[0].Reason, "returned")
+	assert.Contains(t, reports[2].Options[0].Reason, "A is 3, not 1")
+}
+
+func TestCheckRejectsWrongAnswer(t *testing.T) {
+	d := loadTestBatch(t)
+	q := d.Questions[0]
+	q.SimpleAnswer = "c"
+	r := CheckQuestion(&q)
+	assert.Contains(t, r.Errors, "option b matches, but the answer says c")
+}
+
+func TestCheckRejectsAmbiguous(t *testing.T) {
+	d := loadTestBatch(t)
+	q := d.Questions[1]
+	q.Text.Verify.Random = nil
+	q.Text.Verify.Checks = []examdata.Check{{Call: "sort({1})", Output: "{1}"}}
+	r := CheckQuestion(&q)
+	require.False(t, r.OK())
+	assert.Contains(t, r.Errors[0], "several options match")
+}
+
+func TestCheckStemLiterals(t *testing.T) {
+	d := loadTestBatch(t)
+	q := d.Questions[0]
+	q.Text.Verify.Checks = append(q.Text.Verify.Checks, examdata.Check{Call: "{push(7), pop()}", Stem: true})
+	r := CheckQuestion(&q)
+	assert.Contains(t, r.Errors, "stem example {push(7), pop()}: 7 does not appear in the stem")
+}
+
+func TestCheckReferenceMustMatchExpect(t *testing.T) {
+	d := loadTestBatch(t)
+	q := d.Questions[0]
+	q.Text.Verify.Checks[2].Expect = "5"
+	r := CheckQuestion(&q)
+	assert.Contains(t, r.Errors, "reference: pop() returned -1, check expects 5")
+}
+
+func TestCheckStaticRules(t *testing.T) {
+	d := loadTestBatch(t)
+	q := d.Questions[0]
+	q.Text.Options = q.Text.Options[:3]
+	q.Text.Difficulty = 2
+	q.Tags = []string{"stack"}
+	r := CheckQuestion(&q)
+	assert.Contains(t, r.Errors, "3 options, expected 4 to 10")
+	assert.Contains(t, r.Errors, "difficulty 2, the rules give 1")
+	assert.Contains(t, r.Errors, "needs exactly one of arith-none, arith-light, arith-heavy, has []")
+
+	q = d.Questions[2]
+	q.Explanation = &examdata.Explanation{Topic: "Recursion", Explanation: "x"}
+	r = CheckQuestion(&q)
+	assert.Contains(t, r.Errors, `arith-light question: the explanation needs a "### Without calculating" section`)
+}
+
+func TestDifficulty(t *testing.T) {
+	assert.Equal(t, 1, Difficulty("Math & Numbers", []string{ParityCheck, ArithLight}))
+	assert.Equal(t, 3, Difficulty("Math & Numbers", []string{ArithNone}))
+	assert.Equal(t, 3, Difficulty("Stack", []string{ArithHeavy}))
+	assert.Equal(t, 1, Difficulty("Linked List", []string{ArithNone}))
+	assert.Equal(t, 2, Difficulty("Sorting", []string{ArithNone}))
+}
+
+func TestRandomCalls(t *testing.T) {
+	calls, err := randomCalls(&examdata.Random{Call: `f(randarray(randint(2, 2), 5, 5), randstring(3, "x"))`, Cases: 2, Seed: 1})
+	require.NoError(t, err)
+	assert.Equal(t, []string{`f({5, 5}, "xxx")`, `f({5, 5}, "xxx")`}, calls)
+	_, err = randomCalls(&examdata.Random{Call: "f(randint(n, 2))", Cases: 1})
+	assert.Error(t, err)
+}
+
+func TestSameText(t *testing.T) {
+	assert.True(t, sameText("0.30000000000000004", "0.3"))
+	assert.True(t, sameText("{1, 2.0}", "{1, 2.0}"))
+	assert.False(t, sameText("{1, 2}", "{1, 3}"))
+	assert.False(t, sameText("a 1", "b 1"))
+}

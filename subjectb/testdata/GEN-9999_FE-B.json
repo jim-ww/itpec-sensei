@@ -77,7 +77,7 @@
     {
       "id": 3,
       "answer": "c",
-      "explanation": {"topic": "Recursion", "explanation": "2025A FE-B Q7. 7 is larger than every element, so the search moves right three times (mid 3, 5, 6) before low > high."},
+      "explanation": {"topic": "Recursion", "explanation": "2025A FE-B Q7. 7 is larger than every element, so the search moves right three times (mid 3, 5, 6) before low > high.\n\n### Without calculating\n\nEach call halves the range of 6 elements; it can only shrink 6 → 3 → 1 → 0 before low > high, so at most 3 calls print \"call\"."},
       "tags": ["binary-search", "recursion", "arith-light"],
       "text": {
         "kind": "code",
@@ -106,7 +106,7 @@
       "id": 4,
       "answer": "b",
       "explanation": {"topic": "String Processing", "explanation": "2024A FE-B Q12. Comparing up to the middle is enough; going further repeats comparisons, which the minimum-iterations rule forbids."},
-      "tags": ["palindrome", "arith-light"],
+      "tags": ["palindrome", "arith-none"],
       "text": {
         "kind": "code",
         "type": "fill-program",
@@ -130,11 +130,7 @@
             {"call": "isPalindrome(\"ABCA\")"}
           ],
           "reference": "○isPalindrome(string: str)\n  integer: k\n  string: r ← \"\"\n  for (increase k from 1 to number of characters in str by 1)\n    prepend the k-th character of string str to r\n  endfor\n  if (r = str)\n    output str, \" is a palindrome.\"\n  else\n    output str, \" is not a palindrome.\"\n  endif",
-          "random": {"call": "isPalindrome(randstring(randint(1, 7), \"AB\"))", "cases": 100, "seed": 3},
-          "lineLimit": [
-            {"call": "isPalindrome(\"ABBA\")", "pattern": "while (", "max": 3},
-            {"call": "isPalindrome(\"MADAM\")", "pattern": "while (", "max": 3}
-          ]
+          "random": {"call": "isPalindrome(randstring(randint(1, 7), \"AB\"))", "cases": 100, "seed": 3}
         },
         "status": "verified"
       }
