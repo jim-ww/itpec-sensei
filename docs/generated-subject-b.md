@@ -113,11 +113,11 @@ without `image` is a text question.
     "id": 4,
     "answer": "b",
     "explanation": {"topic": "Math & Numbers", "explanation": "markdown"},
-    "tags": ["digit-manipulation", "modulo-arithmetic"],
+    "tags": ["digit-manipulation", "modulo-arithmetic", "arith-none"],
     "text": {
       "kind": "code",
       "type": "fill-program",
-      "difficulty": 1,
+      "difficulty": 3,
       "arrayBase": 1,
       "realDivision": false,
       "instruction": "From the answer group below, select the correct combination of answers to be inserted into ⟦A⟧ and ⟦B⟧ in the program.",
@@ -132,8 +132,8 @@ without `image` is a text question.
       ],
       "verify": {
         "checks": [
-          {"call": "sumDigits(0)", "expect": "0"},
-          {"call": "sumDigits(4096)", "expect": "19", "stem": false}
+          {"call": "sumDigits(0)", "expect": "0", "stem": true},
+          {"call": "sumDigits(4096)", "expect": "19"}
         ],
         "reference": "○integer: sumDigits(integer: num)\n  …independent solution…",
         "random": {"call": "sumDigits(randint(0, 99999))", "cases": 200, "seed": 1}

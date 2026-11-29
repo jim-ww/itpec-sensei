@@ -45,6 +45,10 @@ type Question struct {
 	// scraper's own per-exam JSON, so it's not part of that wire format
 	// proper, just carried alongside it for convenience.
 	Tags []string `json:"tags,omitempty"`
+
+	// Text is set for questions stored as structured text (generated
+	// Subject B questions) instead of an image.
+	Text *Text `json:"text,omitempty"`
 }
 
 // DecodeAnswer figures out which shape Answer is and fills in SimpleAnswer or
@@ -105,4 +109,5 @@ type ExamData struct {
 	DataVersion int        `json:"scraperVersion"`
 	ExamInfo    ExamInfo   `json:"examInfo"`
 	Questions   []Question `json:"questions"`
+	Generated   *Generated `json:"generated,omitempty"`
 }
