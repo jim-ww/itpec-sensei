@@ -26,7 +26,7 @@ type Array struct {
 // Object is an instance of a class declared in the program.
 type Object struct {
 	Class  *ClassDecl
-	Fields map[string]Value
+	fields map[string]*variable
 	ID     int // creation order, used to tell instances apart in traces
 }
 
@@ -96,7 +96,7 @@ func format(v Value, expandObj bool) string {
 		var parts []string
 		for _, d := range v.Class.Fields {
 			for _, f := range d.Vars {
-				parts = append(parts, f.Name+": "+format(v.Fields[f.Name], false))
+				parts = append(parts, f.Name+": "+format(v.Field(f.Name), false))
 			}
 		}
 		return name + "{" + strings.Join(parts, ", ") + "}"
@@ -167,4 +167,13 @@ func deepCopy(v Value) Value {
 		out.Elems[i] = deepCopy(e)
 	}
 	return out
+}
+
+// Field returns the value of the named field, nil if it is undefined or
+// doesn't exist.
+func (o *Object) Field(name string) Value {
+	if v, ok := o.fields[name]; ok {
+		return v.val
+	}
+	return nil
 }

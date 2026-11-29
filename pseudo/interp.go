@@ -361,12 +361,17 @@ func (in *Interp) cond(e Expr) bool {
 	return b
 }
 
-// lookup finds a variable: locals, then the current object's fields, then
-// globals.
+// lookup finds a variable: locals, then the fields of the object whose
+// method is running, then globals.
 func (in *Interp) lookup(name string) (*variable, bool) {
 	f := in.top()
 	if v, ok := f.locals[name]; ok {
 		return v, true
+	}
+	if f.this != nil {
+		if v, ok := f.this.fields[name]; ok {
+			return v, true
+		}
 	}
 	v, ok := in.globals[name]
 	return v, ok
@@ -403,9 +408,6 @@ func (in *Interp) assign(target Expr, val Value) {
 			old := v.val
 			v.val = in.coerce(val, v.typ, t.Name)
 			in.record(Change{Name: t.Name, Old: old, New: v.val})
-			return
-		}
-		if in.setThisField(t.Name, val) {
 			return
 		}
 		in.top().locals[t.Name] = &variable{val: val}
@@ -488,9 +490,6 @@ func (in *Interp) eval(e Expr) Value {
 	case *Ident:
 		if v, ok := in.lookup(e.Name); ok {
 			return v.val
-		}
-		if v, ok := in.thisField(e.Name); ok {
-			return v
 		}
 		in.failf("undeclared variable %s", e.Name)
 	case *ThisExpr:
