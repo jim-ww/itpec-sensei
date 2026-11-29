@@ -4,10 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/spf13/cobra"
 
+	"github.com/jim-ww/itpec-sensei/core"
 	"github.com/jim-ww/itpec-sensei/examdata"
 	"github.com/jim-ww/itpec-sensei/subjectb"
 )
@@ -38,7 +40,11 @@ func newGenCheckCmd(app *App) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if ok := printCheck(d, verbose); !ok {
+			corpus, err := loadCorpus(app.DataDir)
+			if err != nil {
+				return err
+			}
+			if ok := printCheck(d, corpus, verbose); !ok {
 				return fmt.Errorf("%s: check failed", args[0])
 			}
 			return nil
@@ -68,8 +74,8 @@ func readBatch(path string) (*examdata.ExamData, error) {
 
 // printCheck checks d, prints the result and reports whether everything
 // passed.
-func printCheck(d *examdata.ExamData, verbose bool) bool {
-	batchErrs, reports := subjectb.CheckBatch(d)
+func printCheck(d *examdata.ExamData, corpus *subjectb.Corpus, verbose bool) bool {
+	batchErrs, reports := checkBatch(d, corpus)
 	ok := len(batchErrs) == 0
 	for _, e := range batchErrs {
 		fmt.Printf("batch: %s\n", e)
@@ -89,4 +95,46 @@ func printCheck(d *examdata.ExamData, verbose bool) bool {
 	}
 	fmt.Printf("%s: %d/%d questions pass\n", d.ExamID, passed, len(reports))
 	return ok
+}
+
+// checkBatch runs the checker and the dedup rules on d.
+func checkBatch(d *examdata.ExamData, corpus *subjectb.Corpus) ([]string, []subjectb.Report) {
+	batchErrs, reports := subjectb.CheckBatch(d)
+	errs, warns := corpus.Dedup(d)
+	for i := range reports {
+		id := reports[i].ID
+		reports[i].Errors = append(reports[i].Errors, errs[id]...)
+		reports[i].Warnings = append(reports[i].Warnings, warns[id]...)
+	}
+	return batchErrs, reports
+}
+
+// generatedDir is where imported batches live.
+func generatedDir(dataDir string) string {
+	return filepath.Join(dataDir, core.GeneratedDirName)
+}
+
+// loadImported reads every imported batch.
+func loadImported(dataDir string) ([]*examdata.ExamData, error) {
+	files, err := filepath.Glob(filepath.Join(generatedDir(dataDir), "GEN-*.json"))
+	if err != nil {
+		return nil, err
+	}
+	var out []*examdata.ExamData
+	for _, f := range files {
+		d, err := readBatch(f)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, nil
+}
+
+func loadCorpus(dataDir string) (*subjectb.Corpus, error) {
+	imported, err := loadImported(dataDir)
+	if err != nil {
+		return nil, err
+	}
+	return subjectb.NewCorpus(imported)
 }
