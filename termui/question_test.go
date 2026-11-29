@@ -79,3 +79,9 @@ func TestHighlight(t *testing.T) {
 	assert.Equal(t, "  return 1", stripANSI(plain))
 	assert.NotContains(t, plain, "\x1b[34")
 }
+
+func TestRenderMarkdownProgram(t *testing.T) {
+	out := RenderQuestion(testQuestions(t)[1].Text, QuestionStyle{Markdown: true})
+	assert.Contains(t, out, "[Program]\n\n```\n○sort(integer []: arg)")
+	assert.Contains(t, out, "  output A\n```\n")
+}

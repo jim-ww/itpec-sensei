@@ -26,6 +26,7 @@ type getNextQuestionIn struct {
 	LightMode         bool     `json:"lightMode,omitempty" jsonschema:"if true, return the image with its original (light) colors instead of the default inverted (dark) version"`
 	ContinueSessionID int64    `json:"continueSessionId,omitempty" jsonschema:"only meaningful on the first get_next_question call of a conversation (once a session is active, further calls just keep using it): attach to this not-completed session id instead of starting a new one, so answers keep accumulating in it — get its id from get_sessions with incompleteOnly=true. Its stored topic/examId become the defaults for this and later calls unless overridden."`
 	RepeatSessionID   int64    `json:"repeatSessionId,omitempty" jsonschema:"only meaningful on the first get_next_question call of a conversation: start a brand-new session reusing another session's topic/examId/mode (get its id from get_sessions) — that session need not be incomplete. Mutually exclusive with continueSessionId."`
+	Source            string   `json:"source,omitempty" jsonschema:"real (default) | generated — generated draws only from generated Subject B batches (text questions, no image); the two are never mixed. An examId starting with GEN- implies generated."`
 }
 
 // subAnswerKey identifies one blank of a multi-part (Part B sq/bq) question
@@ -55,6 +56,7 @@ type getNextQuestionOut struct {
 	ImageURL   string         `json:"imageUrl,omitempty" jsonschema:"the question text/diagrams/choices live ONLY in this image, not in any other field — YOU must fetch/view it before answering, and transcribe it to the user as-is (don't reword/paraphrase unless asked); also put this in a markdown image link so the user can see it"`
 	ImageMode  string         `json:"imageMode" jsonschema:"\"dark\" (colors inverted, the default) or \"light\" (original colors) — which one the imageUrl/embedded image actually is"`
 	SubParts   []subAnswerKey `json:"subParts,omitempty" jsonschema:"present only for a multi-part (Part B) question with several blanks — one entry per blank, in submission order. When set, submit_answer's answer must be a comma-separated list of one letter per entry here, in this exact order, not a single letter."`
+	textPayload
 }
 
 type submitAnswerIn struct {
@@ -163,6 +165,7 @@ type getQuestionOut struct {
 	SimpleAnswer string           `json:"simpleAnswer,omitempty"`
 	SubAnswers   []core.SubAnswer `json:"subAnswers,omitempty"`
 	SubParts     []subAnswerKey   `json:"subParts,omitempty" jsonschema:"present only for a multi-part (Part B) question with several blanks, when revealAnswer is false — one entry per blank, in submission order. When set, submit_answer's answer must be a comma-separated list of one letter per entry here, in this exact order, not a single letter."`
+	textPayload
 }
 
 type openQuestionImageIn struct {

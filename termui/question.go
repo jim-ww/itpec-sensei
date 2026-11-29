@@ -17,6 +17,7 @@ type QuestionStyle struct {
 	Width     int  // wrap width; 0 means 80
 	Colors    bool // ANSI colors and reverse-video blanks
 	Highlight bool // syntax highlighting of the program and code-like option cells
+	Markdown  bool // put the program in a fenced code block, for chat clients
 }
 
 func (s QuestionStyle) width() int {
@@ -86,7 +87,11 @@ func RenderQuestion(t *examdata.Text, st QuestionStyle) string {
 			sb.WriteString(st.blanks(b.Figure, single) + "\n\n")
 		case b.Program != "":
 			sb.WriteString(st.paint("[Program]", color.Bold) + "\n\n")
-			sb.WriteString(RenderProgram(b.Program, nil, single, st) + "\n\n")
+			if st.Markdown {
+				sb.WriteString("```\n" + RenderProgram(b.Program, nil, single, st) + "\n```\n\n")
+			} else {
+				sb.WriteString(RenderProgram(b.Program, nil, single, st) + "\n\n")
+			}
 		}
 	}
 	sb.WriteString(st.answerGroup(t))

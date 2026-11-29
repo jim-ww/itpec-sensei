@@ -162,6 +162,7 @@ func imageHandler(imgFS fs.FS) http.Handler {
 type sessionState struct {
 	id                int64
 	started           bool
+	source            string // source of the session started by get_next_question; later calls default to it
 	lastExternalImage string
 }
 
