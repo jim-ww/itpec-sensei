@@ -19,6 +19,7 @@ type Event struct {
 	Func    string // current function ("Class.method" for methods), empty at top level
 	Changes []Change
 	Cond    *bool   // result of the condition checked on this line (if, elseif, while, for)
+	Check   string  // for loops: the bound comparison behind Cond, e.g. "6 ≤ 5"
 	Output  string  // text printed by an output statement on this line
 	Return  bool    // the line is a return statement; Value holds the returned value
 	Value   Value   // returned value (Return lines and EventReturn)

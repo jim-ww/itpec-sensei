@@ -29,11 +29,11 @@ func TestTextTracer(t *testing.T) {
 
 	want := `   1 │ → call sum({3, 4})
    2 │     integer: s ← 0, i         s = 0
-   3 │     for (increase i from 1 to the number of elements in a by 1)  i: undefined → 1  → true
+   3 │     for (increase i from 1 to the number of elements in a by 1)  i: undefined → 1  → true (1 ≤ 2)
    4 │       s ← s + a[i]            s: 0 → 3
-   3 │     for (increase i from 1 to the number of elements in a by 1)  i: 1 → 2  → true
+   3 │     for (increase i from 1 to the number of elements in a by 1)  i: 1 → 2  → true (2 ≤ 2)
    4 │       s ← s + a[i]            s: 3 → 7
-   3 │     for (increase i from 1 to the number of elements in a by 1)  i: 2 → 3  → false
+   3 │     for (increase i from 1 to the number of elements in a by 1)  i: 2 → 3  → false (3 ≤ 2)
    6 │     if (s > 2)                → true
    7 │       output "big"            output: big
    9 │     return s                  returns 7

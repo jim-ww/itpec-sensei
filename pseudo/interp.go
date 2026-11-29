@@ -306,7 +306,8 @@ func (in *Interp) execFor(s *ForStmt) ctrl {
 			op = "≥"
 		}
 		c := in.compare(op, cur, to, v, s.To)
-		in.emitLine(s.Line, &c)
+		in.emit(Event{Kind: EventLine, Line: s.Line, Cond: &c,
+			Check: fmt.Sprintf("%s %s %s", Format(cur), op, Format(to))})
 		if !c {
 			return ctrlNone
 		}

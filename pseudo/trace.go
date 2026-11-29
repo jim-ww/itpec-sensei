@@ -67,11 +67,14 @@ func (t *TextTracer) Trace(ev Event) {
 		}
 	}
 	if ev.Cond != nil {
-		if *ev.Cond {
-			details = append(details, t.paint("→ true", color.FgGreen))
-		} else {
-			details = append(details, t.paint("→ false", color.FgRed))
+		msg, c := "→ true", color.FgGreen
+		if !*ev.Cond {
+			msg, c = "→ false", color.FgRed
 		}
+		if ev.Check != "" {
+			msg += " (" + ev.Check + ")"
+		}
+		details = append(details, t.paint(msg, c))
 	}
 	if ev.Output != "" {
 		details = append(details, t.paint(fmt.Sprintf("output: %s", ev.Output), color.FgCyan))
