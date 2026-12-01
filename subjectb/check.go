@@ -29,7 +29,8 @@ func (r *Report) warnf(format string, args ...any) {
 	r.Warnings = append(r.Warnings, fmt.Sprintf(format, args...))
 }
 
-// CheckQuestion verifies one code question: static rules, the reference
+// CheckQuestion verifies one question: static rules and, for code
+// questions and computable security parts, the reference
 // against the stem's examples, and that exactly one option, the one named
 // by the answer, behaves like the reference (or yields the derived values).
 func CheckQuestion(q *examdata.Question) Report {
@@ -39,9 +40,16 @@ func CheckQuestion(q *examdata.Question) Report {
 		r.errorf("not a text question")
 		return r
 	}
-	checkStatic(q, &r)
-	if !r.OK() {
-		return r
+	if t.Kind == examdata.KindSecurity {
+		checkSecurity(q, &r)
+		if !r.OK() || t.Verify == nil {
+			return r
+		}
+	} else {
+		checkStatic(q, &r)
+		if !r.OK() {
+			return r
+		}
 	}
 	v := t.Verify
 	if v == nil {

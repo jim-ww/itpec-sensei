@@ -90,7 +90,11 @@ func printCheck(d *examdata.ExamData, corpus *subjectb.Corpus, verbose bool) boo
 		if !r.OK() || verbose {
 			fmt.Print(r.Describe())
 		} else {
-			fmt.Printf("q%d ok (%s)\n", r.ID, strings.Join(r.Matching, ""))
+			if len(r.Matching) == 0 {
+				fmt.Printf("q%d ok (not machine-verified, needs review)\n", r.ID)
+			} else {
+				fmt.Printf("q%d ok (%s)\n", r.ID, strings.Join(r.Matching, ""))
+			}
 			for _, w := range r.Warnings {
 				fmt.Printf("  warning: %s\n", w)
 			}

@@ -170,35 +170,7 @@ func checkStatic(q *examdata.Question, r *Report) {
 		}
 	}
 
-	// options
-	if n := len(t.Options); n < 4 || n > 10 {
-		r.errorf("%d options, expected 4 to 10", n)
-	}
-	rows := map[string]string{}
-	for i, o := range t.Options {
-		if want := string(rune('a' + i)); o.Label != want {
-			r.errorf("option %d is labelled %q, expected %q", i+1, o.Label, want)
-		}
-		if len(o.Fill) != len(t.Blanks) {
-			r.errorf("option %s fills %d blanks, the question has %d", o.Label, len(o.Fill), len(t.Blanks))
-		}
-		var key []string
-		for _, b := range t.Blanks {
-			f, ok := o.Fill[b]
-			if !ok || strings.TrimSpace(f) == "" {
-				r.errorf("option %s has no fill for %s", o.Label, b)
-			}
-			key = append(key, strings.Join(strings.Fields(f), " "))
-		}
-		k := strings.Join(key, "\x00")
-		if prev, dup := rows[k]; dup {
-			r.errorf("options %s and %s are the same", prev, o.Label)
-		}
-		rows[k] = o.Label
-	}
-	if q.SimpleAnswer != "" && t.Option(q.SimpleAnswer) == nil {
-		r.errorf("answer %s is not an option", q.SimpleAnswer)
-	}
+	checkOptions(q, r)
 
 	// tags, difficulty, explanation
 	var arith []string
@@ -268,6 +240,40 @@ func UsesArrays(t *examdata.Text) bool {
 		}
 	}
 	return false
+}
+
+// checkOptions checks the answer group: 4–10 distinct options labelled
+// a, b, … with a fill for every blank, and the answer among them.
+func checkOptions(q *examdata.Question, r *Report) {
+	t := q.Text
+	if n := len(t.Options); n < 4 || n > 10 {
+		r.errorf("%d options, expected 4 to 10", n)
+	}
+	rows := map[string]string{}
+	for i, o := range t.Options {
+		if want := string(rune('a' + i)); o.Label != want {
+			r.errorf("option %d is labelled %q, expected %q", i+1, o.Label, want)
+		}
+		if len(o.Fill) != len(t.Blanks) {
+			r.errorf("option %s fills %d blanks, the question has %d", o.Label, len(o.Fill), len(t.Blanks))
+		}
+		var key []string
+		for _, b := range t.Blanks {
+			f, ok := o.Fill[b]
+			if !ok || strings.TrimSpace(f) == "" {
+				r.errorf("option %s has no fill for %s", o.Label, b)
+			}
+			key = append(key, strings.Join(strings.Fields(f), " "))
+		}
+		k := strings.Join(key, "\x00")
+		if prev, dup := rows[k]; dup {
+			r.errorf("options %s and %s are the same", prev, o.Label)
+		}
+		rows[k] = o.Label
+	}
+	if q.SimpleAnswer != "" && t.Option(q.SimpleAnswer) == nil {
+		r.errorf("answer %s is not an option", q.SimpleAnswer)
+	}
 }
 
 // numericFills reports whether every fill of every option is a number or

@@ -63,7 +63,12 @@ func importBatch(d *examdata.ExamData, corpus *subjectb.Corpus, dest string) err
 	for i := range d.Questions {
 		t := d.Questions[i].Text
 		t.Report = reports[i].Options
-		if t.Status != examdata.StatusDisputed {
+		switch {
+		case t.Kind == examdata.KindSecurity:
+			if t.Status == "" {
+				t.Status = examdata.StatusUnverified
+			}
+		case t.Status != examdata.StatusDisputed:
 			t.Status = examdata.StatusVerified
 		}
 	}

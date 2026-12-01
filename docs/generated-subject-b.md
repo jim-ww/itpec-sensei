@@ -465,7 +465,7 @@ Phase 1 (code questions):
 Phase 2 (security, after phase 1 is complete):
 
 23. Security blocks: `box`, tables with blanks in cells, `sequence` (numbered messages), `topology` (zones, nodes, links), `diagram` (components and arrows); renderer for each.
-24. Security schema rules in `gen check` (rationale per option, 2–3 blanks, 6/9-option grids).
+24. Security schema rules in `gen check` (rationale per option, 1–3 blanks in the description, 4/6/9-option grids, no program, status never `verified`); `gen import` keeps security questions `unverified` until reviewed.
 25. `gen review` blind-review prompt (separate reviewer prompt, no generator reasoning) and `--import` of verdicts; status handling.
 26. Hidden reference programs for computable security parts.
 27. `gen prompt --phase security`; fill Q17–Q20 of existing batches; duration becomes 100 min.
