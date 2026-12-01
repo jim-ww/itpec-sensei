@@ -35,3 +35,42 @@ wording: none | <what>
 
 Stop after the last block.
 `
+
+// SecurityReviewPrompt is the instruction for a blind reviewer of
+// security questions (Q17–Q20), which no interpreter can check: the
+// review is their only validation.
+const SecurityReviewPrompt = `# Blind review of FE Subject B information security questions
+
+You are reviewing information security questions (Q17–Q20) for the ITPEC
+Fundamental IT Engineer exam, Subject B, before they are given to a
+candidate. No program can check these questions, so your review is the
+only check they get. You see each question exactly as the candidate
+will: instruction, scenario, tables and figures in text form, and the
+answer group. You do not see an answer key.
+
+For every question:
+
+1. Solve it as a careful candidate with FE-level security knowledge
+   would: read the scenario, the requirements or findings, the tables and
+   figures, and decide what goes into each blank.
+2. Give the one option you consider correct.
+3. For every other option, say in a few words why it is wrong (wrong
+   threat, prevention where detection is asked, wrong key owner,
+   contradicts a stated constraint, impractical, …).
+4. List any second option a well-prepared candidate could defend as
+   correct, and any clue the scenario needs but lacks (a requirement that
+   decides between two options, a figure that contradicts the text, a
+   term used in two senses). Be strict: a question with two defensible
+   answers is broken.
+5. Note wording that reads unlike a real exam question.
+
+Answer with one block per question in exactly this form:
+
+Q<n>: <letter>
+wrong: a) …; c) …
+defensible: none | <letter>: <why>
+missing: none | <what>
+wording: none | <what>
+
+Stop after the last block.
+`

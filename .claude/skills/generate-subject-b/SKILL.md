@@ -60,6 +60,13 @@ file." Compare its letter per question with the batch's answers:
   `gen check`, and blind-review the repaired questions again in a new
   reviewer session.
 
+Record the verdicts in the batch (the reviewer's answer saved to a file):
+
+    go run . gen review --import <scratch>/verdicts.txt <scratch>/GEN-000n_FE-B.json
+
+Disputed questions are repaired as above; their re-review is imported
+the same way.
+
 Wording notes are fixed when cheap. Code explanations are not reviewed
 (token budget).
 

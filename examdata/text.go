@@ -51,6 +51,19 @@ type Text struct {
 	// Report says, per option, which check rejected it; written by the
 	// checker and shown after answering.
 	Report []OptionReport `json:"report,omitempty"`
+	// Review is the latest blind review's verdict, kept for repairs.
+	Review *Review `json:"review,omitempty"`
+}
+
+// Review is a blind reviewer's verdict on a question: the option it
+// chose, any second defensible option, missing clue or wording note, and
+// whether that confirms the question.
+type Review struct {
+	Answer     string `json:"answer"`
+	Defensible string `json:"defensible,omitempty"`
+	Missing    string `json:"missing,omitempty"`
+	Wording    string `json:"wording,omitempty"`
+	Agrees     bool   `json:"agrees"`
 }
 
 // ZeroBased reports whether the question's arrays start at index 0.

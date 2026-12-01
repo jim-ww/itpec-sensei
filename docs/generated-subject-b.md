@@ -234,9 +234,13 @@ answer letter, rationales or explanation.
   option or missing clue. Its prompt is written separately from the
   generation brief (it describes the job of an exam reviewer, not of a
   question writer).
-- The verdict is imported (`gen review --import`): same letter and no
-  defensible alternative → `reviewed`; otherwise `disputed`, and the
-  question is regenerated in a new generator session.
+- The verdict is imported (`gen review --import verdicts.txt <file>`):
+  same letter and no defensible alternative or missing clue → `reviewed`;
+  otherwise `disputed`, and the question is repaired or regenerated in a
+  new generator session and reviewed again. The verdict stays in the
+  question's `review` field. Security questions get their own reviewer
+  instructions (`gen review --kind security`), written for a security
+  exam reviewer, in a session separate from the code review.
 - Parts that are computable (password entropy, log classification counts,
   access matrix permutations) carry a hidden reference program and are
   verified like `compute` code questions.
@@ -269,7 +273,9 @@ gen prompt ──► Claude Opus writes GEN-0004_FE-B.json ──► gen check �
   never sees the generator's reasoning, answers each one and names any
   second defensible option or missing clue. A different letter or a
   defensible alternative sends that question back to a generator session.
-  Verdict import and statuses are phase 2.
+  `gen review --import verdicts.txt <file>` records the verdicts in the
+  batch (`review` per question): an agreeing code question keeps its
+  status, a disagreeing one becomes `disputed`.
 - `gen import` re-runs the checker and copies the file to
   `<dataDir>/generated/`. `gen list` shows batches, status counts and
   calibration flags.
