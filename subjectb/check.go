@@ -25,6 +25,10 @@ func (r *Report) errorf(format string, args ...any) {
 	r.Errors = append(r.Errors, fmt.Sprintf(format, args...))
 }
 
+func (r *Report) warnf(format string, args ...any) {
+	r.Warnings = append(r.Warnings, fmt.Sprintf(format, args...))
+}
+
 // CheckQuestion verifies one code question: static rules, the reference
 // against the stem's examples, and that exactly one option, the one named
 // by the answer, behaves like the reference (or yields the derived values).

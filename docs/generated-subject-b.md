@@ -151,7 +151,7 @@ Fields of `text`:
 | `kind` | `code` or `security` |
 | `type` | `fill-program`, `trace` (blanks in the description, values come from running), `mixed`, `compute` (no visible program; hidden reference computes the answer), `security` |
 | `difficulty` | 1–3, from the question type (see [Difficulty](#difficulty)); the checker recomputes it from topic and tags and rejects a mismatch |
-| `arrayBase` | 1 or 0 (real exams use 0 in 3/80); the checker runs the interpreter with `ZeroBased` for 0, and the instruction line says "Here, the array index starts at 0." |
+| `arrayBase` | 1 or 0 (real exams use 0 in 3/80); the checker runs the interpreter with `ZeroBased` for 0, and the instruction line says "Here, the array index starts at 0."; with 1 it says "… starts at 1." only when the question uses arrays |
 | `realDivision` | the stem says "division is performed in data type real"; the checker runs the interpreter with `RealDivision` |
 | `instruction` | the "From the answer group below …" line |
 | `blocks` | ordered content: `para`, `list`, `table` (caption, header, rows; cells may hold blanks), `classTable` (members / constructors / methods), `functions` (built-in table), `box` (framed text), `formula`, `program`, `figure` (text form, see phase 2) |

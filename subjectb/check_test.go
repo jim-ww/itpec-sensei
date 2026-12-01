@@ -150,3 +150,31 @@ func TestPreviewOption(t *testing.T) {
 	_, err = PreviewOption(d.Questions[1].Text, "a", nil, false)
 	assert.EqualError(t, err, "the description states no example to run")
 }
+
+func TestIndexSentence(t *testing.T) {
+	q := examdata.Question{ID: 1, SimpleAnswer: "a", Tags: []string{"max", "arith-none"},
+		Explanation: &examdata.Explanation{Topic: "Math & Numbers", Explanation: "x"},
+		Text: &examdata.Text{Kind: "code", Type: "fill-program", Difficulty: 3,
+			Instruction: "From the answer group below, select the correct answer to be inserted into ⟦A⟧ in the program.",
+			Blocks:      []examdata.Block{{Program: "○integer: larger(integer: x, integer: y)\n  if (⟦A⟧)\n    return x\n  endif\n  return y"}},
+			Blanks:      []string{"A"},
+			Options: []examdata.Option{{Label: "a", Fill: map[string]string{"A": "x > y"}}, {Label: "b", Fill: map[string]string{"A": "x < y"}},
+				{Label: "c", Fill: map[string]string{"A": "x = y"}}, {Label: "d", Fill: map[string]string{"A": "x ≠ y"}}},
+			Verify: &examdata.Verify{
+				Reference: "○integer: larger(integer: x, integer: y)\n  return max(x, y)",
+				Checks:    []examdata.Check{{Call: "larger(3, 5)", Expect: "5"}, {Call: "larger(7, 2)", Expect: "7"}},
+			}}}
+	r := CheckQuestion(&q)
+	assert.True(t, r.OK(), r.Describe())
+	assert.Empty(t, r.Warnings)
+
+	q.Text.Instruction += " Here, the array index starts at 1."
+	r = CheckQuestion(&q)
+	assert.True(t, r.OK(), r.Describe())
+	assert.Len(t, r.Warnings, 1)
+
+	q.Text.Instruction = strings.TrimSuffix(q.Text.Instruction, " Here, the array index starts at 1.")
+	q.Text.Blocks[0].Program = "○integer: larger(integer: x, integer: y)\n  integer []: a ← {x, y}\n  if (⟦A⟧)\n    return a[1]\n  endif\n  return a[2]"
+	r = CheckQuestion(&q)
+	assert.Contains(t, r.Errors, "the question uses arrays: instruction must say the array index starts at 1")
+}

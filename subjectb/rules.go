@@ -2,10 +2,12 @@ package subjectb
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/jim-ww/itpec-sensei/examdata"
+	"github.com/jim-ww/itpec-sensei/pseudo"
 )
 
 // CodeTopics are the topics of real FE-B code questions (Q1–Q16).
@@ -84,15 +86,16 @@ func checkStatic(q *examdata.Question, r *Report) {
 	if t.ArrayBase != nil && *t.ArrayBase != 0 && *t.ArrayBase != 1 {
 		r.errorf("arrayBase must be 0 or 1")
 	}
-	base := "starts at 1"
-	if t.ZeroBased() {
-		base = "starts at 0"
-	}
 	if !strings.Contains(t.Instruction, "answer group") {
 		r.errorf("instruction must be the \"From the answer group below, …\" line")
 	}
-	if !strings.Contains(t.Instruction, base) && !strings.Contains(t.Instruction, strings.Replace(base, "starts", "start", 1)) {
-		r.errorf("instruction must say the array index %s", base)
+	switch base := indexSentence(t.Instruction); {
+	case t.ZeroBased() && base != "0":
+		r.errorf("instruction must say the array index starts at 0")
+	case !t.ZeroBased() && UsesArrays(t) && base != "1":
+		r.errorf("the question uses arrays: instruction must say the array index starts at 1")
+	case !UsesArrays(t) && base != "":
+		r.warnf("the question uses no arrays: drop the array index sentence from the instruction")
 	}
 	all := strings.ToLower(t.Instruction + "\n" + stemText(t))
 	for _, w := range oldFormatWords {
@@ -208,6 +211,41 @@ func checkStatic(q *examdata.Question, r *Report) {
 	} else if (tag == ArithLight || tag == ArithHeavy) && !strings.Contains(q.Explanation.Explanation, NoCalcHeading) {
 		r.errorf("%s question: the explanation needs a %q section", tag, NoCalcHeading)
 	}
+}
+
+var indexSentenceRe = regexp.MustCompile(`array index(?:es)? starts? at ([01])`)
+
+// indexSentence returns the base ("0" or "1") the instruction states for
+// array indexes, or "" if it states none.
+func indexSentence(instruction string) string {
+	if m := indexSentenceRe.FindStringSubmatch(instruction); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
+// UsesArrays reports whether the question's program, fills or description
+// use arrays (or indexed string access), so the reader needs to know where
+// indexes start.
+func UsesArrays(t *examdata.Text) bool {
+	if t.ZeroBased() || strings.Contains(strings.ToLower(stemText(t)), "array") {
+		return true
+	}
+	src := t.Program()
+	for _, o := range t.Options {
+		for _, f := range o.Fill {
+			src += "\n" + f
+		}
+	}
+	for _, tok := range pseudo.Tokens(src) {
+		switch {
+		case tok.Kind == pseudo.TokenOperator && (tok.Text == "[" || tok.Text == "{"),
+			tok.Kind == pseudo.TokenType && tok.Text == "array",
+			tok.Kind == pseudo.TokenIdent && tok.Text == "getChar":
+			return true
+		}
+	}
+	return false
 }
 
 // numericFills reports whether every fill of every option is a number or
