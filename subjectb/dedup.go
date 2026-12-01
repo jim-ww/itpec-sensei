@@ -71,7 +71,7 @@ func Jaccard(a, b map[string]bool) float64 {
 }
 
 // metaTags describe a question's load, not its algorithm.
-var metaTags = []string{ArithNone, ArithLight, ArithHeavy, SkipCandidate, ParityCheck}
+var metaTags = []string{ArithNone, ArithLight, ArithHeavy, SkipCandidate, ParityCheck, MathKnowledge}
 
 // Algorithm returns the tag naming a question's algorithm: its first tag
 // that isn't an arithmetic-load or difficulty tag.

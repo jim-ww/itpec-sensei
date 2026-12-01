@@ -48,7 +48,7 @@ func printGeneratedSummary(ctx context.Context, c *core.Core, period core.Period
 	}
 	termui.PrintBars(items, "  (no attempts yet)")
 
-	fmt.Println("\n  Arithmetic load (accuracy, average time):")
+	fmt.Println("\n  Arithmetic load and math knowledge (accuracy, average time):")
 	items = make([]termui.BarItem, len(s.Arith))
 	for i, a := range s.Arith {
 		detail := countDetail(a.Correct, a.Answered)

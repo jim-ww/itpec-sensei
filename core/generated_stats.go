@@ -20,8 +20,8 @@ const (
 )
 
 // arithStatTags are the tags the generated summary breaks accuracy and
-// timing down by (see subjectb's arithmetic-load tags).
-var arithStatTags = []string{"arith-none", "arith-light", "arith-heavy", "skip-candidate"}
+// timing down by (see subjectb's arithmetic-load tags), plus math-knowledge.
+var arithStatTags = []string{"arith-none", "arith-light", "arith-heavy", "skip-candidate", "math-knowledge"}
 
 // GeneratedSummary is the "Generated Subject B" section: generated
 // attempts only, never mixed with real ones. Assisted attempts (answered
