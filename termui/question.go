@@ -36,6 +36,10 @@ func (s QuestionStyle) paint(text string, attrs ...color.Attribute) string {
 	return c.Sprint(text)
 }
 
+// numberedRe matches the number of a numbered figure line, so wrapped
+// lines align with its text.
+var numberedRe = regexp.MustCompile(`^\d+\. `)
+
 var blankRe = regexp.MustCompile(`⟦([^⟦⟧]*)⟧`)
 
 // blank draws one blank: [ A ], or an empty box when the question has a
@@ -92,6 +96,7 @@ func RenderQuestion(t *examdata.Text, st QuestionStyle) string {
 			}
 			for _, l := range lines {
 				lead := len(l) - len(strings.TrimLeft(l, " "))
+				lead += len(numberedRe.FindString(l[lead:]))
 				sb.WriteString(st.expandBlanks(indentWrap("  "+l[:lead], protectBlanks(l[lead:]), st.width()), single) + "\n")
 			}
 			sb.WriteString("\n")
