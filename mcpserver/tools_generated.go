@@ -7,6 +7,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/jim-ww/itpec-sensei/core"
+	"github.com/jim-ww/itpec-sensei/examdata"
 	"github.com/jim-ww/itpec-sensei/subjectb"
 	"github.com/jim-ww/itpec-sensei/termui"
 )
@@ -70,6 +71,14 @@ func optionReportFor(q *core.Question) []optionReportOut {
 		return nil
 	}
 	var out []optionReportOut
+	if q.Text.Kind == examdata.KindSecurity {
+		for _, o := range q.Text.Options {
+			if o.Rationale != "" {
+				out = append(out, optionReportOut{Label: o.Label, Reason: o.Rationale})
+			}
+		}
+		return out
+	}
 	for _, r := range q.Text.Report {
 		if !r.Matches {
 			out = append(out, optionReportOut{Label: r.Label, Reason: r.Reason})

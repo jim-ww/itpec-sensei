@@ -83,7 +83,7 @@ type submitAnswerOut struct {
 	Score         float64           `json:"score"`
 	CorrectAnswer string            `json:"correctAnswer,omitempty" jsonschema:"the correct answer — a single letter, or for a multi-part question \"sq[bq]=answer\" pairs space-separated in submission order — tell the user this when they got it wrong, partially wrong, or didn't know"`
 	Topic         string            `json:"topic,omitempty"`
-	OptionReport  []optionReportOut `json:"optionReport,omitempty" jsonschema:"generated questions only: for each wrong option, the check that rejected it (e.g. a call returning the wrong value) — use it when explaining the answer"`
+	OptionReport  []optionReportOut `json:"optionReport,omitempty" jsonschema:"generated questions only: for code questions, for each wrong option the check that rejected it (e.g. a call returning the wrong value); for security questions, why each option is right or wrong — use it when explaining the answer"`
 	Assisted      bool              `json:"assisted,omitempty" jsonschema:"the answer came after preview_option ran the program; it is recorded but doesn't count towards accuracy"`
 }
 

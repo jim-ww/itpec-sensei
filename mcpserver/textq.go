@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"github.com/jim-ww/itpec-sensei/core"
+	"github.com/jim-ww/itpec-sensei/subjectb"
 	"github.com/jim-ww/itpec-sensei/termui"
 )
 
@@ -18,6 +19,8 @@ type textPayload struct {
 	Blanks  []string     `json:"blanks,omitempty"`
 	Options []textOption `json:"options,omitempty"`
 	Status  string       `json:"status,omitempty" jsonschema:"verification status; anything but verified/reviewed should be mentioned to the user"`
+	Kind    string       `json:"kind,omitempty" jsonschema:"code (Q1–Q16, checked by an interpreter) or security (Q17–Q20, checked only by a blind review)"`
+	Marker  string       `json:"marker,omitempty" jsonschema:"status note to show above the question, e.g. \"reviewed, not machine-verified\" for security questions"`
 }
 
 func textPayloadFor(q *core.Question) textPayload {
@@ -29,6 +32,8 @@ func textPayloadFor(q *core.Question) textPayload {
 		Text:   termui.RenderQuestion(q.Text, termui.QuestionStyle{Width: 100, Markdown: true}),
 		Blanks: q.Text.Blanks,
 		Status: q.Text.Status,
+		Kind:   q.Text.Kind,
+		Marker: subjectb.StatusMarker(q.Text),
 	}
 	for _, o := range q.Text.Options {
 		p.Options = append(p.Options, textOption{Label: o.Label, Fill: o.Fill})
