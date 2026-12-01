@@ -85,6 +85,16 @@ func RenderQuestion(t *examdata.Text, st QuestionStyle) string {
 			sb.WriteString("    " + st.blanks(b.Formula, single) + "\n\n")
 		case b.Figure != "":
 			sb.WriteString(st.blanks(b.Figure, single) + "\n\n")
+		case b.Sequence != nil || b.Topology != nil || b.Diagram != nil:
+			caption, lines := b.FigureText()
+			if caption != "" {
+				sb.WriteString(st.paint(caption, color.Bold) + "\n")
+			}
+			for _, l := range lines {
+				lead := len(l) - len(strings.TrimLeft(l, " "))
+				sb.WriteString(st.expandBlanks(indentWrap("  "+l[:lead], protectBlanks(l[lead:]), st.width()), single) + "\n")
+			}
+			sb.WriteString("\n")
 		case b.Program != "":
 			sb.WriteString(st.paint("[Program]", color.Bold) + "\n\n")
 			if st.Markdown {
@@ -287,13 +297,14 @@ func (st QuestionStyle) table(caption string, header []string, rows [][]string, 
 	return sb.String()
 }
 
-// protectBlanks writes each blank as one 3-column word (private-use
-// brackets) so wrapping never splits it; expandBlanks draws them.
+// protectBlanks writes each blank as one word as wide as its plain
+// drawing "[ A ]" (doubled private-use brackets), so wrapping never splits
+// it and never overflows; expandBlanks draws them.
 func protectBlanks(s string) string {
-	return blankRe.ReplaceAllString(s, "$1")
+	return blankRe.ReplaceAllString(s, "\ue000\ue000$1\ue001\ue001")
 }
 
-var protectedRe = regexp.MustCompile("([^]*)")
+var protectedRe = regexp.MustCompile(`\x{e000}\x{e000}([^\x{e000}\x{e001}]*)\x{e001}\x{e001}`)
 
 func (st QuestionStyle) expandBlanks(s string, single bool) string {
 	return protectedRe.ReplaceAllStringFunc(s, func(m string) string {
@@ -318,6 +329,9 @@ func total(ws []int) int {
 func (st QuestionStyle) answerGroup(t *examdata.Text) string {
 	var sb strings.Builder
 	sb.WriteString(st.paint("Answer group", color.Bold) + "\n")
+	if t.Kind == examdata.KindSecurity {
+		return sb.String() + st.proseOptions(t)
+	}
 	if len(t.Blanks) == 1 {
 		b := t.Blanks[0]
 		multiline := false
@@ -348,6 +362,27 @@ func (st QuestionStyle) answerGroup(t *examdata.Text) string {
 	}
 	sb.WriteString(st.optionGrid(header, rows))
 	return sb.String()
+}
+
+// proseOptions draws the options of a security question: sentences
+// wrapped to the width, as a list for one blank and a table otherwise.
+func (st QuestionStyle) proseOptions(t *examdata.Text) string {
+	if len(t.Blanks) == 1 {
+		var sb strings.Builder
+		for _, o := range t.Options {
+			sb.WriteString(indentWrap("  "+o.Label+") ", o.Fill[t.Blanks[0]], st.width()) + "\n")
+		}
+		return sb.String()
+	}
+	header := append([]string{""}, t.Blanks...)
+	rows := make([][]string, len(t.Options))
+	for i, o := range t.Options {
+		rows[i] = []string{o.Label + ")"}
+		for _, b := range t.Blanks {
+			rows[i] = append(rows[i], o.Fill[b])
+		}
+	}
+	return strings.TrimSuffix(st.table("", header, rows, false), "\n")
 }
 
 // optionGrid draws the multi-blank answer table; cells keep their line

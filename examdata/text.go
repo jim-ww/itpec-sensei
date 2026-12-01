@@ -1,5 +1,10 @@
 package examdata
 
+import (
+	"fmt"
+	"strings"
+)
+
 // Generated is the metadata of a generated question batch (see
 // docs/generated-subject-b.md). Real exam files leave it nil.
 type Generated struct {
@@ -86,6 +91,114 @@ type Block struct {
 	Formula    string      `json:"formula,omitempty"`
 	Program    string      `json:"program,omitempty"`
 	Figure     string      `json:"figure,omitempty"` // a figure in text form, shown preformatted
+	Sequence   *Sequence   `json:"sequence,omitempty"`
+	Topology   *Topology   `json:"topology,omitempty"`
+	Diagram    *Diagram    `json:"diagram,omitempty"`
+}
+
+// Arrow is a labelled connection between two named parts of a figure.
+type Arrow struct {
+	From  string `json:"from"`
+	To    string `json:"to"`
+	Label string `json:"label,omitempty"`
+}
+
+// Sequence is a sequence diagram as numbered messages.
+type Sequence struct {
+	Caption  string  `json:"caption,omitempty"`
+	Messages []Arrow `json:"messages"`
+}
+
+// Topology is a network drawing as zones with their nodes and the links
+// between nodes (undirected).
+type Topology struct {
+	Caption string  `json:"caption,omitempty"`
+	Zones   []Zone  `json:"zones"`
+	Links   []Arrow `json:"links,omitempty"`
+}
+
+// Zone is one network zone of a Topology.
+type Zone struct {
+	Name  string   `json:"name"`
+	Nodes []string `json:"nodes"`
+}
+
+// Diagram is an architecture drawing: components as an indented tree
+// (two spaces per level, a component inside the one above it), arrows
+// between components, and notes such as markers.
+type Diagram struct {
+	Caption    string   `json:"caption,omitempty"`
+	Components []string `json:"components"`
+	Arrows     []Arrow  `json:"arrows,omitempty"`
+	Notes      []string `json:"notes,omitempty"`
+}
+
+func (a Arrow) text(sep string) string {
+	s := a.From + " " + sep + " " + a.To
+	if a.Label != "" {
+		s += ": " + a.Label
+	}
+	return s
+}
+
+// Lines returns the sequence in text form, one numbered message per line.
+func (s *Sequence) Lines() []string {
+	var out []string
+	for i, m := range s.Messages {
+		out = append(out, fmt.Sprintf("%d. %s", i+1, m.text("→")))
+	}
+	return out
+}
+
+// Lines returns the topology in text form: one line per zone, then the
+// links.
+func (t *Topology) Lines() []string {
+	var out []string
+	for _, z := range t.Zones {
+		out = append(out, z.Name+": "+strings.Join(z.Nodes, ", "))
+	}
+	if len(t.Links) > 0 {
+		out = append(out, "Links:")
+		for _, l := range t.Links {
+			out = append(out, "  "+l.text("—"))
+		}
+	}
+	return out
+}
+
+// Lines returns the diagram in text form: the component tree, the arrows
+// and the notes.
+func (d *Diagram) Lines() []string {
+	out := append([]string{"Components:"}, indent(d.Components)...)
+	if len(d.Arrows) > 0 {
+		out = append(out, "Connections:")
+		for _, a := range d.Arrows {
+			out = append(out, "  "+a.text("→"))
+		}
+	}
+	return append(out, d.Notes...)
+}
+
+func indent(lines []string) []string {
+	out := make([]string, len(lines))
+	for i, l := range lines {
+		out[i] = "  " + l
+	}
+	return out
+}
+
+// FigureText returns the caption and text form of a sequence, topology or
+// diagram block, or "" for other blocks.
+func (b Block) FigureText() (caption string, lines []string) {
+	switch {
+	case b.Sequence != nil:
+		return b.Sequence.Caption, b.Sequence.Lines()
+	case b.Topology != nil:
+		return b.Topology.Caption, b.Topology.Lines()
+	case b.Diagram != nil:
+		return b.Diagram.Caption, b.Diagram.Lines()
+	}
+	return "", nil
 }
 
 // Table is a captioned table; cells may contain blanks (⟦A⟧).
@@ -109,6 +222,9 @@ type ClassTable struct {
 type Option struct {
 	Label string            `json:"label"`
 	Fill  map[string]string `json:"fill"`
+	// Rationale says why the option is right or wrong (security
+	// questions); shown after answering, never to a reviewer.
+	Rationale string `json:"rationale,omitempty"`
 }
 
 // Verify is what the checker needs to verify a code question.

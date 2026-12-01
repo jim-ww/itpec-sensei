@@ -286,6 +286,10 @@ func numericFills(t *examdata.Text) bool {
 // blockText returns all text of a block, for finding blanks.
 func blockText(b examdata.Block) string {
 	parts := []string{b.Para, b.Box, b.Formula, b.Program, b.Figure}
+	if caption, lines := b.FigureText(); lines != nil {
+		parts = append(parts, caption)
+		parts = append(parts, lines...)
+	}
 	parts = append(parts, b.List...)
 	for _, tb := range []*examdata.Table{b.Table, b.Functions} {
 		if tb != nil {

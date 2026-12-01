@@ -85,3 +85,31 @@ func TestRenderMarkdownProgram(t *testing.T) {
 	assert.Contains(t, out, "[Program]\n\n```\n○sort(integer []: arg)")
 	assert.Contains(t, out, "  output A\n```\n")
 }
+
+func TestRenderSecurity(t *testing.T) {
+	txt := &examdata.Text{
+		Kind:        examdata.KindSecurity,
+		Instruction: "From the answer group below, select the most appropriate combination of answers to be inserted into ⟦A⟧ and ⟦B⟧ in the description.",
+		Blanks:      []string{"A", "B"},
+		Blocks: []examdata.Block{
+			{Sequence: &examdata.Sequence{Caption: "Figure 1 File upload", Messages: []examdata.Arrow{
+				{From: "Client", To: "Server", Label: "Upload(⟦A⟧(file))"}, {From: "Server", To: "Database", Label: "Store(file)"}}}},
+			{Topology: &examdata.Topology{Caption: "Figure 2 Network", Zones: []examdata.Zone{{Name: "DMZ", Nodes: []string{"Web server", "Mail server"}}},
+				Links: []examdata.Arrow{{From: "Firewall", To: "Internet"}}}},
+			{Diagram: &examdata.Diagram{Caption: "Figure 3 Token storage", Components: []string{"Browser", "  Local storage (* token stored here)"},
+				Arrows: []examdata.Arrow{{From: "Browser", To: "API server", Label: "HTTPS"}}}},
+		},
+		Options: []examdata.Option{
+			{Label: "a", Fill: map[string]string{"A": "encryption with the recipient's public key, so that only the recipient can read it", "B": "digital signature"}},
+			{Label: "b", Fill: map[string]string{"A": "hash", "B": "MAC"}},
+		},
+	}
+	out := RenderQuestion(txt, QuestionStyle{Width: 60})
+	assert.Contains(t, out, "Figure 1 File upload\n  1. Client → Server: Upload([ A ](file))\n  2. Server → Database: Store(file)\n")
+	assert.Contains(t, out, "  DMZ: Web server, Mail server\n  Links:\n    Firewall — Internet\n")
+	assert.Contains(t, out, "  Components:\n    Browser\n      Local storage (* token stored here)\n  Connections:\n    Browser → API server: HTTPS\n")
+	for _, l := range strings.Split(out, "\n") {
+		assert.LessOrEqual(t, len([]rune(l)), 60, l)
+	}
+	assert.Contains(t, out, "│ a) │")
+}

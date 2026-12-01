@@ -154,9 +154,9 @@ Fields of `text`:
 | `arrayBase` | 1 or 0 (real exams use 0 in 3/80); the checker runs the interpreter with `ZeroBased` for 0, and the instruction line says "Here, the array index starts at 0."; with 1 it says "… starts at 1." only when the question uses arrays |
 | `realDivision` | the stem says "division is performed in data type real"; the checker runs the interpreter with `RealDivision` |
 | `instruction` | the "From the answer group below …" line |
-| `blocks` | ordered content: `para`, `list`, `table` (caption, header, rows; cells may hold blanks), `classTable` (members / constructors / methods), `functions` (built-in table), `box` (framed text), `formula`, `program`, `figure` (text form, see phase 2) |
+| `blocks` | ordered content: `para`, `list`, `table` (caption, header, rows; cells may hold blanks), `classTable` (members / constructors / methods), `functions` (built-in table), `box` (framed text), `formula`, `program`, `figure` (preformatted text), `sequence` (numbered messages `from → to: label`), `topology` (zones with their nodes, undirected links), `diagram` (components as an indented tree, connections, notes such as `* token stored here`) |
 | `blanks` | blank names in order of first appearance; a blank may occur several times |
-| `options` | label + one fill per blank; a fill may be several lines (statement block) |
+| `options` | label + one fill per blank; a fill may be several lines (statement block); security options add a `rationale` (why right or wrong), shown after answering |
 | `verify` | see below; absent for security questions without a computable part |
 | `status` | `verified`, `unverified`, `reviewed`, `disputed` |
 

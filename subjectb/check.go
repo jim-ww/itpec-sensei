@@ -259,6 +259,9 @@ func stemText(t *examdata.Text) string {
 	var sb strings.Builder
 	for _, b := range t.Blocks {
 		sb.WriteString(b.Para + "\n" + b.Formula + "\n" + b.Box + "\n" + b.Figure + "\n")
+		if caption, lines := b.FigureText(); lines != nil {
+			sb.WriteString(caption + "\n" + strings.Join(lines, "\n") + "\n")
+		}
 		for _, l := range b.List {
 			sb.WriteString(l + "\n")
 		}
