@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -91,4 +92,20 @@ func TestMergeBatches(t *testing.T) {
 
 	_, err = mergeBatches([]*examdata.ExamData{a, {ExamID: "GEN-0003_FE-B"}})
 	assert.Error(t, err)
+}
+
+func TestBatchPaths(t *testing.T) {
+	dir := t.TempDir()
+	for _, name := range []string{"b.json", "a.json", "notes.txt"} {
+		require.NoError(t, os.WriteFile(filepath.Join(dir, name), nil, 0o644))
+	}
+	require.NoError(t, os.Mkdir(filepath.Join(dir, "sub.json"), 0o755))
+	extra := filepath.Join(dir, "notes.txt")
+
+	paths, err := batchPaths([]string{dir, extra})
+	require.NoError(t, err)
+	assert.Equal(t, []string{filepath.Join(dir, "a.json"), filepath.Join(dir, "b.json"), extra}, paths)
+
+	_, err = batchPaths([]string{t.TempDir()})
+	assert.ErrorContains(t, err, "no .json files")
 }

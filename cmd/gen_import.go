@@ -20,37 +20,97 @@ import (
 func newGenImportCmd(app *App) *cobra.Command {
 	var replace bool
 	cmd := &cobra.Command{
-		Use:   "import <batch.json>",
-		Short: "Check a batch and copy it into the generated question store",
+		Use:   "import <batch.json|dir>...",
+		Short: "Check batches and copy them into the generated question store",
 		Long: `Re-runs gen check, records each question's per-option report and status,
-and writes the batch to <data dir>/generated/<examId>.json, where practice
-finds it. "itpec-sensei data" never touches that directory.`,
-		Args: cobra.ExactArgs(1),
+and writes each batch to <data dir>/generated/<examId>.json, where practice
+finds it. "itpec-sensei data" never touches that directory.
+
+A directory argument imports every *.json file directly in it. A batch that
+fails does not stop the others; the command exits with an error at the end.`,
+		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			d, err := readBatch(args[0])
+			paths, err := batchPaths(args)
 			if err != nil {
-				return err
-			}
-			dest := filepath.Join(generatedDir(app.DataDir), d.ExamID+".json")
-			if _, err := os.Stat(dest); err == nil && !replace {
-				return fmt.Errorf("%s is already imported; pass --replace to overwrite it (question ids and answer history stay)", d.ExamID)
-			} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
 				return err
 			}
 			corpus, err := loadCorpus(app.DataDir)
 			if err != nil {
 				return err
 			}
-			if err := importBatch(d, corpus, dest); err != nil {
-				return err
+			var failed []string
+			seen := map[string]string{}
+			for _, p := range paths {
+				if err := importOne(app, corpus, p, replace, seen); err != nil {
+					fmt.Fprintf(os.Stderr, "%s: %v\n", p, err)
+					failed = append(failed, p)
+				}
 			}
-			fmt.Printf("Imported %s (%d questions) to %s\n", d.ExamID, len(d.Questions), dest)
-			fmt.Printf("Practice it: itpec-sensei practice --exam %s --order sequential --time-limit %dm\n", d.ExamID, d.ExamInfo.DurationMinutes)
+			if len(failed) > 0 {
+				return fmt.Errorf("%d of %d batches not imported: %s", len(failed), len(paths), strings.Join(failed, ", "))
+			}
 			return nil
 		},
 	}
 	cmd.Flags().BoolVar(&replace, "replace", false, "overwrite an already imported batch with the same exam id")
 	return cmd
+}
+
+// batchPaths expands directory arguments into the *.json files directly in
+// them, sorted by name. File arguments are kept as given.
+func batchPaths(args []string) ([]string, error) {
+	var paths []string
+	for _, a := range args {
+		info, err := os.Stat(a)
+		if err != nil {
+			return nil, err
+		}
+		if !info.IsDir() {
+			paths = append(paths, a)
+			continue
+		}
+		matches, err := filepath.Glob(filepath.Join(a, "*.json"))
+		if err != nil {
+			return nil, err
+		}
+		var files []string
+		for _, m := range matches {
+			if fi, err := os.Stat(m); err == nil && !fi.IsDir() {
+				files = append(files, m)
+			}
+		}
+		if len(files) == 0 {
+			return nil, fmt.Errorf("%s: no .json files", a)
+		}
+		sort.Strings(files)
+		paths = append(paths, files...)
+	}
+	return paths, nil
+}
+
+// importOne imports the batch at path. seen maps exam ids already imported in
+// this run to their file, so two files with one exam id don't overwrite each other.
+func importOne(app *App, corpus *subjectb.Corpus, path string, replace bool, seen map[string]string) error {
+	d, err := readBatch(path)
+	if err != nil {
+		return err
+	}
+	if prev, ok := seen[d.ExamID]; ok {
+		return fmt.Errorf("%s is also in %s", d.ExamID, prev)
+	}
+	dest := filepath.Join(generatedDir(app.DataDir), d.ExamID+".json")
+	if _, err := os.Stat(dest); err == nil && !replace {
+		return fmt.Errorf("%s is already imported; pass --replace to overwrite it (question ids and answer history stay)", d.ExamID)
+	} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	if err := importBatch(d, corpus, dest); err != nil {
+		return err
+	}
+	seen[d.ExamID] = path
+	fmt.Printf("Imported %s (%d questions) to %s\n", d.ExamID, len(d.Questions), dest)
+	fmt.Printf("Practice it: itpec-sensei practice --exam %s --order sequential --time-limit %dm\n", d.ExamID, d.ExamInfo.DurationMinutes)
+	return nil
 }
 
 // importBatch checks d and, if it passes, writes it to dest with every

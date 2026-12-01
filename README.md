@@ -130,6 +130,7 @@ their stats never mix with real questions.
     itpec-sensei gen check GEN-0002_FE-B.json    # verify a batch file
     itpec-sensei gen review --import verdicts.txt GEN-0002_FE-B.json   # record a blind review
     itpec-sensei gen import GEN-0002_FE-B.json   # check again and add it
+    itpec-sensei gen import ../gen-batches/      # every .json in a dir (several files work too)
     itpec-sensei gen list
     itpec-sensei practice --exam GEN-0002_FE-B --order sequential --time-limit 100m   # like the real exam
     itpec-sensei practice --source generated --order weak
