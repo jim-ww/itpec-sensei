@@ -84,7 +84,10 @@ questionLoop:
 		}
 
 		prompt := "Your answer ('q' to quit, '?' if you don't know, '-' to skip): "
-		if q.Text != nil {
+		switch {
+		case q.Text != nil && q.Text.Program() == "":
+			prompt = "Your answer (x report broken, ? don't know, - skip, q quit): "
+		case q.Text != nil:
 			prompt = "Your answer (c? preview option c, c! run it, c!! trace it, x report broken, " + highlightToggle + " highlighting, ? don't know, - skip, q quit): "
 		}
 
