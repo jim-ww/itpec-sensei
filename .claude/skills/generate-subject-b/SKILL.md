@@ -80,6 +80,27 @@ reports to `<data dir>/generated/`. Practise it:
 
     go run . practice --exam GEN-000n_FE-B --order sequential --time-limit 80m
 
+## Security questions (Q17–Q20)
+
+Added to a batch after its code questions, keeping the batch name:
+
+    go run . gen prompt --phase security --batch GEN-000n_FE-B --out <scratch>/GEN-000n_FE-B.security.json > <scratch>/brief-sec.md
+
+A fresh Opus generator session writes the part file from that brief and
+runs `gen check` on it until all pass (security questions show "not
+machine-verified, needs review"; computable parts are verified). Then a
+fresh reviewer session that never saw the brief:
+
+    go run . gen review --kind security <scratch>/GEN-000n_FE-B.security.json > <scratch>/review-sec.md
+    go run . gen review --import <scratch>/verdicts-sec.txt <scratch>/GEN-000n_FE-B.security.json
+
+Disputed questions go back to the generator session with the reviewer's
+reasoning (not its letter), then to a new reviewer session, until all
+four are `reviewed`. Merge and re-import:
+
+    go run . gen merge <scratch>/GEN-000n_FE-B.json <scratch>/GEN-000n_FE-B.security.json
+    go run . gen import --replace <scratch>/GEN-000n_FE-B.json
+
 ## Report
 
 Say which commands ran, how many check/review rounds were needed, and

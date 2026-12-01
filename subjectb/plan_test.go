@@ -2,9 +2,11 @@ package subjectb
 
 import (
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestPlanBatch(t *testing.T) {
@@ -44,4 +46,25 @@ func TestBrief(t *testing.T) {
 	assert.Contains(t, b, "for (increase i from 1 to n by 1)", "notation")
 	assert.Contains(t, b, NoCalcHeading)
 	assert.False(t, regexp.MustCompile(`\{\{[a-zA-Z]+\}\}`).MatchString(b), "all placeholders replaced")
+}
+
+func TestPlanSecurity(t *testing.T) {
+	for n := 1; n <= 20; n++ {
+		slots := PlanSecurity(n)
+		require.Len(t, slots, 4)
+		themes, table, diagram := map[string]bool{}, false, false
+		for i, s := range slots {
+			assert.Equal(t, 17+i, s.ID)
+			assert.Equal(t, SecurityTopic, s.Topic)
+			assert.Contains(t, []int{4, 6, 9}, s.Options)
+			assert.Less(t, s.Answer, string(rune('a'+s.Options)))
+			themes[strings.SplitN(s.Content, ":", 2)[0]] = true
+			table = table || strings.Contains(s.Content, "a table")
+			diagram = diagram || strings.Contains(s.Content, "a diagram")
+		}
+		assert.Len(t, themes, 4)
+		assert.True(t, table && diagram)
+	}
+	assert.Equal(t, PlanSecurity(3), PlanSecurity(3))
+	assert.Contains(t, SecurityBrief(BriefInput{ExamID: "GEN-0002_FE-B", Slots: PlanSecurity(2)}), "Q17  Security Scenarios")
 }

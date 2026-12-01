@@ -23,16 +23,18 @@ func newGenPromptCmd(app *App) *cobra.Command {
 	var slots []int
 	cmd := &cobra.Command{
 		Use:   "prompt",
-		Short: "Print the generation prompt for the next batch of code questions",
+		Short: "Print the generation prompt for the next batch, or for its security questions",
 		Long: `Prints the style brief, the slot plan, the batch schema, real exemplars,
 the supported pseudocode notation and a do-not-repeat list, for a Claude
 Opus session to write a batch from. See the generate-subject-b skill.`,
 		Args: cobra.NoArgs,
 		Example: `  itpec-sensei gen prompt
-  itpec-sensei gen prompt --batch GEN-0002_FE-B --slots 3,7`,
+  itpec-sensei gen prompt --batch GEN-0002_FE-B --slots 3,7
+  itpec-sensei gen prompt --phase security --batch GEN-0002_FE-B`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if phase != "code" {
-				return fmt.Errorf("--phase %s: only code questions are supported so far", phase)
+			security := phase == "security"
+			if !security && phase != "code" {
+				return fmt.Errorf("--phase %s: expected code or security", phase)
 			}
 			imported, err := loadImported(app.DataDir)
 			if err != nil {
@@ -46,6 +48,9 @@ Opus session to write a batch from. See the generate-subject-b skill.`,
 				return err
 			}
 			plan := subjectb.PlanBatch(n)
+			if security {
+				plan = subjectb.PlanSecurity(n)
+			}
 			if len(slots) > 0 {
 				var picked []subjectb.Slot
 				for _, s := range plan {
@@ -57,12 +62,25 @@ Opus session to write a batch from. See the generate-subject-b skill.`,
 				}
 				plan = picked
 			}
-			avoid, err := avoidList(app.DataDir, imported, batch)
+			avoid, err := avoidList(app.DataDir, imported, batch, security)
 			if err != nil {
 				return err
 			}
 			if out == "" {
 				out = batch + ".json"
+				if security {
+					out = batch + ".security.json"
+				}
+			}
+			if security {
+				fmt.Print(subjectb.SecurityBrief(subjectb.BriefInput{
+					ExamID:    batch,
+					CreatedAt: time.Now().Format("2006-01-02"),
+					Slots:     plan,
+					Avoid:     avoid,
+					Path:      out,
+				}))
+				return nil
 			}
 			summary, err := generatedSummary(cmd.Context(), app)
 			if err != nil {
@@ -82,7 +100,7 @@ Opus session to write a batch from. See the generate-subject-b skill.`,
 	cmd.Flags().StringVar(&batch, "batch", "", "batch id, e.g. GEN-0002_FE-B (default: the next unused number)")
 	cmd.Flags().IntSliceVar(&slots, "slots", nil, "only these question slots, e.g. 3,7 (to regenerate failing questions)")
 	cmd.Flags().StringVar(&out, "out", "", "file the generator should write (default <batch>.json)")
-	cmd.Flags().StringVar(&phase, "phase", "code", "code (security comes later)")
+	cmd.Flags().StringVar(&phase, "phase", "code", "code (Q1–Q16) or security (Q17–Q20, merged into the batch with gen merge)")
 	return cmd
 }
 
@@ -106,9 +124,10 @@ func nextBatchID(imported []*examdata.ExamData) string {
 	return fmt.Sprintf("GEN-%04d_FE-B", highest+1)
 }
 
-// avoidList describes every real FE-B code question and every imported
-// generated question in one line each, so the generator can steer clear.
-func avoidList(dataDir string, imported []*examdata.ExamData, batch string) ([]string, error) {
+// avoidList describes every real FE-B question and every imported
+// generated question of one kind (code, or security) in one line each, so
+// the generator can steer clear.
+func avoidList(dataDir string, imported []*examdata.ExamData, batch string, security bool) ([]string, error) {
 	var lines []string
 	questions := filepath.Join(dataDir, "questions")
 	if _, err := os.Stat(questions); err == nil {
@@ -121,7 +140,7 @@ func avoidList(dataDir string, imported []*examdata.ExamData, batch string) ([]s
 				continue
 			}
 			for _, q := range bank.Questions("", id) {
-				if q.ID <= 16 {
+				if (q.ID > 16) == security {
 					lines = append(lines, avoidLine(q))
 				}
 			}
@@ -134,7 +153,10 @@ func avoidList(dataDir string, imported []*examdata.ExamData, batch string) ([]s
 			continue
 		}
 		for i := range d.Questions {
-			lines = append(lines, avoidLine(&d.Questions[i]))
+			q := &d.Questions[i]
+			if q.Text != nil && (q.Text.Kind == examdata.KindSecurity) == security {
+				lines = append(lines, avoidLine(q))
+			}
 		}
 	}
 	return lines, nil

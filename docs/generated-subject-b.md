@@ -256,6 +256,16 @@ gen prompt ──► Claude Opus writes GEN-0004_FE-B.json ──► gen check �
                                                    └────────────────┘
 ```
 
+- `itpec-sensei gen prompt --phase security --batch GEN-0004_FE-B` prints
+  the security brief for Q17–Q20: style from the research (Company X /
+  Mr. T scenarios, blank sentence patterns, distractor kinds, 3×2/3×3
+  option grids, rationale per option), a slot plan with one theme per
+  question (authentication, cryptography/keys, web attack or secrets,
+  incident response or access control) and the figure it carries (at
+  least one table and one text diagram), the block forms for figures, and
+  an avoid-list of real and generated security questions. The part file
+  is joined into the batch with `gen merge`, which makes it 20 questions,
+  100 minutes.
 - `itpec-sensei gen prompt [--phase code|security] [--batch GEN-0004_FE-B]`
   prints one prompt: the style brief (instruction templates, stem phrases,
   class-table format, distractor patterns and difficulty sources from the
