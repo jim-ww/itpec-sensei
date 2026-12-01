@@ -28,8 +28,11 @@ Start a fresh Opus subagent (Agent tool, model opus) whose prompt is:
 "Read <scratch>/brief.md and follow it exactly. Write the batch file to
 <scratch>/GEN-000n_FE-B.json. Run `go run . gen check <file>` in
 <repo> and fix every failing question until all pass. Report only the
-final check summary." For a large batch it may write the questions in two
-or three parts, but one file.
+final check summary." A batch is usually written in two halves (Q1–Q8,
+Q9–Q16) by two generator sessions, each from its own
+`gen prompt --slots …` brief and part file; join them with
+
+    go run . gen merge <scratch>/GEN-000n_FE-B.part1.json <scratch>/GEN-000n_FE-B.part2.json -o <scratch>/GEN-000n_FE-B.json
 
 ## 3. Check
 

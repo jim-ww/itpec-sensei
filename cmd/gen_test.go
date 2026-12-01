@@ -76,3 +76,19 @@ func TestCalibrationHint(t *testing.T) {
 	s := &core.GeneratedSummary{Batches: []core.BatchStat{{ExamID: "GEN-0001_FE-B", Flag: core.FlagTooEasy, Accuracy: 0.9, Expected: 0.5}, {ExamID: "GEN-0002_FE-B"}}}
 	assert.Equal(t, "- GEN-0001_FE-B was too easy: 90% correct, while the real FE-B accuracy in its topics predicts 50%. Make this batch harder: more interdependent blanks, distractors that pass the stem example, constraints stated only in prose.", calibrationHint(s))
 }
+
+func TestMergeBatches(t *testing.T) {
+	gen := &examdata.Generated{Phase: "code"}
+	a := &examdata.ExamData{ExamID: "GEN-0002_FE-B", Generated: gen, Questions: []examdata.Question{{ID: 2}, {ID: 1}}}
+	b := &examdata.ExamData{ExamID: "GEN-0002_FE-B", Questions: []examdata.Question{{ID: 17, Text: &examdata.Text{Kind: examdata.KindSecurity}}, {ID: 2, Tags: []string{"new"}}}}
+	d, err := mergeBatches([]*examdata.ExamData{a, b})
+	require.NoError(t, err)
+	assert.Equal(t, 3, d.ExamInfo.TotalQuestions)
+	assert.Equal(t, 15, d.ExamInfo.DurationMinutes)
+	assert.Equal(t, "security", d.Generated.Phase)
+	assert.Equal(t, []string{"new"}, d.Questions[1].Tags)
+	assert.Equal(t, 17, d.Questions[2].ID)
+
+	_, err = mergeBatches([]*examdata.ExamData{a, {ExamID: "GEN-0003_FE-B"}})
+	assert.Error(t, err)
+}
