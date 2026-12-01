@@ -116,18 +116,22 @@ and semantics, and [pseudo/testdata](pseudo/testdata) for real exam programs.
 
 ## Generated Subject B questions
 
-Practice beyond the five real new-format exams with generated batches of
-Subject B code questions (`GEN-0001_FE-B`, …). Each batch is written by
-Claude Opus from `itpec-sensei gen prompt`, and accepted only if a checker
+Practice beyond the five real new-format exams with generated Subject B
+batches (`GEN-0001_FE-B`, …): 16 code questions and 4 security questions,
+100 minutes, like the real exam. Each batch is written by Claude Opus from
+`itpec-sensei gen prompt`. A code question is accepted only if a checker
 runs every option through the pseudocode interpreter and exactly one
-matches a hidden reference solution. Batches live in
+matches a hidden reference solution. Security questions can't be run, so
+a separate blind-review session answers each one without the key; they
+are marked `[reviewed, not machine-verified]` once it agrees. Batches live in
 `<data dir>/generated/`, which `itpec-sensei data` never touches, and
 their stats never mix with real questions.
 
     itpec-sensei gen check GEN-0002_FE-B.json    # verify a batch file
+    itpec-sensei gen review --import verdicts.txt GEN-0002_FE-B.json   # record a blind review
     itpec-sensei gen import GEN-0002_FE-B.json   # check again and add it
     itpec-sensei gen list
-    itpec-sensei practice --exam GEN-0002_FE-B --order sequential --time-limit 80m   # like the real exam
+    itpec-sensei practice --exam GEN-0002_FE-B --order sequential --time-limit 100m   # like the real exam
     itpec-sensei practice --source generated --order weak
     itpec-sensei --source generated              # the generated stats section
 
