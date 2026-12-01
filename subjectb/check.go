@@ -112,7 +112,7 @@ func CheckQuestion(q *examdata.Question) Report {
 		if !r.OK() {
 			return r
 		}
-	} else if v.Reference != "" {
+	} else if v.Reference != "" && (program != "" || len(v.Derive) == 0) {
 		r.Warnings = append(r.Warnings, "reference is never used: no checks")
 	}
 	if len(checks) == 0 && len(v.Derive) == 0 {

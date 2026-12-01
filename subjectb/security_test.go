@@ -57,4 +57,5 @@ func TestCheckSecurityComputable(t *testing.T) {
 	r := CheckQuestion(&q)
 	require.True(t, r.OK(), r.Describe())
 	assert.Equal(t, []string{"b"}, r.Matching)
+	assert.Empty(t, r.Warnings, "derive uses the reference")
 }
