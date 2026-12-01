@@ -28,6 +28,9 @@ func TestVerdicts(t *testing.T) {
 	assert.True(t, ApplyVerdict(&code, v[17]))
 	assert.Equal(t, "verified", code.Text.Status)
 
+	assert.True(t, none("none (relies on the usual for-loop rule)"))
+	assert.False(t, none("nonetheless b works"))
+
 	_, err = ParseVerdicts("nothing here")
 	assert.Error(t, err)
 }

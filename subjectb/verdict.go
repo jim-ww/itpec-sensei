@@ -51,9 +51,11 @@ func ParseVerdicts(text string) (map[int]*examdata.Review, error) {
 	return out, nil
 }
 
+// none reports whether a verdict field says "none", also when the
+// reviewer adds a remark in parentheses: "none (minor: …)".
 func none(s string) bool {
 	s = strings.ToLower(strings.TrimRight(strings.TrimSpace(s), "."))
-	return s == "" || s == "none"
+	return s == "" || s == "none" || strings.HasPrefix(s, "none (")
 }
 
 // ApplyVerdict records a review on q and sets its status: a reviewer who
