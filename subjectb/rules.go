@@ -219,8 +219,8 @@ func indexSentence(instruction string) string {
 }
 
 // UsesArrays reports whether the question's program, fills or description
-// use arrays (or indexed string access), so the reader needs to know where
-// indexes start.
+// use arrays, so the reader needs to know where indexes start. Character
+// positions in strings are stated in the stem instead.
 func UsesArrays(t *examdata.Text) bool {
 	if t.ZeroBased() || strings.Contains(strings.ToLower(stemText(t)), "array") {
 		return true
@@ -234,8 +234,7 @@ func UsesArrays(t *examdata.Text) bool {
 	for _, tok := range pseudo.Tokens(src) {
 		switch {
 		case tok.Kind == pseudo.TokenOperator && (tok.Text == "[" || tok.Text == "{"),
-			tok.Kind == pseudo.TokenType && tok.Text == "array",
-			tok.Kind == pseudo.TokenIdent && tok.Text == "getChar":
+			tok.Kind == pseudo.TokenType && tok.Text == "array":
 			return true
 		}
 	}

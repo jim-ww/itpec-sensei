@@ -101,10 +101,12 @@ reference solution and it is the option the answer names.
 - mixed: one blank in the description, one in the program: "… into ⟦A⟧ in
   the description and ⟦B⟧ in the program."
 - compute: no visible program; the hidden reference computes the values.
-When the question uses arrays (or getChar on strings), end the instruction
-with "Here, the array index starts at 1." (or "starts at 0." with
+When the question uses arrays, end the instruction with "Here, the array index starts at 1." (or "starts at 0." with
 "arrayBase": 0 — rarely, at most one per batch). Without arrays, leave the
-sentence out.
+sentence out; a question that indexes characters of a string says in the
+stem where positions start ("The positions of the characters in a string
+start at 1."). Every built-in function table is introduced by a sentence
+in the stem, and its parameter types match how the program calls it.
 
 ## Stem style (English, verbatim templates from real exams)
 
