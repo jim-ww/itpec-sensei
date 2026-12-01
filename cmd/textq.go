@@ -10,6 +10,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/jim-ww/itpec-sensei/core"
+	"github.com/jim-ww/itpec-sensei/examdata"
 	"github.com/jim-ww/itpec-sensei/subjectb"
 	"github.com/jim-ww/itpec-sensei/termui"
 )
@@ -35,8 +36,11 @@ func questionStyle(highlight bool) termui.QuestionStyle {
 
 // showTextQuestion prints a text question with its status marker.
 func showTextQuestion(q *core.Question, highlight bool) {
-	if q.Text.Status != "" && q.Text.Status != "verified" && q.Text.Status != "reviewed" {
-		color.New(color.FgYellow).Printf("[%s]\n", q.Text.Status)
+	switch m := subjectb.StatusMarker(q.Text); {
+	case q.Text.Status == examdata.StatusReviewed:
+		color.New(color.Faint).Printf("[%s]\n", m)
+	case m != "":
+		color.New(color.FgYellow).Printf("[%s]\n", m)
 	}
 	fmt.Println(termui.RenderQuestion(q.Text, questionStyle(highlight)))
 }
@@ -126,8 +130,18 @@ func validTextAnswer(q *core.Question, answer string) bool {
 }
 
 // printOptionReport shows why each other option is wrong, from the
-// checker's report.
+// checker's report, or for security questions why each option is right or
+// wrong, from the generator's rationales.
 func printOptionReport(q *core.Question) {
+	if q.Text.Kind == examdata.KindSecurity {
+		fmt.Println("\nWhy each option is right or wrong:")
+		for _, o := range q.Text.Options {
+			if o.Rationale != "" {
+				fmt.Println(termui.IndentWrap("  "+o.Label+") ", o.Rationale, questionStyle(false).Width))
+			}
+		}
+		return
+	}
 	if len(q.Text.Report) == 0 {
 		return
 	}

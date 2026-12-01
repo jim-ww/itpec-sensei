@@ -38,6 +38,9 @@ func TestGeneratedSummary(t *testing.T) {
 		{Tag: "arith-light", Answered: 1, Correct: 0, Accuracy: 0, AvgTimeMs: 3000},
 	}, s.Arith)
 	assert.Equal(t, "", s.Batches[0].Flag, "too few answers to calibrate")
+	require.Len(t, s.Kinds, 1)
+	assert.Equal(t, "code", s.Kinds[0].Tag)
+	assert.Equal(t, 2, s.Kinds[0].Answered)
 
 	require.NoError(t, c.ReportQuestion(ctx, "GEN-0001_FE-B#2", "broken"))
 	s, err = c.GetGeneratedSummary(ctx, core.PeriodAll)

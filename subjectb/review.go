@@ -1,5 +1,22 @@
 package subjectb
 
+import "github.com/jim-ww/itpec-sensei/examdata"
+
+// StatusMarker is the note shown above a generated question, or "" for a
+// machine-verified code question. Security questions say whether a blind
+// reviewer confirmed them, since no interpreter can.
+func StatusMarker(t *examdata.Text) string {
+	switch {
+	case t.Status == examdata.StatusReviewed:
+		return "reviewed, not machine-verified"
+	case t.Status == "" || t.Status == examdata.StatusVerified:
+		return ""
+	case t.Kind == examdata.KindSecurity && t.Status == examdata.StatusUnverified:
+		return "unverified: not reviewed yet"
+	}
+	return t.Status
+}
+
 // ReviewPrompt is the instruction for a blind reviewer session. It is
 // written for an exam reviewer, not a question writer, and the reviewer
 // gets only what the exam taker sees.

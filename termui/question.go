@@ -498,6 +498,10 @@ func wrap(text string, width int) string {
 	return strings.Join(out, "\n")
 }
 
+// IndentWrap wraps text to width with prefix before the first line and
+// the following lines indented to match.
+func IndentWrap(prefix, text string, width int) string { return indentWrap(prefix, text, width) }
+
 func indentWrap(prefix, text string, width int) string {
 	lines := strings.Split(wrap(text, width-len(prefix)), "\n")
 	pad := strings.Repeat(" ", runewidth.StringWidth(prefix))

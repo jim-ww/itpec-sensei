@@ -48,6 +48,19 @@ func printGeneratedSummary(ctx context.Context, c *core.Core, period core.Period
 	}
 	termui.PrintBars(items, "  (no attempts yet)")
 
+	if len(s.Kinds) > 1 {
+		fmt.Println("\n  Code (Q1–Q16) and security (Q17–Q20, reviewed, not machine-verified):")
+		items = make([]termui.BarItem, len(s.Kinds))
+		for i, k := range s.Kinds {
+			detail := countDetail(k.Correct, k.Answered)
+			if k.AvgTimeMs > 0 {
+				detail += fmt.Sprintf(" avg %.0fs", k.AvgTimeMs/1000)
+			}
+			items[i] = termui.BarItem{Label: k.Tag, Fraction: k.Accuracy, Detail: detail}
+		}
+		termui.PrintBars(items, "")
+	}
+
 	fmt.Println("\n  Arithmetic load and math knowledge (accuracy, average time):")
 	items = make([]termui.BarItem, len(s.Arith))
 	for i, a := range s.Arith {

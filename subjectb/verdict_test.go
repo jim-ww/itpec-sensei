@@ -31,3 +31,14 @@ func TestVerdicts(t *testing.T) {
 	_, err = ParseVerdicts("nothing here")
 	assert.Error(t, err)
 }
+
+func TestStatusMarker(t *testing.T) {
+	q := securityQuestion()
+	assert.Equal(t, "unverified: not reviewed yet", StatusMarker(q.Text))
+	q.Text.Status = "reviewed"
+	assert.Equal(t, "reviewed, not machine-verified", StatusMarker(q.Text))
+	q.Text.Kind, q.Text.Status = "code", "verified"
+	assert.Equal(t, "", StatusMarker(q.Text))
+	q.Text.Status = "disputed"
+	assert.Equal(t, "disputed", StatusMarker(q.Text))
+}

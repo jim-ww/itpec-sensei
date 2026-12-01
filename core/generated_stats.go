@@ -5,6 +5,8 @@ import (
 	"slices"
 	"sort"
 	"time"
+
+	"github.com/jim-ww/itpec-sensei/examdata"
 )
 
 // Calibration thresholds for generated batches.
@@ -39,6 +41,9 @@ type GeneratedSummary struct {
 	Topics       []TopicStat `json:"topics"`
 	Batches      []BatchStat `json:"batches"`
 	Arith        []ArithStat `json:"arith"`
+	// Kinds splits accuracy by question kind: code (Q1–Q16) and security
+	// (Q17–Q20, reviewed but not machine-verified); Tag is the kind.
+	Kinds []ArithStat `json:"kinds"`
 }
 
 // BatchStat is one generated batch's coverage, accuracy and calibration.
@@ -99,6 +104,7 @@ func (c *Core) GetGeneratedSummary(ctx context.Context, period Period) (*Generat
 	}
 	byTopic := map[string]*acc{}
 	byTag := map[string]*acc{}
+	byKind := map[string]*acc{}
 	type batchAcc struct {
 		acc
 		seen          map[string]bool
@@ -154,6 +160,9 @@ func (c *Core) GetGeneratedSummary(ctx context.Context, period Period) (*Generat
 			}
 		}
 		add(byTopic, q.Topic())
+		if q.Text != nil {
+			add(byKind, q.Text.Kind)
+		}
 		for _, tag := range q.Tags {
 			if slices.Contains(arithStatTags, tag) {
 				add(byTag, tag)
@@ -181,6 +190,12 @@ func (c *Core) GetGeneratedSummary(ctx context.Context, period Period) (*Generat
 		if a := byTag[tag]; a != nil {
 			avg, _ := timeStats(a.times)
 			s.Arith = append(s.Arith, ArithStat{Tag: tag, Answered: a.answered, Correct: a.correct, Accuracy: ratio(a.correct, a.answered), AvgTimeMs: avg})
+		}
+	}
+	for _, kind := range []string{examdata.KindCode, examdata.KindSecurity} {
+		if a := byKind[kind]; a != nil {
+			avg, _ := timeStats(a.times)
+			s.Kinds = append(s.Kinds, ArithStat{Tag: kind, Answered: a.answered, Correct: a.correct, Accuracy: ratio(a.correct, a.answered), AvgTimeMs: avg})
 		}
 	}
 	for id, b := range byBatch {

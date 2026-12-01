@@ -331,7 +331,12 @@ gen prompt ──► Claude Opus writes GEN-0004_FE-B.json ──► gen check �
   are disabled in timed full-exam simulation, and an attempt that used them
   is stored with `assisted = true`.
 - After submitting: correctness, the explanation, and the verification report
-  for the other options.
+  for the other options; for security questions the rationale of every
+  option.
+- Security questions carry a marker: `[reviewed, not machine-verified]`
+  once a blind reviewer confirmed them, `[unverified: not reviewed yet]`
+  before. The generated summary splits accuracy into code (Q1–Q16) and
+  security (Q17–Q20).
 - `x` reports a broken question (status `disputed`, excluded from the
   generated stats and from selection).
 - Writing your own code: out of scope (future).
