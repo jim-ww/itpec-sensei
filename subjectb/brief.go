@@ -151,15 +151,28 @@ Tag every question with exactly one arithmetic-load tag:
 A trace or compute question with numeric answers is never arith-none.
 
 "difficulty" follows from type, first match wins: 1 if tagged
-parity-check (the condition is a mod … = 0 check); 3 for any math (topic
+parity-check (the condition is a mod … = 0 check); 3 for any math (tag
+math-knowledge, topic
 Math & Numbers or Math & Data Science, or tagged arith-light/arith-heavy);
 1 for Stack, Queue, Linked List; 2 otherwise. The checker recomputes it.
+
+Separately from arithmetic load, tag math-knowledge when answering needs
+math or domain knowledge the stem does not spell out (triangle
+inequality, Pythagoras, acute/obtuse, prime properties, series, Markov
+chains, statistics formulas). Q1–Q3 never need it: they test basics
+(conditions, loops, arrays), and any rule they use is stated in the stem.
+A math-knowledge question is difficulty 3, and its explanation starts
+with a section "### Without the math": how to eliminate options without
+knowing the math, above all by running the stem's example call through
+each option (e.g. "triangleKind(3, 4, 5) must return \"right\"; with A =
+a + b ≥ c it returns \"none\", so e and f are out"). Every math-knowledge
+question states at least one example call in the stem for this.
 
 The first tag names the algorithm (palindrome, counting-sort, gcd,
 cosine-similarity, …), lowercase with hyphens; then 1–3 concept tags
 (modulo-arithmetic, digit-manipulation, recursion, linked-list,
-bitwise-operations, …); then the arithmetic tag; then skip-candidate or
-parity-check if they apply. One algorithm at most once per batch.
+bitwise-operations, …); then the arithmetic tag; then skip-candidate,
+math-knowledge or parity-check if they apply. One algorithm at most once per batch.
 
 The explanation (markdown) says why the answer is right and, briefly, why
 each kind of distractor is wrong. For every arith-light and arith-heavy

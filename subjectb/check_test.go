@@ -178,3 +178,22 @@ func TestIndexSentence(t *testing.T) {
 	r = CheckQuestion(&q)
 	assert.Contains(t, r.Errors, "the question uses arrays: instruction must say the array index starts at 1")
 }
+
+func TestMathKnowledge(t *testing.T) {
+	q := examdata.Question{ID: 2, SimpleAnswer: "a", Tags: []string{"triangle", "math-knowledge", "arith-none"},
+		Explanation: &examdata.Explanation{Topic: "Array Manipulation", Explanation: "a + b > c"},
+		Text:        &examdata.Text{Kind: "code", Type: "fill-program", Difficulty: 3}}
+	var r Report
+	checkStatic(&q, &r)
+	assert.Contains(t, r.Errors, "Q1–Q3 test basics: no math-knowledge question here")
+	assert.Contains(t, r.Errors, `math-knowledge question: the explanation must start with a "### Without the math" section`)
+
+	q.ID = 4
+	q.Explanation.Explanation = "### Without the math\n\nRun the example."
+	r = Report{}
+	checkStatic(&q, &r)
+	for _, e := range r.Errors {
+		assert.NotContains(t, e, "math")
+	}
+	assert.Equal(t, 3, Difficulty("Array Manipulation", q.Tags))
+}

@@ -27,6 +27,10 @@ const (
 	SkipCandidate = "skip-candidate"
 	// ParityCheck marks a question whose condition is a mod … = 0 check.
 	ParityCheck = "parity-check"
+	// MathKnowledge marks a question that needs math or domain knowledge
+	// the stem does not state (triangle inequality, Pythagoras, series),
+	// independent of how much arithmetic it takes.
+	MathKnowledge = "math-knowledge"
 )
 
 // ArithTags lists the arithmetic-load tags in increasing load.
@@ -35,6 +39,15 @@ var ArithTags = []string{ArithNone, ArithLight, ArithHeavy}
 // NoCalcHeading starts the explanation section on eliminating options
 // without calculating.
 const NoCalcHeading = "### Without calculating"
+
+// NoMathHeading starts the explanation of a math-knowledge question: how
+// to eliminate options without the math, such as running the stem's
+// example through each option.
+const NoMathHeading = "### Without the math"
+
+// BasicSlots is the number of opening questions that test basics
+// (conditions, loops, arrays) and never need math knowledge.
+const BasicSlots = 3
 
 // ArithTag returns the question's arithmetic-load tag, or "".
 func ArithTag(tags []string) string {
@@ -53,8 +66,9 @@ func Difficulty(topic string, tags []string) int {
 	switch {
 	case slices.Contains(tags, ParityCheck):
 		return 1
-	case topic == "Math & Numbers" || topic == "Math & Data Science" ||
-		slices.Contains(tags, ArithLight) || slices.Contains(tags, ArithHeavy):
+	case slices.Contains(tags, MathKnowledge),
+		topic == "Math & Numbers" || topic == "Math & Data Science" ||
+			slices.Contains(tags, ArithLight) || slices.Contains(tags, ArithHeavy):
 		return 3
 	case topic == "Stack" || topic == "Queue" || topic == "Linked List":
 		return 1
@@ -202,6 +216,14 @@ func checkStatic(q *examdata.Question, r *Report) {
 	}
 	if slices.Contains(q.Tags, SkipCandidate) && tag == ArithNone {
 		r.errorf("%s only applies to %s or %s questions", SkipCandidate, ArithLight, ArithHeavy)
+	}
+	if slices.Contains(q.Tags, MathKnowledge) {
+		if q.ID <= BasicSlots {
+			r.errorf("Q1–Q%d test basics: no %s question here", BasicSlots, MathKnowledge)
+		}
+		if q.Explanation != nil && !strings.HasPrefix(strings.TrimSpace(q.Explanation.Explanation), NoMathHeading) {
+			r.errorf("%s question: the explanation must start with a %q section", MathKnowledge, NoMathHeading)
+		}
 	}
 	if want := Difficulty(topic, q.Tags); t.Difficulty != want {
 		r.errorf("difficulty %d, the rules give %d", t.Difficulty, want)

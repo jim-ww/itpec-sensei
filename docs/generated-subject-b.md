@@ -81,7 +81,7 @@ match wins:
 | Difficulty | Question type |
 |---|---|
 | 1 (easy) | parity or divisibility checks (`x mod 2 = 0`, `mod … = 0` as the whole condition); tag `parity-check` |
-| 3 (hard) | any math: arithmetic to trace (`arith-light`, `arith-heavy`), factorial, sin/cos, series, statistics, or other math terms in the stem; topics Math & Numbers and Math & Data Science |
+| 3 (hard) | any math: `math-knowledge`, arithmetic to trace (`arith-light`, `arith-heavy`), factorial, sin/cos, series, statistics, or other math terms in the stem; topics Math & Numbers and Math & Data Science |
 | 1 (easy) | Stack, Queue, Linked List |
 | 2 | everything else |
 
@@ -391,6 +391,16 @@ without the section.
 
 The generated summary shows accuracy and timing per arithmetic tag and
 for `skip-candidate`, so the user sees which kind works for them.
+
+Math knowledge is tagged separately from arithmetic effort: `math-knowledge`
+marks a question that needs math or domain knowledge the stem does not
+spell out (triangle inequality, Pythagoras, primes, series, Markov chains,
+statistics formulas). Such a question is difficulty 3, never sits in
+Q1–Q3 (those test basics: conditions, loops, arrays, as in the real
+exams' opening questions), states an example call in the stem, and its
+explanation starts with `### Without the math`: how to eliminate options
+without knowing the math, above all by running the stem's example
+through each option. The checker enforces all three.
 
 ## MCP
 

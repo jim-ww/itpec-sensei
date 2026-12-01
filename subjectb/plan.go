@@ -22,12 +22,16 @@ type slotTemplate struct {
 	content string
 }
 
+// basicsContent is the content of the opening slots: basics that need no
+// math knowledge, like the real exams' first questions.
+const basicsContent = "basics: if/elseif or boolean conditions, a simple loop over an array, or a short trace of a few assignments; every rule needed is stated in the stem, no math knowledge (no triangle inequality, Pythagoras, primes, series)"
+
 // slotTemplates is the Q1–Q16 layout of the real exams (see
 // docs/subject-b-research.md).
 var slotTemplates = []slotTemplate{
-	{[]string{"Array Manipulation", "Math & Numbers"}, "if/elseif or boolean conditions, a simple loop over an array, or a short trace of a few assignments"},
-	{[]string{"Array Manipulation", "Math & Numbers"}, "if/elseif or boolean conditions, a simple loop over an array, or a short trace of a few assignments"},
-	{[]string{"Array Manipulation", "Math & Numbers"}, "if/elseif or boolean conditions, a simple loop over an array, or a short trace of a few assignments"},
+	{[]string{"Array Manipulation", "Math & Numbers"}, basicsContent},
+	{[]string{"Array Manipulation", "Math & Numbers"}, basicsContent},
+	{[]string{"Array Manipulation", "Math & Numbers"}, basicsContent},
 	{[]string{"Math & Numbers"}, "integer arithmetic: digits (mod 10, integer part of ÷ 10), base conversion, primes, time conversion, formulas with pow/sqrt, bitwise"},
 	{[]string{"Math & Numbers"}, "integer arithmetic: digits (mod 10, integer part of ÷ 10), base conversion, primes, time conversion, formulas with pow/sqrt, bitwise"},
 	{[]string{"Math & Numbers"}, "integer arithmetic: digits (mod 10, integer part of ÷ 10), base conversion, primes, time conversion, formulas with pow/sqrt, bitwise"},
