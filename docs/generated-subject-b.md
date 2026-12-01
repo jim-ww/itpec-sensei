@@ -456,7 +456,7 @@ only), and exam typos such as `=` for `←`.
 
 ## Implementation steps
 
-Done: interpreter notation (see [Interpreter notation](#interpreter-notation)).
+Done: interpreter notation (see [Interpreter notation](#interpreter-notation)), phase 1 and phase 2.
 
 Phase 1 (code questions):
 
@@ -489,7 +489,7 @@ Phase 2 (security, after phase 1 is complete):
 24. Security schema rules in `gen check` (rationale per option, 1–3 blanks in the description, 4/6/9-option grids, no program, status never `verified`); `gen import` keeps security questions `unverified` until reviewed.
 25. `gen review` blind-review prompt (separate reviewer prompt, no generator reasoning) and `--import` of verdicts; status handling.
 26. Hidden reference programs for computable security parts.
-27. `gen prompt --phase security`; fill Q17–Q20 of existing batches; duration becomes 100 min.
+27. `gen prompt --phase security`; `gen merge` fills Q17–Q20 of existing batches; duration becomes 100 min.
 28. MCP: security text payload with status marker.
 
 ## Decided
