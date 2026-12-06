@@ -5,3 +5,4 @@ output
 /data/
 /.data-archive/
 dist/
+gen-batches/
