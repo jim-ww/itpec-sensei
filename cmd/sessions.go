@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -15,7 +16,7 @@ import (
 func newSessionsCmd(app *App) *cobra.Command {
 	var examID, part, order, source string
 	var limit int
-	var incomplete bool
+	var incomplete, realOnly bool
 	var deleteID int64
 	var yes bool
 
@@ -24,6 +25,7 @@ func newSessionsCmd(app *App) *cobra.Command {
 		Short: "List past practice sessions (newest first)",
 		Args:  cobra.NoArgs,
 		Example: `  itpec-sensei sessions --incomplete
+  itpec-sensei sessions --real
   itpec-sensei sessions --delete=42`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx := cmd.Context()
@@ -47,14 +49,24 @@ func newSessionsCmd(app *App) *cobra.Command {
 				scope.Source = ""
 			}
 
+			fetchLimit := limit
+			if realOnly {
+				fetchLimit = 0 // filtered below, then limited
+			}
 			var records []core.SessionRecord
 			if incomplete {
-				records, err = c.IncompleteSessions(ctx, limit)
+				records, err = c.IncompleteSessions(ctx, fetchLimit)
 			} else {
-				records, err = c.GetSessions(ctx, scope, core.HistoryOrder(order), limit)
+				records, err = c.GetSessions(ctx, scope, core.HistoryOrder(order), fetchLimit)
 			}
 			if err != nil {
 				return fmt.Errorf("get sessions: %w", err)
+			}
+			if realOnly {
+				records = slices.DeleteFunc(records, func(r core.SessionRecord) bool { return !r.ExamLike() })
+				if limit > 0 && len(records) > limit {
+					records = records[:limit]
+				}
 			}
 
 			if incomplete {
@@ -98,6 +110,7 @@ func newSessionsCmd(app *App) *cobra.Command {
 	cmd.Flags().StringVarP(&order, "order", "o", "newest", "newest | oldest")
 	cmd.Flags().IntVarP(&limit, "limit", "l", 20, "max sessions to show (0 = all)")
 	cmd.Flags().BoolVar(&incomplete, "incomplete", false, "only show sessions that never finished cleanly (interrupted, or killed before it could mark completion) — use to find an id for \"practice --continue\"")
+	cmd.Flags().BoolVar(&realOnly, "real", false, "only show sessions run as the real exam is: sequential order under a --time-limit")
 	cmd.Flags().Int64Var(&deleteID, "delete", 0, "permanently delete this session and its attempts, instead of listing")
 	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "with --delete, skip the confirmation prompt")
 	return cmd

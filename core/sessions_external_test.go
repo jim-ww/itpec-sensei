@@ -108,3 +108,22 @@ func TestAnsweredQuestionIDs(t *testing.T) {
 	assert.True(t, answered["2020A_FE-A#2"])
 	assert.False(t, answered["2020A_FE-B#1"])
 }
+
+func TestSessionRecordExamLike(t *testing.T) {
+	limit, zero := 9000, 0
+	tests := []struct {
+		name string
+		s    core.SessionRecord
+		want bool
+	}{
+		{"sequential and timed", core.SessionRecord{OrderStrategy: "sequential", TimeLimitSeconds: &limit}, true},
+		{"sequential, untimed", core.SessionRecord{OrderStrategy: "sequential"}, false},
+		{"sequential, zero limit", core.SessionRecord{OrderStrategy: "sequential", TimeLimitSeconds: &zero}, false},
+		{"random and timed", core.SessionRecord{OrderStrategy: "random", TimeLimitSeconds: &limit}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, tt.s.ExamLike())
+		})
+	}
+}

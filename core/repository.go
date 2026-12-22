@@ -57,6 +57,12 @@ type SessionRecord struct {
 	TimeTakenMs              int64      `json:"timeTakenMs,omitempty"` // sum of TimeTakenMs across the session's attempts — active answering time, unaffected by AFK gaps between StartedAt and EndedAt
 }
 
+// ExamLike reports whether s was run as the real exam is: in order, under a
+// session time limit.
+func (s SessionRecord) ExamLike() bool {
+	return s.OrderStrategy == "sequential" && s.TimeLimitSeconds != nil && *s.TimeLimitSeconds > 0
+}
+
 // SessionParams is the full set of parameters a practice session was planned
 // with. Stored at session start so its pool can later be recomputed
 // identically-scoped, either to resume exactly where it left off
