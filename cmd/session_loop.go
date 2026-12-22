@@ -72,10 +72,14 @@ func executeSession(ctx context.Context, c *core.Core, pf practiceFlags, ordered
 
 questionLoop:
 	for i, q := range ordered {
-		fmt.Printf("\nQuestion %d of %d  (%s, q%d, %s)  [%s %s]\n",
+		clock := ""
+		if pf.showTime && !sessionDeadline.IsZero() {
+			clock = "  " + timeLeft(sessionDeadline)
+		}
+		fmt.Printf("\nQuestion %d of %d  (%s, q%d, %s)  [%s %s]%s\n",
 			i+1, len(ordered), q.ExamID, q.ID, q.Topic(),
 			color.New(color.FgGreen, color.Bold).Sprintf("%d✓", correct),
-			color.New(color.FgRed, color.Bold).Sprintf("%d✗", answered-correct))
+			color.New(color.FgRed, color.Bold).Sprintf("%d✗", answered-correct), clock)
 		killExternalViewer(&lastExternalImage)
 		if q.Text != nil {
 			showTextQuestion(q, highlight)
@@ -89,6 +93,11 @@ questionLoop:
 			prompt = "Your answer (x report broken, ? don't know, - skip, -- never ask again, q quit): "
 		case q.Text != nil:
 			prompt = "Your answer (c? preview option c, c! run it, c!! trace it, x report broken, " + highlightToggle + " highlighting, ? don't know, - skip, -- never ask again, q quit): "
+		}
+
+		if timed := pf.timeLimit > 0 || pf.questionTimeLimit > 0; timed {
+			prompt = strings.Replace(prompt, "'q' to quit", "'t' for time left, 'q' to quit", 1)
+			prompt = strings.Replace(prompt, "q quit)", "t time left, q quit)", 1)
 		}
 
 		if len(q.SubAnswers) > 1 {
@@ -112,6 +121,10 @@ questionLoop:
 		}
 
 		start := time.Now()
+		questionDeadline := time.Time{}
+		if pf.questionTimeLimit > 0 {
+			questionDeadline = start.Add(pf.questionTimeLimit)
+		}
 		lateFired := false
 		assisted := false
 
@@ -159,6 +172,21 @@ questionLoop:
 						timerCh = nil
 					}
 				}
+			}
+
+			if strings.EqualFold(answer, "t") {
+				var parts []string
+				if !sessionDeadline.IsZero() {
+					parts = append(parts, "session: "+timeLeft(sessionDeadline))
+				}
+				if !questionDeadline.IsZero() {
+					parts = append(parts, "question: "+timeLeft(questionDeadline))
+				}
+				if len(parts) == 0 {
+					parts = append(parts, "no time limit")
+				}
+				fmt.Println(strings.Join(parts, " · "))
+				continue answerLoop
 			}
 
 			if q.Text != nil && textCommand(q, answer, &highlight, !fullExamSimulation(pf), &assisted) {
@@ -315,6 +343,22 @@ questionLoop:
 	fmt.Printf("Exit: %s\n", exitReason)
 
 	return nil
+}
+
+// timeLeft describes the time until deadline as a clock, h:mm:ss or m:ss.
+func timeLeft(deadline time.Time) string {
+	return clockLeft(time.Until(deadline))
+}
+
+func clockLeft(d time.Duration) string {
+	if d <= 0 {
+		return "time's up"
+	}
+	s := int(d.Round(time.Second).Seconds())
+	if s >= 3600 {
+		return fmt.Sprintf("%d:%02d:%02d left", s/3600, s/60%60, s%60)
+	}
+	return fmt.Sprintf("%d:%02d left", s/60, s%60)
 }
 
 // runAnswerReveal walks ordered, showing each question's image immediately

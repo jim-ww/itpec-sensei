@@ -1,2 +1,1 @@
-- ways to see time left (total) in each question (and also to disable showing it)
 - add 'sessions --real' flag, to only include sequential, time-limited ones

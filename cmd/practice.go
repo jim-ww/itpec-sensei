@@ -32,6 +32,8 @@ type practiceFlags struct {
 	// highlight overrides the default syntax highlighting of text
 	// questions (on, except in a full-exam simulation); nil keeps it.
 	highlight *bool
+	// showTime shows the session time left above each question.
+	showTime bool
 }
 
 // poolFlagNames are the flags that plan a fresh question pool — they're
@@ -45,7 +47,7 @@ func newPracticeCmd(app *App) *cobra.Command {
 	var tags []string
 	var question, limit int
 	var timeLimit, questionTimeLimit time.Duration
-	var showAnswer, dark, explanations, unanswered bool
+	var showAnswer, dark, explanations, unanswered, showTime bool
 	var continueID, repeatID int64
 	var highlight bool
 
@@ -71,6 +73,14 @@ func newPracticeCmd(app *App) *cobra.Command {
 			if cmd.Flags().Changed("highlight") {
 				hl = &highlight
 			}
+			display := practiceFlags{
+				imageViewer:  imageViewer,
+				showAnswer:   showAnswer,
+				dark:         dark,
+				explanations: explanations,
+				highlight:    hl,
+				showTime:     showTime,
+			}
 
 			switch imageViewer {
 			case "sixel", "xdg-open":
@@ -95,9 +105,9 @@ func newPracticeCmd(app *App) *cobra.Command {
 					if err != nil {
 						return err
 					}
-					return runContinueSession(ctx, c, id, imageViewer, showAnswer, dark, explanations, hl)
+					return runContinueSession(ctx, c, id, display)
 				}
-				return runRepeatSession(ctx, c, repeatID, imageViewer, showAnswer, dark, explanations, hl)
+				return runRepeatSession(ctx, c, repeatID, display)
 			}
 
 			if question > 0 && examID == "" {
@@ -132,25 +142,19 @@ func newPracticeCmd(app *App) *cobra.Command {
 				return fmt.Errorf("invalid --part %q, expected am, pm, or all", part)
 			}
 
-			pf := practiceFlags{
-				examType:          examType,
-				examID:            examID,
-				part:              partVal,
-				topic:             topic,
-				tags:              tags,
-				question:          question,
-				limit:             limit,
-				order:             order,
-				timeLimit:         timeLimit,
-				questionTimeLimit: questionTimeLimit,
-				imageViewer:       imageViewer,
-				showAnswer:        showAnswer,
-				dark:              dark,
-				explanations:      explanations,
-				unanswered:        unanswered,
-				highlight:         hl,
-				source:            src,
-			}
+			pf := display
+			pf.examType = examType
+			pf.examID = examID
+			pf.part = partVal
+			pf.topic = topic
+			pf.tags = tags
+			pf.question = question
+			pf.limit = limit
+			pf.order = order
+			pf.timeLimit = timeLimit
+			pf.questionTimeLimit = questionTimeLimit
+			pf.unanswered = unanswered
+			pf.source = src
 			return runPracticeSession(ctx, c, pf)
 		},
 	}
@@ -172,6 +176,7 @@ func newPracticeCmd(app *App) *cobra.Command {
 	flags.BoolVar(&explanations, "explanations", true, "show topic + explanation after each graded answer (default on; pass --explanations=false to skip)")
 	flags.StringVar(&source, "source", "real", "real | generated — real exam questions, or generated Subject B batches (see \"itpec-sensei gen list\"); never mixed")
 	flags.BoolVar(&highlight, "highlight", true, "syntax highlighting of text questions' programs (default on, off in a timed sequential run of a generated batch; pass to override)")
+	flags.BoolVar(&showTime, "show-time", true, "show the session time left above each question under --time-limit (default on; pass --show-time=false to hide it; 't' at the prompt still shows it)")
 	flags.BoolVar(&unanswered, "unanswered", false, "restrict the pool to questions you've never answered in any session")
 	flags.Int64Var(&continueID, "continue", 0, "resume a not-completed session exactly where it left off: bare --continue resumes the most recent not-completed session, or pass --continue=<id> for a specific one (see \"itpec-sensei sessions --incomplete\")")
 	flags.Lookup("continue").NoOptDefVal = "0" // makes a bare --continue (no =value) valid, same trick bool flags use
@@ -203,7 +208,7 @@ func resolveContinueSessionID(ctx context.Context, c *core.Core, explicitID int6
 // order strategy re-run against current data, minus whatever was already
 // answered in it. Nothing about the original pool is persisted — it's
 // recomputed here (see planPool) rather than read back from storage.
-func runContinueSession(ctx context.Context, c *core.Core, sessionID int64, imageViewer string, showAnswer, dark, explanations bool, highlight *bool) error {
+func runContinueSession(ctx context.Context, c *core.Core, sessionID int64, display practiceFlags) error {
 	incomplete, err := c.IncompleteSessions(ctx, 0)
 	if err != nil {
 		return err
@@ -228,8 +233,7 @@ func runContinueSession(ctx context.Context, c *core.Core, sessionID int64, imag
 		return err
 	}
 
-	pf := practiceFlagsFromParams(params, imageViewer, showAnswer, dark, explanations)
-	pf.highlight = highlight
+	pf := practiceFlagsFromParams(params, display)
 	pool, err := planPool(ctx, c, pf)
 	if err != nil {
 		return err
@@ -262,33 +266,29 @@ func runContinueSession(ctx context.Context, c *core.Core, sessionID int64, imag
 // runRepeatSession starts a brand-new session reusing another session's
 // filter params (exam/topic/part/mode/order/limits), with a fresh draw —
 // unlike --continue, the source session need not be incomplete.
-func runRepeatSession(ctx context.Context, c *core.Core, sessionID int64, imageViewer string, showAnswer, dark, explanations bool, highlight *bool) error {
+func runRepeatSession(ctx context.Context, c *core.Core, sessionID int64, display practiceFlags) error {
 	params, err := c.GetSessionParams(ctx, sessionID)
 	if err != nil {
 		return err
 	}
-	pf := practiceFlagsFromParams(params, imageViewer, showAnswer, dark, explanations)
-	pf.highlight = highlight
+	pf := practiceFlagsFromParams(params, display)
 	return runPracticeSession(ctx, c, pf)
 }
 
-func practiceFlagsFromParams(p core.SessionParams, imageViewer string, showAnswer, dark, explanations bool) practiceFlags {
-	pf := practiceFlags{
-		examType:     p.ExamType,
-		examID:       p.ExamID,
-		part:         p.Part,
-		topic:        p.Topic,
-		tags:         p.Tags,
-		question:     p.QuestionNumber,
-		limit:        p.QuestionLimit,
-		order:        p.OrderStrategy,
-		imageViewer:  imageViewer,
-		showAnswer:   showAnswer,
-		dark:         dark,
-		explanations: explanations,
-		unanswered:   p.Unanswered,
-		source:       cmp.Or(p.Source, core.SourceReal),
-	}
+// practiceFlagsFromParams returns display (the display-only flags) with a
+// stored session's pool and limit params filled in.
+func practiceFlagsFromParams(p core.SessionParams, display practiceFlags) practiceFlags {
+	pf := display
+	pf.examType = p.ExamType
+	pf.examID = p.ExamID
+	pf.part = p.Part
+	pf.topic = p.Topic
+	pf.tags = p.Tags
+	pf.question = p.QuestionNumber
+	pf.limit = p.QuestionLimit
+	pf.order = p.OrderStrategy
+	pf.unanswered = p.Unanswered
+	pf.source = cmp.Or(p.Source, core.SourceReal)
 	if p.TimeLimitSeconds != nil {
 		pf.timeLimit = time.Duration(*p.TimeLimitSeconds) * time.Second
 	}
