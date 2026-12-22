@@ -54,3 +54,9 @@ CREATE TABLE IF NOT EXISTS question_reports (
   reason      TEXT NOT NULL,
   created_at  TIMESTAMP NOT NULL
 );
+
+-- ignored_questions holds questions the user chose never to be asked again.
+CREATE TABLE IF NOT EXISTS ignored_questions (
+  question_id TEXT PRIMARY KEY,
+  created_at  TIMESTAMP NOT NULL
+);

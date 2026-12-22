@@ -63,7 +63,7 @@ func planPool(ctx context.Context, c *core.Core, pf practiceFlags) ([]*core.Ques
 	}
 	if pf.question == 0 {
 		var err error
-		if planned, err = c.WithoutReported(ctx, planned); err != nil {
+		if planned, err = c.WithoutExcluded(ctx, planned); err != nil {
 			return nil, err
 		}
 	}

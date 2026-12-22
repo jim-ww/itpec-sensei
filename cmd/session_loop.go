@@ -83,12 +83,12 @@ questionLoop:
 			fmt.Printf("[image unavailable: %v]\n", err)
 		}
 
-		prompt := "Your answer ('q' to quit, '?' if you don't know, '-' to skip): "
+		prompt := "Your answer ('q' to quit, '?' if you don't know, '-' to skip, '--' to never ask again): "
 		switch {
 		case q.Text != nil && q.Text.Program() == "":
-			prompt = "Your answer (x report broken, ? don't know, - skip, q quit): "
+			prompt = "Your answer (x report broken, ? don't know, - skip, -- never ask again, q quit): "
 		case q.Text != nil:
-			prompt = "Your answer (c? preview option c, c! run it, c!! trace it, x report broken, " + highlightToggle + " highlighting, ? don't know, - skip, q quit): "
+			prompt = "Your answer (c? preview option c, c! run it, c!! trace it, x report broken, " + highlightToggle + " highlighting, ? don't know, - skip, -- never ask again, q quit): "
 		}
 
 		if len(q.SubAnswers) > 1 {
@@ -181,6 +181,15 @@ questionLoop:
 			}
 
 			if answer == "-" {
+				continue questionLoop
+			}
+
+			if answer == "--" {
+				if err := c.IgnoreQuestion(ctx, q.GlobalID()); err != nil {
+					fmt.Printf("error ignoring question: %v\n", err)
+					continue answerLoop
+				}
+				fmt.Println("Ignored. It won't be asked again.")
 				continue questionLoop
 			}
 

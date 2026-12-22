@@ -115,7 +115,7 @@ func TestReportQuestion(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, map[string]string{"GEN-0001_FE-B#1": "wrong answer"}, reported)
 
-	pool, err := c.WithoutReported(ctx, bank.Questions("", "GEN-0001_FE-B"))
+	pool, err := c.WithoutExcluded(ctx, bank.Questions("", "GEN-0001_FE-B"))
 	require.NoError(t, err)
 	require.Len(t, pool, 1)
 	assert.Equal(t, "GEN-0001_FE-B#2", pool[0].GlobalID())
@@ -124,5 +124,23 @@ func TestReportQuestion(t *testing.T) {
 		q, err := c.GetNextQuestion(ctx, core.QuestionFilter{ExamID: "GEN-0001_FE-B"})
 		require.NoError(t, err)
 		assert.Equal(t, 2, q.ID)
+	}
+}
+
+func TestIgnoreQuestion(t *testing.T) {
+	bank := newTestBank(t)
+	c := core.New(bank, newTestRepo(t))
+	ctx := context.Background()
+
+	assert.Error(t, c.IgnoreQuestion(ctx, "no-such-exam#1"))
+	require.NoError(t, c.IgnoreQuestion(ctx, "2020A_FE-A#1"))
+	require.NoError(t, c.IgnoreQuestion(ctx, "2020A_FE-A#1"), "ignoring twice is fine")
+
+	all := bank.Questions("", "2020A_FE-A")
+	pool, err := c.WithoutExcluded(ctx, all)
+	require.NoError(t, err)
+	assert.Len(t, pool, len(all)-1)
+	for _, q := range pool {
+		assert.NotEqual(t, "2020A_FE-A#1", q.GlobalID())
 	}
 }

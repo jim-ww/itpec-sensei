@@ -22,6 +22,11 @@ type Attempt struct {
 	Assisted    bool
 }
 
+type IgnoredQuestion struct {
+	QuestionID string
+	CreatedAt  time.Time
+}
+
 type QuestionReport struct {
 	QuestionID string
 	Reason     string

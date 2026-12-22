@@ -136,6 +136,11 @@ type Repository interface {
 	ReportQuestion(ctx context.Context, questionID, reason string, at time.Time) error
 	// ReportedQuestions returns the reason of every reported question by id.
 	ReportedQuestions(ctx context.Context) (map[string]string, error)
+
+	// IgnoreQuestion records that questionID is never to be asked again.
+	IgnoreQuestion(ctx context.Context, questionID string, at time.Time) error
+	// IgnoredQuestions returns the ids of every ignored question.
+	IgnoredQuestions(ctx context.Context) (map[string]bool, error)
 }
 
 // QuestionSRS is one question's Leitner-box scheduling state.

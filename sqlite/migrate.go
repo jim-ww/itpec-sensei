@@ -35,6 +35,11 @@ var migrations = []string{
 	// 6: sessions.source - real or generated questions; a session never
 	// mixes them.
 	`ALTER TABLE sessions ADD COLUMN source TEXT NOT NULL DEFAULT 'real';`,
+	// 7: ignored_questions - questions never to be asked again.
+	`CREATE TABLE IF NOT EXISTS ignored_questions (
+	   question_id TEXT PRIMARY KEY,
+	   created_at  TIMESTAMP NOT NULL
+	 );`,
 }
 
 // migrate brings db up to the latest schema. Tracked via SQLite's built-in

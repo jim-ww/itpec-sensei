@@ -302,6 +302,21 @@ func (q *Queries) InsertAttempt(ctx context.Context, arg InsertAttemptParams) er
 	return err
 }
 
+const insertIgnoredQuestion = `-- name: InsertIgnoredQuestion :exec
+INSERT INTO ignored_questions (question_id, created_at) VALUES (?, ?)
+ON CONFLICT(question_id) DO NOTHING
+`
+
+type InsertIgnoredQuestionParams struct {
+	QuestionID string
+	CreatedAt  time.Time
+}
+
+func (q *Queries) InsertIgnoredQuestion(ctx context.Context, arg InsertIgnoredQuestionParams) error {
+	_, err := q.db.ExecContext(ctx, insertIgnoredQuestion, arg.QuestionID, arg.CreatedAt)
+	return err
+}
+
 const insertSession = `-- name: InsertSession :one
 
 INSERT INTO sessions (started_at, exam_type, exam_id, topic, part, mode, order_strategy,
@@ -559,6 +574,33 @@ func (q *Queries) ListAttemptsBySession(ctx context.Context, sessionID int64) ([
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIgnoredQuestionIDs = `-- name: ListIgnoredQuestionIDs :many
+SELECT question_id FROM ignored_questions
+`
+
+func (q *Queries) ListIgnoredQuestionIDs(ctx context.Context) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, listIgnoredQuestionIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var question_id string
+		if err := rows.Scan(&question_id); err != nil {
+			return nil, err
+		}
+		items = append(items, question_id)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err

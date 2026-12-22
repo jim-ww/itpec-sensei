@@ -386,6 +386,22 @@ func (r *Repository) ReportQuestion(ctx context.Context, questionID, reason stri
 	return r.q.UpsertQuestionReport(ctx, UpsertQuestionReportParams{QuestionID: questionID, Reason: reason, CreatedAt: at})
 }
 
+func (r *Repository) IgnoreQuestion(ctx context.Context, questionID string, at time.Time) error {
+	return r.q.InsertIgnoredQuestion(ctx, InsertIgnoredQuestionParams{QuestionID: questionID, CreatedAt: at})
+}
+
+func (r *Repository) IgnoredQuestions(ctx context.Context) (map[string]bool, error) {
+	ids, err := r.q.ListIgnoredQuestionIDs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		out[id] = true
+	}
+	return out, nil
+}
+
 func (r *Repository) ReportedQuestions(ctx context.Context) (map[string]string, error) {
 	rows, err := r.q.ListQuestionReports(ctx)
 	if err != nil {

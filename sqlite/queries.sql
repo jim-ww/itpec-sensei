@@ -119,3 +119,10 @@ ON CONFLICT(question_id) DO UPDATE SET reason = excluded.reason, created_at = ex
 
 -- name: ListQuestionReports :many
 SELECT question_id, reason, created_at FROM question_reports;
+
+-- name: InsertIgnoredQuestion :exec
+INSERT INTO ignored_questions (question_id, created_at) VALUES (?, ?)
+ON CONFLICT(question_id) DO NOTHING;
+
+-- name: ListIgnoredQuestionIDs :many
+SELECT question_id FROM ignored_questions;

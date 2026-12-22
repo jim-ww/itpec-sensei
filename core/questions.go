@@ -29,7 +29,7 @@ func (c *Core) GetNextQuestion(ctx context.Context, filter QuestionFilter) (*Que
 	pool = FilterByTags(pool, filter.Tags)
 	source := ScopeFilter{ExamID: filter.ExamID, Source: filter.Source}.EffectiveSource()
 	pool = FilterBySource(pool, source)
-	pool, err := c.WithoutReported(ctx, pool)
+	pool, err := c.WithoutExcluded(ctx, pool)
 	if err != nil {
 		return nil, err
 	}

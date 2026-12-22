@@ -29,18 +29,32 @@ func (c *Core) ReportedQuestions(ctx context.Context) (map[string]string, error)
 	return c.Repo.ReportedQuestions(ctx)
 }
 
-// WithoutReported drops reported questions from pool.
-func (c *Core) WithoutReported(ctx context.Context, pool []*Question) ([]*Question, error) {
+// IgnoreQuestion marks a question as never to be asked again. Its
+// attempts so far are kept.
+func (c *Core) IgnoreQuestion(ctx context.Context, questionID string) error {
+	if c.Bank.Question(questionID) == nil {
+		return fmt.Errorf("unknown question id %q", questionID)
+	}
+	return c.Repo.IgnoreQuestion(ctx, questionID, time.Now().UTC())
+}
+
+// WithoutExcluded drops reported and ignored questions from pool.
+func (c *Core) WithoutExcluded(ctx context.Context, pool []*Question) ([]*Question, error) {
 	reported, err := c.Repo.ReportedQuestions(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if len(reported) == 0 {
+	ignored, err := c.Repo.IgnoredQuestions(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if len(reported) == 0 && len(ignored) == 0 {
 		return pool, nil
 	}
 	var out []*Question
 	for _, q := range pool {
-		if _, bad := reported[q.GlobalID()]; !bad {
+		_, bad := reported[q.GlobalID()]
+		if !bad && !ignored[q.GlobalID()] {
 			out = append(out, q)
 		}
 	}

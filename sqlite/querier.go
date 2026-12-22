@@ -40,6 +40,7 @@ type Querier interface {
 	// sqlc.slice() query on a single line with no comment directly above it -
 	// both also corrupt the rewrite.
 	InsertAttempt(ctx context.Context, arg InsertAttemptParams) error
+	InsertIgnoredQuestion(ctx context.Context, arg InsertIgnoredQuestionParams) error
 	// Sessions --
 	InsertSession(ctx context.Context, arg InsertSessionParams) (int64, error)
 	ListAllAttempts(ctx context.Context) ([]Attempt, error)
@@ -47,6 +48,7 @@ type Querier interface {
 	ListAttemptsByQuestionIDs(ctx context.Context, questionIds []string) ([]Attempt, error)
 	ListAttemptsByQuestionIDsSince(ctx context.Context, arg ListAttemptsByQuestionIDsSinceParams) ([]Attempt, error)
 	ListAttemptsBySession(ctx context.Context, sessionID int64) ([]Attempt, error)
+	ListIgnoredQuestionIDs(ctx context.Context) ([]string, error)
 	ListQuestionReports(ctx context.Context) ([]QuestionReport, error)
 	// Not ordered here; ListSessions in repo.go sorts by StartedAt per the
 	// requested direction (see the Attempts comment above for why).
