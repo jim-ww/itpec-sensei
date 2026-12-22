@@ -83,3 +83,35 @@ func TestAnswerLabel(t *testing.T) {
 		})
 	}
 }
+
+func TestValidAnswerShape(t *testing.T) {
+	simple := &Question{SimpleAnswer: "A"}
+	multiPart := &Question{SubAnswers: []SubAnswer{{SQ: 1, Answer: "c"}, {SQ: 2, Answer: "d"}}}
+	tests := []struct {
+		name   string
+		q      *Question
+		answer string
+		want   bool
+	}{
+		{"single letter", simple, "a", true},
+		{"padded letter", simple, " B ", true},
+		{"comma alone", simple, ",", false},
+		{"trailing comma", simple, "a,", false},
+		{"two letters for one blank", simple, "a,b", false},
+		{"word", simple, "ab", false},
+		{"empty", simple, "", false},
+		{"digit", simple, "1", false},
+		{"one per blank", multiPart, "c,d", true},
+		{"spaces around commas", multiPart, "c, d", true},
+		{"too few", multiPart, "c", false},
+		{"too many", multiPart, "c,d,a", false},
+		{"commas only", multiPart, ",", false},
+		{"empty part", multiPart, "c,", false},
+		{"select-two blank", multiPart, "c,be", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, validAnswerShape(tt.q, tt.answer))
+		})
+	}
+}

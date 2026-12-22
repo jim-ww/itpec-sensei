@@ -9,10 +9,10 @@ import (
 )
 
 // ErrInvalidAnswer marks a SubmitAnswer error caused by malformed input
-// (characters other than a-z/',') rather than a real failure to record the
-// attempt — callers should re-prompt for the same question instead of
-// advancing.
-var ErrInvalidAnswer = errors.New("invalid answer characters")
+// (not one letter per blank, comma-separated) rather than a real failure to
+// record the attempt — callers should re-prompt for the same question
+// instead of advancing.
+var ErrInvalidAnswer = errors.New("invalid answer")
 
 // SubmitAnswer grades answer against the embedded correct answer for questionID
 // (a Question.GlobalID(), as returned by GetNextQuestion), records the attempt,
@@ -32,8 +32,8 @@ func (c *Core) SubmitAnswerAssisted(ctx context.Context, sessionID int64, questi
 	}
 
 	answer = normalizeIdk(answer)
-	if answer != "idk" && !validAnswerChars(answer) {
-		return nil, fmt.Errorf("%w: answer %q contains characters other than a-z and ',' — ask the user again for their answer letter(s)", ErrInvalidAnswer, answer)
+	if answer != "idk" && !validAnswerShape(q, answer) {
+		return nil, fmt.Errorf("%w: answer %q must be %s — ask the user again for their answer letter(s)", ErrInvalidAnswer, answer, answerShape(q))
 	}
 	score, correct := gradeAnswer(q, answer)
 
@@ -122,16 +122,34 @@ func normalizeIdk(answer string) string {
 	return answer
 }
 
-// validAnswerChars reports whether answer contains only letters and commas,
-// the only characters a well-formed answer (single letter, or comma-separated
-// letters for a multi-part question) can contain.
-func validAnswerChars(answer string) bool {
-	for _, r := range answer {
-		if (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && r != ',' {
+// validAnswerShape reports whether answer is a single letter for a simple
+// question, or one group of letters per blank, comma-separated, for a
+// multi-part question (a "select two" blank takes two letters, e.g. "be").
+func validAnswerShape(q *Question, answer string) bool {
+	parts := strings.Split(strings.TrimSpace(answer), ",")
+	if len(parts) != max(len(q.SubAnswers), 1) {
+		return false
+	}
+	for _, p := range parts {
+		p = strings.TrimSpace(p)
+		if p == "" || len(q.SubAnswers) == 0 && len(p) != 1 {
 			return false
 		}
+		for _, r := range p {
+			if (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') {
+				return false
+			}
+		}
 	}
-	return answer != ""
+	return true
+}
+
+// answerShape describes the answer validAnswerShape accepts for q.
+func answerShape(q *Question) string {
+	if n := len(q.SubAnswers); n > 1 {
+		return fmt.Sprintf("%d comma-separated answers, one per blank", n)
+	}
+	return "a single letter"
 }
 
 // gradeAnswer grades answer against q's embedded correct answer, returning
